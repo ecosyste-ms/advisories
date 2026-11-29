@@ -9,8 +9,11 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'assigns recent advisories' do
+    dated = FactoryBot.create(:advisory)
+    undated = FactoryBot.create(:advisory, published_at: nil)
     get '/'
-    assert_not_nil assigns(:recent_advisories)
+    assert_select ".listing__title a[href=?]", advisory_path(dated)
+    assert_select ".listing__title a[href=?]", advisory_path(undated), count: 0
     assert_equal 4, assigns(:recent_advisories).limit_value
   end
 end

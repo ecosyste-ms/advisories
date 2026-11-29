@@ -67,6 +67,18 @@ class Advisory < ApplicationRecord
     withdrawn_at.present?
   end
 
+  def self.sorted_for_listing(sort, direction)
+    columns = sort || (direction.present? ? 'created_at' : 'published_at')
+    directions = direction.to_s.split(',').map(&:strip)
+    orders = columns.split(',').map(&:strip).zip(directions).filter_map do |column, dir|
+      next unless column_names.include?(column)
+
+      ordering = dir.to_s.downcase == 'asc' ? arel_table[column].asc : arel_table[column].desc
+      column == 'published_at' ? ordering.nulls_last : ordering
+    end
+    order(orders.presence || arel_table[:published_at].desc.nulls_last)
+  end
+
   def self.packages
     connection.select_all(<<~SQL).rows.map { |row| JSON.parse(row[0]) }
       SELECT DISTINCT jsonb_build_object(

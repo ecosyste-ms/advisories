@@ -50,29 +50,7 @@ class AdvisoriesController < ApplicationController
     scope = scope.created_after(params[:created_after]) if params[:created_after].present?
     scope = scope.updated_after(params[:updated_after]) if params[:updated_after].present?
 
-    if params[:sort].present? || params[:order].present?
-      sort = params[:sort] || 'created_at'
-      order = params[:order] || 'desc'
-      
-      sort_columns = sort.split(',').map(&:strip)
-      order_directions = order.split(',').map(&:strip)
-      
-      arel_orders = []
-      sort_columns.zip(order_directions).each do |col, ord|
-        if Advisory.column_names.include?(col)
-          direction = ord&.downcase == 'asc' ? :asc : :desc
-          arel_orders << Advisory.arel_table[col].send(direction)
-        end
-      end
-      
-      if arel_orders.any?
-        scope = scope.order(arel_orders)
-      else
-        scope = scope.order(Advisory.arel_table[:published_at].desc)
-      end
-    else
-      scope = scope.order(Advisory.arel_table[:published_at].desc)
-    end
+    scope = scope.sorted_for_listing(params[:sort], params[:order])
 
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
 

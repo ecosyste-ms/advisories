@@ -180,11 +180,18 @@ class AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", text: "Potentially Affected Packages", count: 0
   end
 
-  test "should render advisory without published_at or severity on index" do
-    FactoryBot.create(:advisory, source: @source, published_at: nil, severity: nil)
+  test "publication date listings put undated advisories after dated ones" do
+    undated = FactoryBot.create(:advisory, source: @source, published_at: nil, severity: nil)
+    older = FactoryBot.create(:advisory, source: @source, published_at: 1.year.ago)
+    expected = [@advisory, older, undated].map { |advisory| advisory_path(advisory) }
 
-    get advisories_url
-    assert_response :success
+    [advisories_path, ecosystem_path("npm"), ecosystem_package_path("npm", "test-package")].each do |path|
+      [{}, { sort: "published_at", order: "desc" }].each do |params|
+        get path, params: params
+        assert_response :success
+        assert_equal expected, css_select(".listing__title a").map { |link| link["href"] }
+      end
+    end
   end
 
   test "should render advisory without published_at or severity on show" do

@@ -168,9 +168,9 @@ paths:
                   $ref: '#/components/schemas/Package'
   /advisories/lookup:
     get:
-      summary: "lookup advisories by Package URL (PURL) or repository URL"
+      summary: "Look up advisories by PURL, repository URL or CPE"
       operationId: "lookupAdvisories"
-      description: "Lookup security advisories for a package using Package URL (PURL) specification or by source repository URL. One of purl or repository_url must be provided. Results are deduplicated by CVE identifier."
+      description: "Supply at least one of purl, repository_url or cpe. When several are supplied, the lookup uses the first in that order. Results are deduplicated by CVE identifier."
       tags:
         - advisories
       parameters:
@@ -188,9 +188,19 @@ paths:
           schema:
             type: string
           example: "https://github.com/rails/rails"
+        - name: cpe
+          in: query
+          description: |
+            Supply a CPE 2.3 formatted name with a vendor and product. An exact version matches package advisories whose affected range includes that version. Use `*` in the version field to look up all versions. With an unrestricted version and target, results can also include advisories for mapped repositories.
+
+            Supported target software values are `go`, `node.js`, `nodejs`, `python`, `ruby`, `rust`, `java`, `debian` and `ubuntu`. Use the corresponding distribution target when looking up a Debian or Ubuntu package version. Use `*` or `-` for an unrestricted target and for the update, edition, language, software edition, hardware and other fields.
+          required: false
+          schema:
+            type: string
+          example: "cpe:2.3:a:argoproj:argo_workflows:4.0.6:*:*:*:*:go:*:*"
       responses:
         200:
-          description: "List of advisories for the specified package or repository"
+          description: "Matching advisories. An empty array means the lookup found no matches, including when the CPE has no known product mapping."
           content:
             application/json:
               schema:
@@ -198,7 +208,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Advisory'
         400:
-          description: "Bad Request - Invalid or missing parameter"
+          description: "Missing lookup parameter, invalid input or unsupported CPE restriction."
           content:
             application/json:
               schema:
@@ -206,7 +216,7 @@ paths:
                 properties:
                   error:
                     type: string
-                    example: "purl or repository_url parameter is required"
+                    example: "Unsupported CPE target software"
   /advisories/{advisoryUUID}:
     get:
       summary: get an advisory by uuid

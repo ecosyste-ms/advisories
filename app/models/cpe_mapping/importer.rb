@@ -1,0 +1,50 @@
+require 'sqlite3'
+
+class CpeMapping::Importer
+  ARCHIVE_URL = 'https://raw.githubusercontent.com/scanoss/purl2cpe/main/purl2cpe.db.zip'
+
+  def self.sync
+    CpeMapping.transaction do
+      next 0 unless CpeMapping.connection.select_value("SELECT pg_try_advisory_xact_lock(hashtext('cpe_mappings:sync'))")
+
+      mappings = Tempfile.create('purl2cpe.zip', binmode: true) do |archive|
+        PatchIndex::Http.new.download(ARCHIVE_URL, archive, limit: 256.megabytes)
+        archive.flush
+        read_archive(archive.path)
+      end
+      raise IOError, 'No product mappings in SCANOSS snapshot' if mappings.empty?
+
+      CpeMapping.delete_all
+      mappings.each_slice(500) do |batch|
+        CpeMapping.insert_all!(batch.map { |product, purls| { product_cpe: product, purls: purls.to_a.sort } })
+      end
+      mappings.size
+    end
+  end
+
+  def self.read_archive(path)
+    Tempfile.create('purl2cpe.db', binmode: true) do |file|
+      PatchIndex::ArchiveReader.open(path) do |archive|
+        archive.each do |entry|
+          next unless entry.name == 'purl2cpe.db' && entry.regular?
+          entry.copy_to(file, 2.gigabytes)
+          file.flush
+          return read_mappings(file.path)
+        end
+      end
+      raise IOError, 'Missing purl2cpe.db in SCANOSS snapshot'
+    end
+  end
+
+  def self.read_mappings(path)
+    mappings = Hash.new { |hash, key| hash[key] = Set.new }
+    SQLite3::Database.open(path, readonly: true) do |db|
+      db.execute('PRAGMA trusted_schema = OFF')
+      db.execute('SELECT cpe, purl FROM purl2cpe') do |cpe, purl|
+        product = cpe[CpeMapping::PRODUCT_KEY]
+        mappings[product.downcase] << purl if product && purl.present?
+      end
+    end
+    mappings
+  end
+end

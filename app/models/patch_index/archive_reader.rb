@@ -1,4 +1,5 @@
 require 'ffi'
+require 'stringio'
 require 'tempfile'
 
 module PatchIndex
@@ -92,15 +93,21 @@ module PatchIndex
     end
 
     def read(limit)
+      io = StringIO.new(''.b)
+      copy_to(io, limit)
+      io.string
+    end
+
+    def copy_to(io, limit)
       raise IOError, "archive member exceeds size limit: #{name}" if size > limit
-      bytes = ''.b
+      copied = 0
       while (length = Native.archive_read_data(@handle, @buffer, CHUNK)) != 0
         check length
-        raise IOError, "archive member exceeds size limit: #{name}" if bytes.bytesize + length > limit
-        bytes << @buffer.read_string_length(length)
+        copied += length
+        raise IOError, "archive member exceeds size limit: #{name}" if copied > limit
+        io.write(@buffer.read_string_length(length))
       end
-      raise IOError, "truncated archive member: #{name}" unless bytes.bytesize == size
-      bytes
+      raise IOError, "truncated archive member: #{name}" unless copied == size
     end
 
     def check(status)

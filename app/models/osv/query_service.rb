@@ -96,14 +96,12 @@ module Osv
     end
 
     def self.find_by_id(id)
-      # Try finding by uuid first
       advisory = Advisory.find_by(uuid: id)
-      return advisory if advisory
+      return advisory unless id.start_with?('CVE-')
+      return advisory if advisory && !(advisory.source_kind == 'osv' && advisory.packages.empty?)
 
-      # Try finding by CVE identifier
-      if id.start_with?('CVE-')
-        Advisory.where("identifiers @> ARRAY[?]::varchar[]", id).first
-      end
+      # Keep returning the earlier advisory when a Git import adds its CVE as a primary ID.
+      Advisory.where("identifiers @> ARRAY[?]::varchar[]", id).first || advisory
     end
   end
 end

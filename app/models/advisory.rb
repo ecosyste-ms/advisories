@@ -42,7 +42,11 @@ class Advisory < ApplicationRecord
     where("advisories.id IN (#{direct.to_sql} UNION #{related.to_sql})")
   }
   scope :severity, ->(severity) { where(severity: severity) }
-  scope :repository_url, ->(repository_url) { where(repository_url: repository_url) }
+  scope :repository_url, ->(url) {
+    exact = where(repository_url: url)
+    key = git_repository_key(url)
+    key ? exact.or(where('advisories.affected_repository_urls @> ARRAY[?]::varchar[]', key)) : exact
+  }
   scope :source_kind, ->(source_kind) { joins(:source).where(sources: { kind: source_kind }) }
   scope :created_after, ->(created_at) { where('advisories.created_at > ?', created_at) }
   scope :updated_after, ->(updated_at) { where('advisories.updated_at > ?', updated_at) }
@@ -61,6 +65,13 @@ class Advisory < ApplicationRecord
 
   def to_param
     uuid
+  end
+
+  def self.git_repository_key(url)
+    return unless url.is_a?(String) && url.present?
+    return url unless url.match?(%r{\A(?:https?|git)://(?:www\.)?github\.com/[^/?#]+/[^/?#]+/?\z}i)
+
+    PatchIndex::Repository.normalize(url) || url
   end
 
   def withdrawn?

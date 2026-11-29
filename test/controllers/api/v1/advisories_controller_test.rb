@@ -63,6 +63,32 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test "lookup finds each affected Git repository after an OSV sync" do
+    source = create(:source, kind: 'osv', metadata: { 'osv_synced' => { 'GIT' => '2026-10-01T00:00:00Z' } })
+    id = 'CVE-2021-23017'
+    original = create(:advisory, identifiers: [id])
+    modified = '2026-10-24T10:30:48.157724505Z'
+    repos = %w[https://github.com/nginx/nginx https://github.com/openresty/openresty]
+    record = { id: id, modified: modified, published: '2021-06-01T13:15:07.853Z',
+      affected: repos.map { |repo| { ranges: [{ type: 'GIT', repo: repo, events: [{ introduced: '0' }] }] } } }
+    base = Sources::Osv::BASE_URL
+    %w[Debian Ubuntu opam].each { |export| stub_request(:get, "#{base}/#{export}/modified_id.csv").to_return(body: '') }
+    stub_request(:get, "#{base}/GIT/modified_id.csv").to_return(body: "#{modified},#{id}\n")
+    stub_request(:get, "#{base}/GIT/#{id}.json").to_return(body: record.to_json)
+
+    source.sync_advisories
+
+    [*repos, 'https://github.com/NGINX/nginx.git'].each do |repo|
+      get lookup_api_v1_advisories_url, params: { repository_url: repo }, as: :json
+      assert_response :success
+      assert_equal [id], response.parsed_body.pluck('uuid')
+    end
+    get lookup_api_v1_advisories_url, params: { repository_url: 'https://github.com/nginx/other' }, as: :json
+    assert_empty response.parsed_body
+    get osv_vuln_url(id), as: :json
+    assert_equal original.uuid, response.parsed_body['id']
+  end
+
   test "should get index" do
     get api_v1_advisories_url, as: :json
     assert_response :success

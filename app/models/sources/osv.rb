@@ -8,8 +8,10 @@ module Sources
     EXPORTS = {
       'Debian' => { 'Debian:13' => 'debian' },
       'Ubuntu' => { 'Ubuntu:24.04:LTS' => 'ubuntu' },
-      'opam' => { 'opam' => 'opam' }
+      'opam' => { 'opam' => 'opam' },
+      'GIT' => {}
     }.freeze
+    PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze
     ARCHIVE_LIMIT = 4.gigabytes
     RECORD_LIMIT = 64.megabytes
     # Past this many changed records, one archive download is cheaper than fetching each.
@@ -37,6 +39,8 @@ module Sources
 
     def sync_export(export)
       index = modified_index(export)
+      return 0 if index.empty?
+      remove_missing_git_repositories(index) if export == 'GIT'
       since = source.metadata.dig('osv_synced', export)&.then { |time| Time.iso8601(time) }
       pending = since ? index.take_while { |modified, _| modified > since } : index
       return 0 if pending.empty?
@@ -46,10 +50,11 @@ module Sources
       else
         each_archive_record(export)
       end
-      known = source.advisories.pluck(:uuid, :id, :updated_at).to_h { |uuid, id, updated_at| [uuid, [id, updated_at]] }
+      known = source.advisories.pluck(:uuid, :id, :updated_at, Arel.sql('affected_repository_urls IS NOT NULL'))
+        .to_h { |uuid, id, updated_at, has_repos| [uuid, [id, updated_at, has_repos]] }
       count = 0
       enqueued = Set.new
-      mapped = records.lazy.filter_map { |osv| map_advisory(osv, EXPORTS.fetch(export)) || retire(osv, known) }
+      mapped = records.lazy.filter_map { |osv| map_advisory(osv) || retire(osv, known) }
       mapped.each_slice(@batch_size) do |batch|
         saved = save_batch(batch, known)
         next if saved.empty?
@@ -79,6 +84,19 @@ module Sources
 
     def fetch_record(export, id)
       JSON.parse(@http.get("#{BASE_URL}/#{export}/#{URI.encode_uri_component(id)}.json", limit: RECORD_LIMIT), symbolize_names: true)
+    end
+
+    # Removing the last GIT range also removes the ID from this export's change index.
+    def remove_missing_git_repositories(index)
+      linked = source.advisories.where.not(affected_repository_urls: nil)
+      present = index.map { |_, id| advisory_uuid(id) }
+      missing = linked.where('updated_at <= ?', index.first.first).pluck(:uuid) - present
+      missing.each_slice(BATCH_SIZE) do |ids|
+        linked.where(uuid: ids).update_all(
+          "affected_repository_urls = NULL, repository_url = NULL, " \
+          "withdrawn_at = CASE WHEN packages = '[]'::jsonb THEN COALESCE(withdrawn_at, CURRENT_TIMESTAMP) ELSE withdrawn_at END"
+        )
+      end
     end
 
     def each_archive_record(export)
@@ -112,7 +130,12 @@ module Sources
     # Inserts new advisories in one statement and updates changed ones.
     # Returns [uuid, package keys, whether it names a repository] for each advisory written.
     def save_batch(batch, known)
-      batch = batch.reject { |advisory| (stored = known[advisory[:uuid]]) && stored.last >= advisory[:updated_at].floor(6) }
+      batch = batch.reject do |advisory|
+        next unless (stored = known[advisory[:uuid]])
+        _, stored_at, has_repos = stored
+        modified = advisory[:updated_at].floor(6)
+        stored_at > modified || (stored_at == modified && (has_repos || advisory[:affected_repository_urls].nil?))
+      end
       fresh, changed = batch.partition { |advisory| known[advisory[:uuid]].nil? }
       now = Time.current
       if fresh.any?
@@ -131,7 +154,7 @@ module Sources
       end
       batch.map do |advisory|
         keys = advisory[:packages].map { |package| package.values_at(:ecosystem, :package_name) }
-        [advisory[:uuid], keys, advisory[:repository_url].present?]
+        [advisory[:uuid], keys, keys.any? && advisory[:repository_url].present?]
       end
     end
 
@@ -148,11 +171,12 @@ module Sources
     # A stored advisory that no longer names a tracked package is marked withdrawn,
     # at OSV's withdrawal time when it gives one. Always returns nil.
     def retire(osv, known)
-      id, stored_at = known[osv[:id]]
+      id, stored_at = known[advisory_uuid(osv[:id])]
       modified = Time.iso8601(osv[:modified])
       return unless id && stored_at < modified.floor(6)
 
-      Advisory.where(id: id).update_all(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified)
+      Advisory.where(id: id).update_all(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
+        repository_url: nil, affected_repository_urls: nil)
       nil
     end
 
@@ -178,13 +202,16 @@ module Sources
       db.execute("UPDATE advisories SET cached_related_advisories = v.related FROM (VALUES #{values}) AS v(id, related) WHERE advisories.id = v.id")
     end
 
-    def map_advisory(osv, ecosystems)
-      packages = extract_packages(osv[:affected] || [], ecosystems)
-      return if packages.empty?
+    def map_advisory(osv)
+      affected = osv[:affected] || []
+      packages = extract_packages(affected, PACKAGE_ECOSYSTEMS)
+      git_urls = affected.flat_map { |entry| entry[:ranges] || [] }
+        .filter_map { |range| range[:repo].presence if range[:type] == 'GIT' }.uniq
+      return if packages.empty? && git_urls.empty?
 
       vector, score = cvss(osv[:severity])
       {
-        uuid: osv[:id],
+        uuid: advisory_uuid(osv[:id]),
         url: (osv[:references] || []).find { |reference| reference[:type] == 'ADVISORY' }&.dig(:url) || "https://osv.dev/vulnerability/#{osv[:id]}",
         title: osv[:summary].presence || osv[:details].to_s.squish.truncate(120).presence,
         description: osv[:details],
@@ -198,16 +225,21 @@ module Sources
         references: (osv[:references] || []).filter_map { |reference| reference[:url] },
         source_kind: 'osv',
         identifiers: [osv[:id], *osv[:aliases], *osv[:upstream]].compact.uniq,
-        repository_url: git_repository(osv[:affected] || []),
+        repository_url: git_repository(git_urls),
+        affected_repository_urls: git_urls.map { |url| Advisory.git_repository_key(url) }.uniq.presence,
         packages: packages
       }
     end
 
     # The repository the record's GIT ranges name, when they agree on one.
-    def git_repository(affected)
-      ranges = affected.flat_map { |entry| entry[:ranges] || [] }.select { |range| range[:type] == 'GIT' }
-      repositories = ranges.filter_map { |range| URLParser.try_all(range[:repo]) }.uniq
+    def git_repository(urls)
+      repositories = urls.filter_map { |url| URLParser.try_all(url) }.uniq
       repositories.first if repositories.one?
+    end
+
+    # These ID spaces are also imported directly from their issuing source.
+    def advisory_uuid(id)
+      id.start_with?('EEF-', 'CPANSA-') ? "OSV-#{id}" : id
     end
 
     # Returns the first vector the scorer accepts, newest CVSS version first.

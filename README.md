@@ -8,6 +8,18 @@ This project is part of [Ecosyste.ms](https://ecosyste.ms): Tools and open datas
 
 Documentation for the REST API is available here: [https://advisories.ecosyste.ms/docs](https://advisories.ecosyste.ms/docs)
 
+Supported vulnerability sources include:
+- Alpine (https://secdb.alpinelinux.org/)
+- Amazon (https://alas.aws.amazon.com/AL2/alas.rss & https://alas.aws.amazon.com/AL2022/alas.rss)
+- Debian (https://security-tracker.debian.org/tracker/data/json & https://salsa.debian.org/security-tracker-team/security-tracker/raw/master/data/DSA/list)
+- GitHub Security Advisories (https://api.github.com/graphql)
+- NVD (https://services.nvd.nist.gov/rest/json/cves/2.0)
+- Oracle (https://linux.oracle.com/security/oval)
+- RedHat (https://www.redhat.com/security/data/oval)
+- SLES (https://ftp.suse.com/pub/projects/security/oval)
+- Ubuntu (https://launchpad.net/ubuntu-cve-tracker)
+- Wolfi (https://packages.wolfi.dev/)
+
 To look up advisories for a product version, pass its CPE to `GET /api/v1/advisories/lookup`. This example looks up Argo Workflows 4.0.6 in the Go ecosystem.
 
 ```sh

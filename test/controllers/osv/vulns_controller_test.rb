@@ -54,6 +54,21 @@ class Osv::VulnsControllerTest < ActionDispatch::IntegrationTest
     assert_equal({}, json)
   end
 
+  test "a package advisory published after a Git-only CVE supplies the affected ranges" do
+    cve = "CVE-2023-54321"
+    create(:advisory, uuid: cve, identifiers: [cve], source_kind: "osv", packages: [])
+    get osv_vuln_url(cve), as: :json
+    assert_response :success
+    assert_equal cve, response.parsed_body["id"]
+
+    packaged = create(:advisory, identifiers: [cve], packages: @advisory.packages)
+    get osv_vuln_url(cve), as: :json
+    assert_response :success
+    assert_equal packaged.uuid, response.parsed_body["id"]
+    assert_equal "lodash", response.parsed_body.dig("affected", 0, "package", "name")
+    assert_not_empty response.parsed_body.dig("affected", 0, "ranges")
+  end
+
   test "returns full OSV format response" do
     get osv_vuln_url("GHSA-xxxx-yyyy-zzzz"), as: :json
     assert_response :success

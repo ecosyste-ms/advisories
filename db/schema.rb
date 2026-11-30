@@ -40,6 +40,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_231000) do
     t.string "url"
     t.string "uuid"
     t.datetime "withdrawn_at"
+    t.string "affected_repository_urls", array: true
+    t.index ["affected_repository_urls"], name: "index_advisories_on_affected_repository_urls", where: "(affected_repository_urls IS NOT NULL)", using: :gin
     t.index "lower((repository_url)::text)", name: "index_advisories_on_lower_repository_url"
     t.index ["created_at"], name: "index_advisories_on_created_at"
     t.index ["identifiers"], name: "index_advisories_on_identifiers", using: :gin

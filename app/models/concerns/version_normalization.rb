@@ -2,7 +2,7 @@ module VersionNormalization
   extend ActiveSupport::Concern
 
   # Ubuntu versions follow Debian ordering, and opam orders versions with the same algorithm.
-  SCHEMES = { 'debian' => 'deb', 'ubuntu' => 'deb', 'opam' => 'deb', 'hackage' => 'deb' }.freeze
+  SCHEMES = { 'debian' => 'deb', 'ubuntu' => 'deb', 'opam' => 'deb', 'julia' => 'pub', 'hackage' => 'deb' }.freeze
 
   def version_scheme(ecosystem)
     SCHEMES[ecosystem&.downcase] || PurlParser.reverse_map_ecosystem(ecosystem) || ecosystem&.downcase
@@ -19,6 +19,15 @@ module VersionNormalization
   def version_satisfies_range?(version, range, ecosystem)
     scheme = version_scheme(ecosystem)
     return false unless scheme
+    if ecosystem.casecmp?('julia')
+      # Julia orders binary rebuilds (+0, +1) the same way as the Pub comparator.
+      return false unless Vers.valid?(version, scheme)
+      return range.split('||').any? do |interval|
+        interval.split(',').all? do |bound|
+          bound.strip == '>= 0' || Vers::Constraint.parse(bound.strip).satisfies?(version, scheme: scheme)
+        end
+      end
+    end
     # On dotted integers Debian ordering compares each component, including trailing zeros.
     return false if ecosystem.casecmp?('hackage') && !version.match?(/\A\d+(?:\.\d+)*\z/)
     range = range.tr(',', ' ') if scheme == 'npm'

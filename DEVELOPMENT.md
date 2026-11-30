@@ -72,6 +72,8 @@ The first run downloads the full Debian and Ubuntu archives, about 900 MB togeth
 
 The same source imports OSV's opam advisories, which the OCaml security team publishes. opam versions are compared with Debian ordering, which is the algorithm opam uses, and an advisory takes its repository from the git range OSV records for it.
 
+Julia advisories include upstream CVE identifiers and fixes for binary packages such as `Gettext_jll`. Version lookups distinguish rebuilds such as `0.20.1+0` and `0.20.1+1`.
+
 Hackage advisories use Haskell package versions. A version lookup compares every numeric component, including the fourth component in releases such as `0.2.21.1`.
 
 ### CPE mappings

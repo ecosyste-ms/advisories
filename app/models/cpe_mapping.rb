@@ -33,10 +33,12 @@ class CpeMapping < ApplicationRecord
   end
 
   def self.advisories_for_purl(purl, version, ecosystem)
-    if (repo = %r{\Apkg:(github|gitlab|bitbucket)/([\w.-]+/[\w.-]+)\z}.match(purl))
+    if (repo = %r{\Apkg:(github|gitlab|bitbucket)/([\w.-]+(?:/[\w.-]+)+)\z}.match(purl))
       return Advisory.none unless version == '*' && ecosystem.nil?
+      return Advisory.none if repo[1] != 'gitlab' && repo[2].count('/') > 1
       host = repo[1] == 'bitbucket' ? 'bitbucket.org' : "#{repo[1]}.com"
-      return Advisory.where('LOWER(repository_url) = ?', "https://#{host}/#{repo[2].downcase}")
+      url = "https://#{host}/#{repo[2].downcase}"
+      return Advisory.repository_url(url).or(Advisory.where('LOWER(repository_url) = ?', url))
     end
 
     package = PurlParser.parse(purl)
@@ -65,5 +67,7 @@ class CpeMapping < ApplicationRecord
       scope = scope.or(Advisory.affecting_version(kind, "#{name}/v#{major}", number))
     end
     scope
+  rescue Advisory::InvalidVersionFilter
+    Advisory.none
   end
 end

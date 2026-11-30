@@ -80,6 +80,46 @@ class Api::V1::CpeLookupTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test 'a GitLab subgroup mapping matches the full repository path from an OSV Git range' do
+    product = 'cpe:2.3:a:wp-customerarea:wp_customer_area'
+    path = 'wp-customerarea/plugins/customer-area'
+    CpeMapping.create!(product_cpe: product, purls: ["pkg:gitlab/#{path}"])
+    repo = "https://gitlab.com/#{path}"
+    advisory = create(:advisory, references: [repo], affected_repository_urls: [repo], packages: [])
+    sibling = 'https://gitlab.com/wp-customerarea/plugins/other'
+    create(:advisory, references: [sibling], affected_repository_urls: [sibling], packages: [])
+
+    lookup("#{product}:*:*:*:*:*:*:*:*")
+    assert_response :success
+    assert_equal [advisory.uuid], response.parsed_body.pluck('uuid')
+  end
+
+  test 'a tilde version skips incompatible mappings and respects the Debian target' do
+    product = 'cpe:2.3:a:axios:axios'
+    CpeMapping.create!(product_cpe: product, purls: ['pkg:npm/axios', 'pkg:deb/debian/node-axios'])
+    advisory = create(:advisory, packages: [{ ecosystem: 'debian', package_name: 'node-axios',
+      versions: [{ vulnerable_version_range: '< 1.7.0' }] }])
+    version = '1.7.0\~rc1'
+
+    lookup("#{product}:#{version}:*:*:*:*:*:*:*")
+    assert_response :success
+    assert_empty response.parsed_body
+
+    lookup("#{product}:#{version}:*:*:*:*:debian:*:*")
+    assert_response :success
+    assert_equal [advisory.uuid], response.parsed_body.pluck('uuid')
+  end
+
+  test 'an incompatible version in one mapping preserves results from another' do
+    product = 'cpe:2.3:a:example:test'
+    CpeMapping.create!(product_cpe: product, purls: ['pkg:opam/test-package', 'pkg:npm/test-package'])
+    advisory = create(:advisory)
+
+    lookup("#{product}:v0.5:*:*:*:*:*:*:*")
+    assert_response :success
+    assert_equal [advisory.uuid], response.parsed_body.pluck('uuid')
+  end
+
   test 'imported npm scopes match advisories for the scoped package' do
     product = 'cpe:2.3:a:apollographql:apollo_server'
     cpe = "#{product}:*:*:*:*:*:node.js:*:*"

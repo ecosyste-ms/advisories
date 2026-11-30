@@ -32,12 +32,25 @@ class CpeMapping < ApplicationRecord
     end
   end
 
+  def self.repository_key(url)
+    match = %r{\A(?:https?|git)://(?:www\.)?gitlab\.com/([\w.-]+(?:/[\w.-]+)+)/?\z}i.match(url)
+    return Advisory.git_repository_key(url) unless match
+    path = match[1].downcase.delete_suffix('.git')
+    return if path.split('/').any? { |segment| %w[. .. -].include?(segment) } || path.end_with?('/')
+    "https://gitlab.com/#{path}"
+  end
+
+  def self.repository_from_purl(purl)
+    repo = %r{\Apkg:(github|gitlab|bitbucket)/([\w.-]+(?:/[\w.-]+)+)\z}.match(purl)
+    return unless repo
+    return if repo[1] != 'gitlab' && repo[2].count('/') > 1
+    host = repo[1] == 'bitbucket' ? 'bitbucket.org' : "#{repo[1]}.com"
+    repository_key("https://#{host}/#{repo[2].downcase}")
+  end
+
   def self.advisories_for_purl(purl, version, ecosystem)
-    if (repo = %r{\Apkg:(github|gitlab|bitbucket)/([\w.-]+(?:/[\w.-]+)+)\z}.match(purl))
+    if (url = repository_from_purl(purl))
       return Advisory.none unless version == '*' && ecosystem.nil?
-      return Advisory.none if repo[1] != 'gitlab' && repo[2].count('/') > 1
-      host = repo[1] == 'bitbucket' ? 'bitbucket.org' : "#{repo[1]}.com"
-      url = "https://#{host}/#{repo[2].downcase}"
       return Advisory.repository_url(url).or(Advisory.where('LOWER(repository_url) = ?', url))
     end
 

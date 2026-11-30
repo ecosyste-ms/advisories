@@ -92,9 +92,10 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
         return
       end
 
-      scope = Advisory.for_package(parsed_purl[:ecosystem], parsed_purl[:package_name])
-      if parsed_purl[:version].present?
-        scope = scope.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version])
+      scope = if parsed_purl[:version].present?
+        Advisory.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version])
+      else
+        Advisory.for_package_or_cpe_match(parsed_purl[:ecosystem], parsed_purl[:package_name])
       end
       @purl = purl
     elsif repository_url.present?
@@ -119,10 +120,10 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     deduped_ids = Advisory.connection.select_values(<<~SQL)
       SELECT DISTINCT ON (cve) id
       FROM (
-        SELECT a.id, a.packages, (SELECT ident FROM unnest(a.identifiers) AS ident WHERE ident LIKE 'CVE-%' LIMIT 1) AS cve
+        SELECT a.id, a.packages, a.withdrawn_at, (SELECT ident FROM unnest(a.identifiers) AS ident WHERE ident LIKE 'CVE-%' LIMIT 1) AS cve
         FROM (#{with_cve_sql}) AS a
       ) AS with_cves
-      ORDER BY cve, jsonb_array_length(packages) DESC, id DESC
+      ORDER BY cve, (withdrawn_at IS NULL) DESC, jsonb_array_length(packages) DESC, id DESC
     SQL
 
     Advisory.where(id: no_cve_ids + deduped_ids).includes(:source)

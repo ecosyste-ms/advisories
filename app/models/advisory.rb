@@ -365,8 +365,6 @@ class Advisory < ApplicationRecord
       api_pkg
     end.uniq { |p| Package.identity_key(p['ecosystem'], p['name']) }
 
-    return related_packages.delete_all if filtered_api_packages.empty?
-
     package_keys = filtered_api_packages.map { |p| [p['ecosystem'].downcase, p['name']] }
     existing_packages = Package.find_or_create_all_by_identity(package_keys)
 
@@ -397,18 +395,18 @@ class Advisory < ApplicationRecord
       }
     end
 
-    # Upsert all related packages in one query
-    if related_records.any?
-      RelatedPackage.upsert_all(
-        related_records,
-        unique_by: [:advisory_id, :package_id],
-        update_only: [:name_match, :repo_fork, :match_kind, :repo_package_count]
-      )
+    with_lock do
+      cpe_ids = related_packages.where(match_kind: 'cpe').pluck(:package_id).to_set
+      related_records.each { |row| row[:match_kind] = 'cpe' if cpe_ids.include?(row[:package_id]) }
+      if related_records.any?
+        RelatedPackage.upsert_all(related_records, unique_by: [:advisory_id, :package_id],
+          update_only: [:name_match, :repo_fork, :match_kind, :repo_package_count])
+      end
+      stale = related_packages.where.not(package_id: related_records.pluck(:package_id))
+      stale.where("match_kind IS DISTINCT FROM 'cpe'").delete_all
+      stale.where(match_kind: 'cpe').where.not(repo_package_count: nil)
+        .update_all(name_match: false, repo_fork: nil, repo_package_count: nil)
     end
-
-    # Remove stale related packages
-    current_package_ids = related_records.map { |r| r[:package_id] }
-    related_packages.where.not(package_id: current_package_ids).delete_all
   end
 
   def sync_packages
@@ -479,7 +477,15 @@ class Advisory < ApplicationRecord
       affects_version?(release.upstream_ecosystem, release.upstream_package_name, release.registry_version)
   end
 
-  MATCH_KIND_ORDER = %w[repo_fork likely_fork repackage].freeze
+  MATCH_KIND_ORDER = %w[repo_fork likely_fork repackage cpe].freeze
+
+  def self.for_package_or_cpe_match(ecosystem, name)
+    direct = for_package(ecosystem, name).select(:id)
+    packages = Package.for_identities([[ecosystem, name]])
+    linked = RelatedPackage.joins(:advisory).merge(not_withdrawn)
+      .where(match_kind: 'cpe', package_id: packages.select(:id)).select(:advisory_id)
+    where("advisories.id IN (#{direct.to_sql} UNION ALL #{linked.to_sql})")
+  end
 
   def classified_related_packages
     related_packages.where(match_kind: MATCH_KIND_ORDER).includes(:package).order(

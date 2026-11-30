@@ -47,12 +47,15 @@ module Sources
       reconciled = 0
       complete = true
       if export == 'GIT'
-        linked = source.advisories.where.not(affected_repository_urls: nil).pluck(:uuid, :updated_at).to_h
+        linked = source.advisories.where.not(affected_repository_urls: nil)
+          .pluck(:uuid, :updated_at, Arel.sql('osv_cpe_repositories IS NULL'))
+          .to_h { |uuid, updated_at, needs_backfill| [uuid, [updated_at, needs_backfill]] }
         reconciled, complete = reconcile_missing_git_records(index, linked.keys)
         # An entry can return to the index with a revision older than the checkpoint.
         pending = index.select do |modified, id|
-          stored = linked[advisory_uuid(id)]
-          stored.nil? || stored < modified.floor(6)
+          stored, needs_backfill = linked[advisory_uuid(id)]
+          revision = modified.floor(6)
+          stored.nil? || stored < revision || (needs_backfill && stored == revision)
         end
       else
         pending = since ? index.take_while { |modified, _| modified > since } : index
@@ -80,7 +83,7 @@ module Sources
     end
 
     def import_records(records, scope: source.advisories)
-      known = scope.pluck(:uuid, :id, :updated_at, Arel.sql('affected_repository_urls IS NOT NULL'))
+      known = scope.pluck(:uuid, :id, :updated_at, Arel.sql('affected_repository_urls IS NOT NULL AND osv_cpe_repositories IS NOT NULL'))
         .to_h { |uuid, id, updated_at, has_repos| [uuid, [id, updated_at, has_repos]] }
       count = 0
       enqueued = Set.new
@@ -214,7 +217,7 @@ module Sources
       return unless id && stored_at < modified.floor(6)
 
       Advisory.where(id: id).update_all(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
-        repository_url: nil, affected_repository_urls: nil)
+        repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil)
       nil
     end
 
@@ -243,8 +246,9 @@ module Sources
     def map_advisory(osv)
       affected = osv[:affected] || []
       packages = extract_packages(affected, PACKAGE_ECOSYSTEMS)
-      git_urls = affected.flat_map { |entry| entry[:ranges] || [] }
-        .filter_map { |range| range[:repo].presence if range[:type] == 'GIT' }.uniq
+      git_ranges = affected.flat_map { |entry| entry[:ranges] || [] }
+        .select { |range| range[:type] == 'GIT' && range[:repo].present? }
+      git_urls = git_ranges.pluck(:repo).uniq
       return if packages.empty? && git_urls.empty?
 
       vector, score = cvss(osv[:severity])
@@ -265,8 +269,28 @@ module Sources
         identifiers: [osv[:id], *osv[:aliases], *osv[:upstream]].compact.uniq,
         repository_url: git_repository(git_urls),
         affected_repository_urls: git_urls.map { |url| Advisory.git_repository_key(url) }.uniq.presence,
+        osv_cpe_repositories: cpe_repositories(git_ranges),
         packages: packages
       }
+    end
+
+    def cpe_repositories(ranges)
+      return if ranges.empty?
+
+      ranges.each_with_object({}) do |range, products|
+        details = range[:database_specific]
+        next unless details.is_a?(Hash)
+        names = Array(details[:extracted_events]).filter_map { |event| event[:cpe] if event.is_a?(Hash) }
+        names << details[:cpe] if details[:cpe]
+        names.each do |name|
+          next unless name.is_a?(String)
+          product = CpeMapping::NAME.match(name)&.[](1)
+          next unless product
+          repos = products[product.downcase] ||= []
+          repo = Advisory.git_repository_key(range[:repo])
+          repos << repo unless repos.include?(repo)
+        end
+      end
     end
 
     # The repository the record's GIT ranges name, when they agree on one.

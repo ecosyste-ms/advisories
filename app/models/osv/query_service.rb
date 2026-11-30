@@ -100,8 +100,10 @@ module Osv
       return advisory unless id.start_with?('CVE-')
       return advisory if advisory && !(advisory.source_kind == 'osv' && advisory.packages.empty?)
 
-      # Keep returning the earlier advisory when a Git import adds its CVE as a primary ID.
-      Advisory.where("identifiers @> ARRAY[?]::varchar[]", id).first || advisory
+      matches = Advisory.where("identifiers @> ARRAY[?]::varchar[]", id)
+      return matches.first unless advisory
+
+      matches.order(Arel.sql("CASE WHEN jsonb_array_length(packages) > 0 THEN 0 ELSE 1 END"), :id).first || advisory
     end
   end
 end

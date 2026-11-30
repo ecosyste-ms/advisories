@@ -114,6 +114,8 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     advisory = create(:advisory, source: source, uuid: "OSV-#{id}", packages: [], updated_at: before,
       affected_repository_urls: ['https://github.com/erlang/otp'])
     source.update!(metadata: { 'osv_synced' => { 'GIT' => before.iso8601 } })
+    create(:advisory, source: source, uuid: 'GIT-other', updated_at: before,
+      affected_repository_urls: ['https://github.com/example/other'])
     %w[Debian Ubuntu opam].each { |export| stub_request(:get, "#{Sources::Osv::BASE_URL}/#{export}/modified_id.csv").to_return(body: '') }
     stub_request(:get, "#{Sources::Osv::BASE_URL}/GIT/modified_id.csv").to_return(body: "#{before.iso8601},GIT-other\n")
     stub_request(:get, "https://api.osv.dev/v1/vulns/#{id}").to_return(body: {id: id, modified: 1.day.ago.iso8601, affected: []}.to_json)

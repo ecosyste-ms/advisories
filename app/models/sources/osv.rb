@@ -43,24 +43,36 @@ module Sources
         Rails.logger.warn 'Skipping empty OSV GIT index' if export == 'GIT'
         return 0
       end
-      reconciled, complete = export == 'GIT' ? reconcile_missing_git_records(index) : [0, true]
       since = source.metadata.dig('osv_synced', export)&.then { |time| Time.iso8601(time) }
-      pending = since ? index.take_while { |modified, _| modified > since } : index
-      return reconciled if pending.empty?
-
-      records = if since && pending.size <= INCREMENTAL_LIMIT
-        pending.reverse_each.lazy.map { |_, id| fetch_record(export, id) }
+      reconciled = 0
+      complete = true
+      if export == 'GIT'
+        linked = source.advisories.where.not(affected_repository_urls: nil).pluck(:uuid, :updated_at).to_h
+        reconciled, complete = reconcile_missing_git_records(index, linked.keys)
+        # An entry can return to the index with a revision older than the checkpoint.
+        pending = index.select do |modified, id|
+          stored = linked[advisory_uuid(id)]
+          stored.nil? || stored < modified.floor(6)
+        end
       else
-        each_archive_record(export)
+        pending = since ? index.take_while { |modified, _| modified > since } : index
       end
-      count = import_records(records) + reconciled
-      # Bulk inserts skip the counter cache.
-      source.update_column(:advisories_count, source.advisories.count)
-      if complete
+      count = reconciled
+      if pending.any?
+        records = if since && pending.size <= INCREMENTAL_LIMIT
+          pending.reverse_each.lazy.map { |_, id| fetch_record(export, id) }
+        else
+          each_archive_record(export)
+        end
+        count += import_records(records)
+        # Bulk inserts skip the counter cache.
+        source.update_column(:advisories_count, source.advisories.count)
+      end
+      if complete && (since.nil? || index.first.first > since)
         synced = source.metadata.fetch('osv_synced', {}).merge(export => index.first.first.iso8601(9))
         source.update!(metadata: source.metadata.merge('osv_synced' => synced))
       end
-      Rails.logger.info "Synced #{count} OSV advisories for #{export}"
+      Rails.logger.info "Synced #{count} OSV advisories for #{export}" if pending.any? || count.positive?
       count
     rescue IOError, JSON::ParserError, ArgumentError => e
       Rails.logger.error "OSV sync for #{export} stopped: #{e.class}: #{e.message}"
@@ -97,8 +109,7 @@ module Sources
     end
 
     # Removing the last GIT range also removes the ID from this export's change index.
-    def reconcile_missing_git_records(index)
-      linked = source.advisories.where.not(affected_repository_urls: nil).pluck(:uuid)
+    def reconcile_missing_git_records(index, linked)
       present = index.map { |_, id| advisory_uuid(id) }
       missing = linked - present
       return [0, true] if missing.empty?
@@ -109,9 +120,8 @@ module Sources
 
       records = missing.lazy.filter_map { |uuid| fetch_missing_record(uuid) }
       candidates = source.advisories.where(uuid: missing)
-      count = import_records(records, scope: candidates)
-      # A partial index can omit new revisions older than its newest entry.
-      [count, !candidates.where.not(affected_repository_urls: nil).exists?]
+      # Unconfirmed IDs keep their links and are retried on the next index comparison.
+      [import_records(records, scope: candidates), true]
     end
 
     def fetch_missing_record(uuid)

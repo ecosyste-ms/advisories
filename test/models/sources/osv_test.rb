@@ -223,6 +223,29 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_not_requested :get, %r{https://api\.osv\.dev/}
   end
 
+  test 'an unconfirmed missing Git record retries without replaying newer records' do
+    git = record('GIT-missing', '2026-11-19T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: 'https://github.com/example/project' }] }])
+    publish('GIT', [git])
+    @osv.sync_advisories
+    unavailable = stub_request(:get, "https://api.osv.dev/v1/vulns/#{git[:id]}").to_return(status: 404)
+    newer = git.merge(id: 'GIT-newer', modified: '2026-11-21T00:00:00Z')
+    publish('GIT', [newer])
+    download = stub_request(:get, "#{BASE}/GIT/#{newer[:id]}.json").to_return(body: newer.to_json)
+    @osv.sync_advisories
+    @osv.sync_advisories
+    assert_equal Time.iso8601(newer[:modified]), Time.iso8601(@source.reload.metadata.dig('osv_synced', 'GIT'))
+    assert_requested unavailable, times: 2
+    assert_requested download, times: 1
+
+    restored = git.merge(modified: '2026-11-20T00:00:00Z', summary: 'Updated while absent')
+    publish('GIT', [newer, restored])
+    stub_request(:get, "#{BASE}/GIT/#{git[:id]}.json").to_return(body: restored.to_json)
+    @osv.sync_advisories
+    assert_equal restored[:summary], @source.advisories.find_by!(uuid: git[:id]).title
+    assert_requested download, times: 1
+    assert_requested :get, "#{BASE}/GIT/all.zip", times: 1
+  end
+
   test 'an OSV mirror of an EEF record keeps the native advisory addressable' do
     native = create(:advisory, uuid: 'EEF-CVE-2025-0001')
     mirror = record(native.uuid, '2026-11-19T10:30:06Z', affected: [

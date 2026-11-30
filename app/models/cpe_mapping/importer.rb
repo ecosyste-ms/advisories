@@ -4,11 +4,19 @@ class CpeMapping::Importer
   ARCHIVE_URL = 'https://raw.githubusercontent.com/scanoss/purl2cpe/main/purl2cpe.db.zip'
 
   def self.sync
+    with_sync_lock do
+      count = refresh
+      yield if block_given?
+      count
+    end
+  end
+
+  def self.with_sync_lock
     CpeMapping.connection_pool.with_connection do |db|
       locked = db.uncached { db.select_value("SELECT pg_try_advisory_lock(hashtext('cpe_mappings:sync'))") }
       next 0 unless locked
       begin
-        refresh
+        yield
       ensure
         db.uncached { db.select_value("SELECT pg_advisory_unlock(hashtext('cpe_mappings:sync'))") }
       end

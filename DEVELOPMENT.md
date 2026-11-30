@@ -78,6 +78,8 @@ After running the database migration, run `bundle exec rake cpe_mappings:sync` t
 
 The daily job in `app.json` runs the same task. If an import fails, lookups continue to use the previous mappings.
 
+The OSV sync keeps the CPE product and repository from each Git range. After importing the SCANOSS snapshot, the daily job checks those pairs against package metadata and refreshes Related packages. You can rerun that step with `bundle exec rake cpe_mappings:link_packages`. A match appears on the package page and in unversioned PURL lookups. Looking up a specific version still requires a package advisory range.
+
 ### Downstream patches
 
 The daily jobs in `app.json` import the patches that Debian trixie, Ubuntu noble and Homebrew core apply on top of upstream source. Debian and Ubuntu patches come from the quilt series in each source package, including the security and updates pockets. Homebrew patches come from each formula's default `patch` declarations.

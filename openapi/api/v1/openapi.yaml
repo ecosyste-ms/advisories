@@ -176,7 +176,7 @@ paths:
       parameters:
         - name: purl
           in: query
-          description: "Package URL (PURL) to lookup advisories for. Format: pkg:type/namespace/name@version. When a version is provided, only advisories with a matching affected range are returned."
+          description: "An unversioned PURL also finds OSV advisories linked through a CPE and a matching published repository. A versioned PURL requires a matching affected package range."
           required: false
           schema:
             type: string
@@ -237,6 +237,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Advisory'
+  /advisories/{advisoryUUID}/related_packages:
+    get:
+      summary: List packages related to an advisory
+      operationId: getAdvisoryRelatedPackages
+      tags: [advisories]
+      parameters:
+        - {name: advisoryUUID, in: path, required: true, schema: {type: string}}
+      responses:
+        200:
+          description: Potentially affected packages. A cpe match links the product and repository in an OSV Git range to a package that publishes the same repository.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ecosystem: {type: string}
+                    name: {type: string}
+                    purl: {type: string, nullable: true}
+                    registry_url: {type: string, nullable: true}
+                    name_match: {type: boolean, nullable: true}
+                    repo_fork: {type: boolean, nullable: true}
+                    match_kind: {type: string, nullable: true}
+                    repo_package_count: {type: integer, nullable: true}
   /advisories/{advisoryUUID}/downstream_releases:
     get:
       summary: list downstream releases of the advisory's packages

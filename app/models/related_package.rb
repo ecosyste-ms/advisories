@@ -4,7 +4,7 @@ class RelatedPackage < ApplicationRecord
 
   validates :package_id, uniqueness: { scope: :advisory_id }
 
-  MATCH_KINDS = %w[repo_fork likely_fork repackage unknown].freeze
+  MATCH_KINDS = %w[repo_fork likely_fork repackage cpe unknown].freeze
 
   scope :name_matched, -> { where(name_match: true) }
   scope :forked, -> { where(repo_fork: true) }

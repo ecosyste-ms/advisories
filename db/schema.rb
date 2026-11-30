@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_231000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -41,8 +41,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_231000) do
     t.string "uuid"
     t.datetime "withdrawn_at"
     t.string "affected_repository_urls", array: true
-    t.index ["affected_repository_urls"], name: "index_advisories_on_affected_repository_urls", where: "(affected_repository_urls IS NOT NULL)", using: :gin
+    t.jsonb "osv_cpe_repositories"
     t.index "lower((repository_url)::text)", name: "index_advisories_on_lower_repository_url"
+    t.index ["affected_repository_urls"], name: "index_advisories_on_affected_repository_urls", where: "(affected_repository_urls IS NOT NULL)", using: :gin
     t.index ["created_at"], name: "index_advisories_on_created_at"
     t.index ["identifiers"], name: "index_advisories_on_identifiers", using: :gin
     t.index ["packages"], name: "index_advisories_on_packages", using: :gin

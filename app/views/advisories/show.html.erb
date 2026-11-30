@@ -166,6 +166,8 @@
             <td><%= pkg.latest_release_number %></td>
             <td>
               <% case related.match_kind %>
+              <% when "cpe" %>
+                <span class="badge bg-info text-dark">CPE and repository match</span>
               <% when "repo_fork" %>
                 <span class="badge bg-danger">Fork</span>
               <% when "likely_fork" %>

@@ -32,12 +32,17 @@ class CpeMapping < ApplicationRecord
     end
   end
 
+  def self.repository_from_purl(purl)
+    repo = %r{\Apkg:(github|gitlab|bitbucket)/([\w.-]+(?:/[\w.-]+)+)\z}.match(purl)
+    return unless repo
+    return if repo[1] != 'gitlab' && repo[2].count('/') > 1
+    host = repo[1] == 'bitbucket' ? 'bitbucket.org' : "#{repo[1]}.com"
+    "https://#{host}/#{repo[2].downcase}"
+  end
+
   def self.advisories_for_purl(purl, version, ecosystem)
-    if (repo = %r{\Apkg:(github|gitlab|bitbucket)/([\w.-]+(?:/[\w.-]+)+)\z}.match(purl))
+    if (url = repository_from_purl(purl))
       return Advisory.none unless version == '*' && ecosystem.nil?
-      return Advisory.none if repo[1] != 'gitlab' && repo[2].count('/') > 1
-      host = repo[1] == 'bitbucket' ? 'bitbucket.org' : "#{repo[1]}.com"
-      url = "https://#{host}/#{repo[2].downcase}"
       return Advisory.repository_url(url).or(Advisory.where('LOWER(repository_url) = ?', url))
     end
 

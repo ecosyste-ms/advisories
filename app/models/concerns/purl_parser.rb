@@ -5,6 +5,7 @@ class PurlParser
     'npm' => 'npm',
     'pypi' => 'pypi', 
     'gem' => 'rubygems',
+    'hackage' => 'hackage',
     'maven' => 'maven',
     'nuget' => 'nuget',
     'golang' => 'go',

@@ -9,6 +9,7 @@ module Sources
       'Debian' => { 'Debian:13' => 'debian' },
       'Ubuntu' => { 'Ubuntu:24.04:LTS' => 'ubuntu' },
       'opam' => { 'opam' => 'opam' },
+      'Hackage' => { 'Hackage' => 'hackage' },
       'GIT' => {}
     }.freeze
     PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze

@@ -19,10 +19,9 @@ class OsvSourceTest < ActiveSupport::TestCase
         affected('Ubuntu:24.04:LTS', 'rust-tar', [{ introduced: '0' }]),
         affected('Ubuntu:Pro:24.04:LTS', 'rust-tar', [{ introduced: '0' }, { fixed: '9' }])
       ])
+    Sources::Osv::EXPORTS.each_key { |export| publish(export, []) }
     publish('Debian', [@debian, @old_release])
     publish('Ubuntu', [@ubuntu])
-    publish('opam', [])
-    publish('GIT', [])
   end
 
   def record(id, modified, affected:, **rest)

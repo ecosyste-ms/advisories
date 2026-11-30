@@ -192,7 +192,7 @@ class Advisory < ApplicationRecord
     packages.map{|p| p['package_name'] }.uniq
   end
 
-  def self.affecting_version(ecosystem, package_name, version)
+  def self.affecting_version(ecosystem, package_name, version, package_uuid: nil)
     unless ecosystem.is_a?(String) && ecosystem.present? && package_name.is_a?(String) && package_name.present?
       raise InvalidVersionFilter, 'ecosystem and package_name are required when filtering by version'
     end
@@ -204,13 +204,14 @@ class Advisory < ApplicationRecord
 
     matching_ids = []
     for_package(ecosystem, package_name).select(:id, :packages).find_each do |advisory|
-      matching_ids << advisory.id if advisory.affects_version?(ecosystem, package_name, version)
+      matching_ids << advisory.id if advisory.affects_version?(ecosystem, package_name, version, package_uuid: package_uuid)
     end
     where(id: matching_ids)
   end
 
-  def affects_version?(ecosystem, package_name, version)
+  def affects_version?(ecosystem, package_name, version, package_uuid: nil)
     packages.any? do |package|
+      next false if package_uuid && package['uuid'] != package_uuid
       next false unless package['ecosystem'].to_s.casecmp?(ecosystem) && package['package_name'].to_s.casecmp?(package_name)
 
       Array(package['versions']).any? do |entry|

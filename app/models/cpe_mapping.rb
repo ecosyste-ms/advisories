@@ -70,7 +70,7 @@ class CpeMapping < ApplicationRecord
     return Advisory.none if package[:version] && version != '*' && version != package[:version]
 
     # An upstream version does not identify a Debian or Ubuntu package revision.
-    return Advisory.none if ecosystem.nil? && PurlParser::DEB_DISTRIBUTIONS.include?(kind)
+    return Advisory.none if ecosystem.nil? && (PurlParser::DEB_DISTRIBUTIONS.include?(kind) || kind == 'alpine')
     number = package[:version] || version
     major = number[/\Av?(\d+)/, 1]
     return Advisory.none if module_major && module_major != major

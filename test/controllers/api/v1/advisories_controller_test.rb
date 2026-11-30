@@ -72,7 +72,7 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     record = { id: id, modified: modified, published: '2021-06-01T13:15:07.853Z',
       affected: repos.map { |repo| { ranges: [{ type: 'GIT', repo: repo, events: [{ introduced: '0' }] }] } } }
     base = Sources::Osv::BASE_URL
-    %w[Debian Ubuntu opam].each { |export| stub_request(:get, "#{base}/#{export}/modified_id.csv").to_return(body: '') }
+    Sources::Osv::EXPORTS.each_key { |export| stub_request(:get, "#{base}/#{export}/modified_id.csv").to_return(body: '') }
     stub_request(:get, "#{base}/GIT/modified_id.csv").to_return(body: "#{modified},#{id}\n")
     stub_request(:get, "#{base}/GIT/#{id}.json").to_return(body: record.to_json)
 
@@ -116,7 +116,7 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     source.update!(metadata: { 'osv_synced' => { 'GIT' => before.iso8601 } })
     create(:advisory, source: source, uuid: 'GIT-other', updated_at: before,
       affected_repository_urls: ['https://github.com/example/other'], osv_cpe_repositories: {})
-    %w[Debian Ubuntu opam].each { |export| stub_request(:get, "#{Sources::Osv::BASE_URL}/#{export}/modified_id.csv").to_return(body: '') }
+    Sources::Osv::EXPORTS.each_key { |export| stub_request(:get, "#{Sources::Osv::BASE_URL}/#{export}/modified_id.csv").to_return(body: '') }
     stub_request(:get, "#{Sources::Osv::BASE_URL}/GIT/modified_id.csv").to_return(body: "#{before.iso8601},GIT-other\n")
     stub_request(:get, "https://api.osv.dev/v1/vulns/#{id}").to_return(body: {id: id, modified: 1.day.ago.iso8601, affected: []}.to_json)
 

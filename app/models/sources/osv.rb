@@ -7,6 +7,7 @@ module Sources
     # OSV ecosystem are kept, stored under the ecosystem it maps to.
     EXPORTS = {
       'Debian' => { 'Debian:13' => 'debian' },
+      'Alpine' => { "Alpine:v#{Registry::ALPINE_RELEASE}" => 'alpine' },
       'Ubuntu' => { 'Ubuntu:24.04:LTS' => 'ubuntu' },
       'opam' => { 'opam' => 'opam' },
       'GIT' => {}

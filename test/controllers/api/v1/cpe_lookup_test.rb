@@ -26,6 +26,7 @@ class Api::V1::CpeLookupTest < ActionDispatch::IntegrationTest
     url = CpeMapping::Importer::ARCHIVE_URL
     purls = ["pkg:golang/#{MODULE_NAME}", 'pkg:github/argoproj/argo-workflows']
     rows = purls.product(%w[4.0.5 4.0.6].map { |v| "#{PRODUCT}:#{v}:*:*:*:*:go:*:*" })
+    rows << ['pkg:npm/missing-cpe', nil]
     stub_request(:get, url).to_return(body: snapshot(rows))
     assert_equal 1, CpeMapping::Importer.sync
     assert_equal purls.sort, CpeMapping.find(PRODUCT).purls
@@ -50,6 +51,11 @@ class Api::V1::CpeLookupTest < ActionDispatch::IntegrationTest
     stub_request(:get, url).to_return(body: snapshot([]))
     assert_raises(IOError) { CpeMapping::Importer.sync }
     assert_equal purls.sort, CpeMapping.find(PRODUCT).purls
+    lock_held = CpeMapping.connection.select_value(<<~SQL)
+      SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid()
+        AND objid = hashtext('cpe_mappings:sync')::oid AND granted)
+    SQL
+    assert_not lock_held
 
     stub_request(:get, url).to_return(body: snapshot([['pkg:npm/other', 'cpe:2.3:a:test:other:1:*:*:*:*:*:*:*']]))
     CpeMapping::Importer.sync

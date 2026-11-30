@@ -4,22 +4,32 @@ class CpeMapping::Importer
   ARCHIVE_URL = 'https://raw.githubusercontent.com/scanoss/purl2cpe/main/purl2cpe.db.zip'
 
   def self.sync
-    CpeMapping.transaction do
-      next 0 unless CpeMapping.connection.select_value("SELECT pg_try_advisory_xact_lock(hashtext('cpe_mappings:sync'))")
-
-      mappings = Tempfile.create('purl2cpe.zip', binmode: true) do |archive|
-        PatchIndex::Http.new.download(ARCHIVE_URL, archive, limit: 256.megabytes)
-        archive.flush
-        read_archive(archive.path)
+    CpeMapping.connection_pool.with_connection do |db|
+      locked = db.uncached { db.select_value("SELECT pg_try_advisory_lock(hashtext('cpe_mappings:sync'))") }
+      next 0 unless locked
+      begin
+        refresh
+      ensure
+        db.uncached { db.select_value("SELECT pg_advisory_unlock(hashtext('cpe_mappings:sync'))") }
       end
-      raise IOError, 'No product mappings in SCANOSS snapshot' if mappings.empty?
+    end
+  end
 
+  def self.refresh
+    mappings = Tempfile.create('purl2cpe.zip', binmode: true) do |archive|
+      PatchIndex::Http.new.download(ARCHIVE_URL, archive, limit: 256.megabytes)
+      archive.flush
+      read_archive(archive.path)
+    end
+    raise IOError, 'No product mappings in SCANOSS snapshot' if mappings.empty?
+
+    CpeMapping.transaction do
       CpeMapping.delete_all
       mappings.each_slice(500) do |batch|
         CpeMapping.insert_all!(batch.map { |product, purls| { product_cpe: product, purls: purls.to_a.sort } })
       end
-      mappings.size
     end
+    mappings.size
   end
 
   def self.read_archive(path)
@@ -40,7 +50,7 @@ class CpeMapping::Importer
     mappings = Hash.new { |hash, key| hash[key] = Set.new }
     SQLite3::Database.open(path, readonly: true) do |db|
       db.execute('PRAGMA trusted_schema = OFF')
-      db.execute('SELECT cpe, purl FROM purl2cpe') do |cpe, purl|
+      db.execute('SELECT cpe, purl FROM purl2cpe WHERE cpe IS NOT NULL') do |cpe, purl|
         product = cpe[CpeMapping::PRODUCT_KEY]
         next unless product && purl.present?
 

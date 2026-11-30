@@ -36,7 +36,7 @@ class CpeMapping < ApplicationRecord
     if (repo = %r{\Apkg:(github|gitlab|bitbucket)/([\w.-]+/[\w.-]+)\z}.match(purl))
       return Advisory.none unless version == '*' && ecosystem.nil?
       host = repo[1] == 'bitbucket' ? 'bitbucket.org' : "#{repo[1]}.com"
-      return Advisory.repository_url("https://#{host}/#{repo[2]}")
+      return Advisory.where('LOWER(repository_url) = ?', "https://#{host}/#{repo[2].downcase}")
     end
 
     package = PurlParser.parse(purl)

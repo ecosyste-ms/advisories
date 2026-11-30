@@ -56,6 +56,38 @@ class Api::V1::CpeLookupTest < ActionDispatch::IntegrationTest
     assert_nil CpeMapping.find_by(product_cpe: PRODUCT)
   end
 
+  test 'a repository mapping matches the canonical casing stored on the advisory' do
+    product = 'cpe:2.3:a:openapi-generator:openapi_generator'
+    cpe = "#{product}:*:*:*:*:*:*:*:*"
+    rows = [['pkg:github/openapitools/openapi-generator', cpe]]
+    stub_request(:get, CpeMapping::Importer::ARCHIVE_URL).to_return(body: snapshot(rows))
+    CpeMapping::Importer.sync
+    repository = 'https://github.com/OpenAPITools/openapi-generator'
+    advisory = create(:advisory, references: [repository], packages: [])
+
+    lookup(cpe)
+    assert_response :success
+    assert_equal [advisory.uuid], response.parsed_body.pluck('uuid')
+
+    get lookup_api_v1_advisories_url, params: { repository_url: repository.downcase }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+  end
+
+  test 'imported npm scopes match advisories for the scoped package' do
+    product = 'cpe:2.3:a:apollographql:apollo_server'
+    cpe = "#{product}:*:*:*:*:*:node.js:*:*"
+    rows = ['pkg:npm/@apollo/server', 'pkg:npm/%40apollo/server'].map { |purl| [purl, cpe] }
+    stub_request(:get, CpeMapping::Importer::ARCHIVE_URL).to_return(body: snapshot(rows))
+    CpeMapping::Importer.sync
+    assert_equal ['pkg:npm/%40apollo/server'], CpeMapping.find(product).purls
+
+    advisory = create(:advisory, packages: [{ ecosystem: 'npm', package_name: '@apollo/server' }])
+    lookup(cpe)
+    assert_response :success
+    assert_equal [advisory.uuid], response.parsed_body.pluck('uuid')
+  end
+
   test 'invalid or unsupported CPE constraints do not broaden the lookup' do
     ['junk', {}, "#{PRODUCT}:*:foo:*:*:*:go:*:*", "#{PRODUCT}:4.0.*:*:*:*:*:go:*:*"].each do |cpe|
       lookup(cpe)

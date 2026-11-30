@@ -313,7 +313,7 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
       assert_response :bad_request
       json_response = JSON.parse(response.body)
 
-      assert_equal "purl or repository_url parameter is required", json_response["error"]
+      assert_equal "purl, repository_url or cpe parameter is required", json_response["error"]
     end
 
     should "return bad request for blank purl parameter" do
@@ -322,7 +322,7 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
       assert_response :bad_request
       json_response = JSON.parse(response.body)
 
-      assert_equal "purl or repository_url parameter is required", json_response["error"]
+      assert_equal "purl, repository_url or cpe parameter is required", json_response["error"]
     end
 
     should "return advisories for repository_url" do

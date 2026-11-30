@@ -80,7 +80,7 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     repository_url = params[:repository_url]
 
     if purl.blank? && repository_url.blank? && params[:cpe].nil?
-      render json: { error: 'purl or repository_url parameter is required' }, status: :bad_request
+      render json: { error: 'purl, repository_url or cpe parameter is required' }, status: :bad_request
       return
     end
 

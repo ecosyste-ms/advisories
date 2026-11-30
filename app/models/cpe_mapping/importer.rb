@@ -42,7 +42,10 @@ class CpeMapping::Importer
       db.execute('PRAGMA trusted_schema = OFF')
       db.execute('SELECT cpe, purl FROM purl2cpe') do |cpe, purl|
         product = cpe[CpeMapping::PRODUCT_KEY]
-        mappings[product.downcase] << purl if product && purl.present?
+        next unless product && purl.present?
+
+        purl = purl.sub('pkg:npm/@', 'pkg:npm/%40') if purl.start_with?('pkg:npm/@')
+        mappings[product.downcase] << purl
       end
     end
     mappings

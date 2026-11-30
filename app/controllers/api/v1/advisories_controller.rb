@@ -94,6 +94,7 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
 
       scope = if parsed_purl[:version].present?
         Advisory.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version], package_uuid: parsed_purl[:uuid])
+          .or(Webjar.advisories_for(parsed_purl) { no_store })
       else
         Advisory.for_package_or_cpe_match(parsed_purl[:ecosystem], parsed_purl[:package_name])
       end
@@ -108,7 +109,7 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       scope = CpeMapping.advisories_for(params[:cpe])
     end
 
-    expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
+    expires_in 1.hour, public: true, stale_while_revalidate: 1.hour unless response.cache_control[:no_store]
 
     @advisories = deduplicate_by_cve(scope)
   end

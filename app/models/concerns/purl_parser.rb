@@ -41,6 +41,8 @@ class PurlParser
         ecosystem: ecosystem,
         package_name: package_name,
         namespace: parsed.namespace,
+        qualifiers: parsed.qualifiers,
+        subpath: parsed.subpath,
         version: parsed.version,
         original_purl: purl_string
       }

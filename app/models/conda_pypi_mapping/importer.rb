@@ -10,7 +10,13 @@ class CondaPypiMapping::Importer
       raise IOError, 'Another Conda mapping sync is running' unless db.uncached { db.select_value("SELECT pg_try_advisory_lock(#{lock})") }
       begin
         db.execute('CREATE TEMP TABLE incoming_conda_mappings (LIKE conda_pypi_mappings)')
-        CondaPypiMapping::CHANNELS.each { |channel| stage(db, http, channel) }
+        names = Advisory.not_withdrawn.ecosystem('pypi').packages.filter_map do |package|
+          name = package['package_name']
+          CondaPypiMapping.normalize(name) if package['ecosystem'] == 'pypi' && name.present?
+        end.to_set
+        if names.any?
+          CondaPypiMapping::CHANNELS.each { |channel| stage(db, http, channel, names) }
+        end
         publish(db)
       ensure
         begin
@@ -22,7 +28,7 @@ class CondaPypiMapping::Importer
     end
   end
 
-  def self.stage(db, http, channel)
+  def self.stage(db, http, channel, names)
     meta = http.json("#{BASE}/#{channel}/metadata.json")
     raise IOError, 'Unexpected Parselmouth channel or format' unless meta['channel'] == channel && meta['format_version'] == '1.0'
     expected = meta.fetch('total_relations')
@@ -37,8 +43,9 @@ class CondaPypiMapping::Importer
           gzip.each_line do |line|
             row = JSON.parse(line)
             raise IOError, 'Unexpected channel in Conda relation' unless row.fetch('channel') == channel
-            pg.put_copy_data(attributes(channel, row))
             count += 1
+            pypi_name = CondaPypiMapping.normalize(row.fetch('pypi_name'))
+            pg.put_copy_data(attributes(channel, row, pypi_name)) if names.include?(pypi_name)
           end
         end
       end
@@ -46,14 +53,14 @@ class CondaPypiMapping::Importer
     raise IOError, "Incomplete Parselmouth feed for #{channel}: read #{count}, expected #{expected}" unless count.positive? && count == expected
   end
 
-  def self.attributes(channel, row)
+  def self.attributes(channel, row, pypi_name)
     filename = row.fetch('conda_filename')
     # For vendored Python distributions, conda_name can differ from the enclosing archive.
     parts = /\A(.+)-([^-]+)-([^-]+)\.(tar\.bz2|conda)\z/.match(filename)
     raise IOError, "Invalid Conda archive filename: #{filename}" unless parts
     sha = row.fetch('conda_hash')
     raise IOError, 'Invalid Conda artifact digest' unless /\A[0-9a-f]{64}\z/.match?(sha)
-    [channel, parts[1], parts[2], parts[3], parts[4], sha, CondaPypiMapping.normalize(row.fetch('pypi_name')), row.fetch('pypi_version')]
+    [channel, parts[1], parts[2], parts[3], parts[4], sha, pypi_name, row.fetch('pypi_version')]
   end
 
   def self.publish(db)

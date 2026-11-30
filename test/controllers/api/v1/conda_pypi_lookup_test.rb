@@ -24,6 +24,27 @@ class Api::V1::CondaPypiLookupTest < ActionDispatch::IntegrationTest
     response.parsed_body.pluck('uuid')
   end
 
+  test 'the sync tracks packages as active PyPI advisories appear and are withdrawn' do
+    bundled = @row.merge(pypi_name: 'Vendor.Lib')
+    CondaPypiMapping::CHANNELS.each { |channel| feed(channel, [@row, bundled]) }
+    @vuln.update!(packages: @vuln.packages + [{ ecosystem: 'npm', package_name: 'vendor-lib' }])
+    purl = 'pkg:conda/pytorch@1.10.0?channel=pytorch'
+
+    assert_output("Synced 3 Conda to PyPI mappings\n") { @task.execute }
+    assert_equal ['torch'], CondaPypiMapping.distinct.pluck(:pypi_name)
+    advisory = create(:advisory, packages: [{ ecosystem: 'pypi', package_name: 'Vendor_Lib',
+      versions: [{ vulnerable_version_range: '< 2' }] }])
+    assert_output("Synced 6 Conda to PyPI mappings\n") { @task.execute }
+    assert_equal [@vuln.uuid, advisory.uuid].sort, lookup(purl).sort
+    @vuln.update_column(:withdrawn_at, Time.current)
+    assert_output("Synced 3 Conda to PyPI mappings\n") { @task.execute }
+    assert_equal ['vendor-lib'], CondaPypiMapping.distinct.pluck(:pypi_name)
+    assert_equal [advisory.uuid], lookup(purl)
+    advisory.update_column(:withdrawn_at, Time.current)
+    assert_output("Synced 0 Conda to PyPI mappings\n") { @task.execute }
+    assert_empty lookup(purl)
+  end
+
   test 'Conda PURLs match the Python distributions and releases inside the requested build' do
     bundled = @row.merge(conda_name: 'vendor-lib', pypi_name: 'vendor-lib', pypi_version: '0.5')
     other = create(:advisory, packages: [{ ecosystem: 'pypi', package_name: 'Vendor_Lib', versions: [{ vulnerable_version_range: '< 1' }] }])

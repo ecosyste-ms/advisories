@@ -1,5 +1,5 @@
 class Api::V1::AdvisoriesController < Api::V1::ApplicationController
-  rescue_from Advisory::InvalidVersionFilter, CpeMapping::InvalidName do |error|
+  rescue_from Advisory::InvalidVersionFilter, CpeMapping::InvalidName, GenericPurlLookup::InvalidPurl do |error|
     render json: { error: error.message }, status: :bad_request
   end
 
@@ -89,7 +89,9 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       return
     end
 
-    if purl.present?
+    if purl.is_a?(String) && purl.match?(%r{\Apkg:generic/}i)
+      scope = GenericPurlLookup.lookup(purl)
+    elsif purl.present?
       parsed_purl = PurlParser.parse(purl)
 
       if parsed_purl.nil?

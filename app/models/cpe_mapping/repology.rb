@@ -13,6 +13,13 @@ class CpeMapping::Repology
     purls.filter_map { |purl| CpeMapping.repository_from_purl(purl.delete_suffix('/')) }.to_set
   end
 
+  def self.confirmed_repositories(generated = JSON.parse(path.read))
+    CpeMapping.where(product_cpe: generated.keys).pluck(:product_cpe, :purls).filter_map do |product, purls|
+      url = generated.fetch(product).fetch('repository_url')
+      [product, url] if repository_urls(purls).include?(url)
+    end.to_h
+  end
+
   def self.generate(dump)
     candidates = IO.popen(['zstd', '-dc', '--', dump.to_s]) { |io| new.read(io) }
     raise IOError, 'Could not decompress Repology dump' unless $?.success?

@@ -46,6 +46,7 @@ RUN apk add --no-cache \
   bash \
   nodejs \
   libarchive \
+  jq \
   xz \
   postgresql-libs \
   tzdata \

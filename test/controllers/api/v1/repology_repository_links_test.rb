@@ -1,8 +1,10 @@
 require 'test_helper'
 require 'rake'
+require_relative '../../../support/nvd_feed_stub'
 require 'open3'
 
 class Api::V1::RepologyRepositoryLinksTest < ActionDispatch::IntegrationTest
+  include NvdFeedStub
   PRODUCT = 'cpe:2.3:a:postgresql:postgresql'
   URL = 'https://github.com/example/postgres'
   MIRROR = 'https://gitlab.com/example/postgres'
@@ -58,8 +60,7 @@ class Api::V1::RepologyRepositoryLinksTest < ActionDispatch::IntegrationTest
     assert_equal({ PRODUCT => { 'project' => 'postgresql', 'repository_url' => URL } }, JSON.parse(@path.read))
     advisory = create(:advisory, uuid: CVE)
     config = { nodes: [{ cpeMatch: [{ vulnerable: true, criteria: "#{PRODUCT}:*:*:*:*:*:*:*:*" }] }] }
-    stub_request(:get, NvdRepositoryLink::API_URL).with(query: { virtualMatchString: PRODUCT, resultsPerPage: '250', startIndex: '0' })
-      .to_return(body: { totalResults: 1, startIndex: 0, vulnerabilities: [{ cve: { id: CVE, configurations: [config] } }] }.to_json)
+    stub_feed([{ cve: { id: CVE, configurations: [config] } }])
     assert_output("Synced 1 NVD repository links\n") { Rake::Task['nvd:sync_repository_links'].execute }
     get lookup_api_v1_advisories_url, params: { repository_url: URL }, as: :json
     assert_response :success

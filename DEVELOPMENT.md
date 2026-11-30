@@ -82,7 +82,7 @@ Alpine package lookups cover source packages in Alpine 3.23. The importer reads 
 
 ### Conda mappings
 
-After migration, run `bundle exec rake conda_pypi_mappings:sync`. The daily job downloads the [Parselmouth relations](https://github.com/prefix-dev/parselmouth) for conda-forge, Bioconda and PyTorch. It checks the full feed counts and stores builds only for Python packages named in active PyPI advisories. The next sync adds mappings after a package’s first advisory and removes them after its last withdrawal. A failed refresh leaves the previous mappings available.
+After migration, run `bundle exec rake conda_pypi_mappings:sync`. The daily job downloads the [Parselmouth relations](https://github.com/prefix-dev/parselmouth) for conda-forge, Bioconda and PyTorch. It checks the full feed counts and stores one row per Conda release and mapped Python distribution version named in an active advisory. A row lists build names only when its mapping varies between builds. The next sync adds mappings after a package’s first advisory and removes them after its last withdrawal. A failed refresh leaves the previous mappings available.
 
 ### CPE mappings
 

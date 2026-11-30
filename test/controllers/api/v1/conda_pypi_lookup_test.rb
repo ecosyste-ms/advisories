@@ -7,7 +7,7 @@ class Api::V1::CondaPypiLookupTest < ActionDispatch::IntegrationTest
     PatchIndex::Http.any_instance.stubs(:sleep)
     @task = Rake::Task['conda_pypi_mappings:sync']
     @row = { conda_name: 'pytorch', conda_filename: 'pytorch-1.10.0-py3.6_cpu_0.tar.bz2',
-      conda_hash: 'a' * 64, pypi_name: 'torch', pypi_version: '1.10.0' }
+      pypi_name: 'torch', pypi_version: '1.10.0' }
     @vuln = create(:advisory, packages: [{ ecosystem: 'pypi', package_name: 'Torch', versions: [{ vulnerable_version_range: '< 2' }] }])
   end
 
@@ -45,11 +45,23 @@ class Api::V1::CondaPypiLookupTest < ActionDispatch::IntegrationTest
     assert_empty lookup(purl)
   end
 
+  test 'release mappings collapse repeated builds and retain build differences' do
+    second = @row.merge(conda_filename: 'pytorch-1.10.0-cpu_2.conda')
+    unrelated = @row.merge(conda_filename: 'pytorch-1.10.0-cpu_3.conda', pypi_name: 'other')
+    CondaPypiMapping::CHANNELS.each { |channel| feed(channel, [@row, second]) }
+    feed('pytorch', [@row, second, unrelated])
+    assert_output("Synced 3 Conda to PyPI mappings\n") { @task.execute }
+    assert_nil CondaPypiMapping.find_by!(channel: 'conda-forge').builds
+    assert_equal %w[cpu_2 py3.6_cpu_0], CondaPypiMapping.find_by!(channel: 'pytorch').builds
+    assert_empty lookup('pkg:conda/pytorch@1.10.0?channel=pytorch&build=cpu_3')
+    assert_equal [@vuln.uuid], lookup('pkg:conda/pytorch@1.10.0?channel=pytorch&build=cpu_2')
+  end
+
   test 'Conda PURLs match the Python distributions and releases inside the requested build' do
     bundled = @row.merge(conda_name: 'vendor-lib', pypi_name: 'vendor-lib', pypi_version: '0.5')
     other = create(:advisory, packages: [{ ecosystem: 'pypi', package_name: 'Vendor_Lib', versions: [{ vulnerable_version_range: '< 1' }] }])
     create(:advisory, packages: [{ ecosystem: 'pypi', package_name: 'pytorch', versions: [{ vulnerable_version_range: '< 2' }] }])
-    fixed = @row.merge(conda_filename: 'pytorch-1.10.0-py3.6_cpu_1.conda', pypi_version: '2.1', conda_hash: 'b' * 64)
+    fixed = @row.merge(conda_filename: 'pytorch-1.10.0-py3.6_cpu_1.conda', pypi_version: '2.1')
     feed('pytorch', [@row, bundled, fixed])
     feed('conda-forge', [fixed])
     feed('bioconda', [fixed])
@@ -57,8 +69,6 @@ class Api::V1::CondaPypiLookupTest < ActionDispatch::IntegrationTest
     purl = 'pkg:conda/pytorch@1.10.0?channel=pytorch'
     assert_equal [@vuln.uuid, other.uuid].sort, lookup(purl + '&build=py3.6_cpu_0').sort
     assert_empty lookup(purl + '&build=py3.6_cpu_1')
-    assert_empty lookup(purl + '&type=conda')
-    assert_empty lookup(purl + '&checksum=sha256:' + 'b' * 64)
     assert_empty lookup('pkg:conda/pytorch@1.10.0?channel=conda-forge')
     assert_equal [@vuln.uuid, other.uuid].sort, lookup('pkg:conda/pytorch?channel=pytorch').sort
     get lookup_api_v1_advisories_url, params: { purl: purl + '&subdir=linux-64' }, as: :json

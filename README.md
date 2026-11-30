@@ -17,6 +17,8 @@ curl --get https://advisories.ecosyste.ms/api/v1/advisories/lookup \
 
 Repository lookups include existing advisories when NVD or an Anchore correction lists an affected product and Repology and SCANOSS identify its upstream repository. This product uses data from the NVD but is not endorsed or certified by the NVD.
 
+For Conda packages, supply the channel in the PURL, for example `pkg:conda/pytorch@1.10.0?channel=pytorch`. The lookup returns PyPI advisories for Python distributions shipped in a matching build. Add the `build` qualifier to narrow the result to a particular build.
+
 The default rate limit for the API is 5000/req per hour based on your IP address, get in contact if you need to increase your rate limit.
 
 ## OSV API

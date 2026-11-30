@@ -80,6 +80,9 @@ CRAN advisories keep R package versions as published. Version lookups treat dots
 
 Alpine package lookups cover source packages in Alpine 3.23. The importer reads that release from Alpine’s OSV export and compares package revisions using apk ordering. Use `ecosystem=alpine` or a PURL such as `pkg:apk/alpine/rsyslog`.
 
+### Conda mappings
+
+After migration, run `bundle exec rake conda_pypi_mappings:sync`. The daily job downloads the [Parselmouth relations](https://github.com/prefix-dev/parselmouth) for conda-forge, Bioconda and PyTorch. It checks the published row counts before replacing stale mappings. A failed refresh leaves the previous mappings available.
 ### CPE mappings
 
 After running the database migration, run `bundle exec rake cpe_mappings:sync` to populate the lookup table. The task downloads the SCANOSS `purl2cpe.db.zip` snapshot and stores the distinct PURLs for each CPE product in PostgreSQL. At lookup time the API checks the requested version against advisory ranges.

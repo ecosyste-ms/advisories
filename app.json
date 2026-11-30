@@ -1,6 +1,10 @@
 {
   "cron": [
     {
+      "command": "bundle exec rake conda_pypi_mappings:sync",
+      "schedule": "15 5 * * *"
+    },
+    {
       "command": "bundle exec rake cpe_mappings:sync",
       "schedule": "30 2 * * *"
     },

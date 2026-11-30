@@ -91,6 +91,8 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
 
     if purl.is_a?(String) && purl.match?(%r{\Apkg:generic/}i)
       scope = GenericPurlLookup.lookup(purl)
+    elsif purl.is_a?(String) && purl.match?(%r{\Apkg:conda/}i)
+      scope = CondaPypiMapping.advisories_for(purl)
     elsif purl.present?
       parsed_purl = PurlParser.parse(purl)
 

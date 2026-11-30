@@ -96,14 +96,14 @@ module Osv
     end
 
     def self.find_by_id(id)
-      # Try finding by uuid first
       advisory = Advisory.find_by(uuid: id)
-      return advisory if advisory
+      return advisory unless id.start_with?('CVE-')
+      return advisory if advisory && !(advisory.source_kind == 'osv' && advisory.packages.empty?)
 
-      # Try finding by CVE identifier
-      if id.start_with?('CVE-')
-        Advisory.where("identifiers @> ARRAY[?]::varchar[]", id).first
-      end
+      matches = Advisory.where("identifiers @> ARRAY[?]::varchar[]", id)
+      return matches.first unless advisory
+
+      matches.order(Arel.sql("CASE WHEN jsonb_array_length(packages) > 0 THEN 0 ELSE 1 END"), :id).first || advisory
     end
   end
 end

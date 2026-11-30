@@ -19,6 +19,7 @@ class OsvSourceTest < ActiveSupport::TestCase
     publish('Debian', [@debian, @old_release])
     publish('Ubuntu', [@ubuntu])
     publish('opam', [])
+    publish('GIT', [])
   end
 
   def record(id, modified, affected:, **rest)
@@ -126,6 +127,135 @@ class OsvSourceTest < ActiveSupport::TestCase
     advisory = @source.advisories.find_by!(uuid: 'DEBIAN-CVE-2023-26964')
     assert_equal '< 0.3.13-3', advisory.packages.sole.dig('versions', 0, 'vulnerable_version_range')
     assert_equal 2, @source.advisories.count
+  end
+
+  test 'the Git archive fills in repository links on a previously imported package record' do
+    repo = 'https://github.com/ocaml/ocaml'
+    opam = record('OSEC-2026-04', '2026-11-19T10:30:06Z', affected: [
+      affected('opam', 'ocaml', [{ introduced: '0' }, { fixed: '5.0.1' }]),
+      { ranges: [{ type: 'GIT', repo: repo }] }
+    ])
+    publish('opam', [opam])
+    @osv.sync_advisories
+    advisory = @source.advisories.find_by!(uuid: opam[:id])
+    advisory.update_column(:affected_repository_urls, nil)
+
+    publish('GIT', [opam])
+    assert_equal 1, @osv.sync_advisories
+    assert_equal [repo], advisory.reload.affected_repository_urls
+    assert_equal ['ocaml'], advisory.packages.pluck('package_name')
+    assert_equal 0, @osv.sync_advisories
+  end
+
+  test 'updated and removed Git ranges stop matching their old repositories' do
+    first = 'https://git.example.org/Project/server.git'
+    second = 'https://github.com/example/second'
+    third = 'https://github.com/example/third'
+    git = record('GIT-test', '2026-11-19T10:30:06Z', affected: [{ ranges: [
+      { type: 'GIT', repo: first }, { type: 'GIT', repo: second }
+    ] }])
+    publish('GIT', [git])
+    @osv.sync_advisories
+    advisory = @source.advisories.find_by!(uuid: git[:id])
+    assert_equal [advisory], Advisory.repository_url(first)
+    assert_empty Advisory.repository_url(first.downcase)
+
+    changed = git.merge(modified: '2026-11-20T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: third }] }])
+    publish('GIT', [changed])
+    stub_request(:get, "#{BASE}/GIT/#{git[:id]}.json").to_return(body: changed.to_json)
+    @osv.sync_advisories
+    assert_empty Advisory.repository_url(first)
+    assert_empty Advisory.repository_url(second)
+    assert_equal [advisory], Advisory.repository_url(third)
+
+    remaining = changed.merge(id: 'GIT-other', modified: '2026-11-21T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: second }] }])
+    publish('GIT', [remaining])
+    stub_request(:get, "#{BASE}/GIT/#{remaining[:id]}.json").to_return(body: remaining.to_json)
+    canonical = stub_request(:get, "https://api.osv.dev/v1/vulns/#{git[:id]}")
+    canonical.to_return(body: changed.to_json)
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+
+    publish('GIT', [remaining, changed])
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+    assert_requested canonical, times: 1
+
+    publish('GIT', [remaining])
+    canonical.to_return(status: 404)
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+
+    removal = changed.merge(modified: '2026-11-22T00:00:00Z', affected: [])
+    canonical.to_return(body: removal.to_json)
+    @osv.sync_advisories
+    assert_empty Advisory.repository_url(third)
+    assert_predicate advisory.reload, :withdrawn?
+    assert_equal Time.iso8601(removal[:modified]), advisory.updated_at
+
+    restored = changed.merge(modified: '2026-11-23T00:00:00Z')
+    publish('GIT', [restored, remaining])
+    stub_request(:get, "#{BASE}/GIT/#{git[:id]}.json").to_return(body: restored.to_json)
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+    assert_not advisory.reload.withdrawn?
+  end
+
+  test 'a large gap in the Git index leaves linked advisories intact' do
+    records = 3.times.map do |i|
+      record("GIT-#{i}", '2026-11-19T10:30:06Z', affected: [{ ranges: [{ type: 'GIT', repo: "https://gitlab.com/group/repo#{i}" }] }])
+    end
+    publish('GIT', records)
+    @osv.sync_advisories
+    watermark = @source.reload.metadata.dig('osv_synced', 'GIT')
+    latest = records.first.merge(modified: '2026-11-21T10:30:06Z')
+    publish('GIT', [latest])
+    stub_request(:get, "#{BASE}/GIT/#{latest[:id]}.json").to_return(body: latest.to_json)
+    @osv.sync_advisories
+    assert_equal watermark, @source.reload.metadata.dig('osv_synced', 'GIT')
+    omitted = records.last.merge(modified: '2026-11-20T10:30:06Z', summary: 'Revised while absent')
+    publish('GIT', [latest, records.second, omitted])
+    stub_request(:get, "#{BASE}/GIT/#{omitted[:id]}.json").to_return(body: omitted.to_json)
+    @osv.sync_advisories
+
+    assert_equal omitted[:summary], @source.advisories.find_by!(uuid: omitted[:id]).title
+    assert_equal 3, @source.advisories.not_withdrawn.where.not(affected_repository_urls: nil).count
+    assert_not_requested :get, %r{https://api\.osv\.dev/}
+  end
+
+  test 'an unconfirmed missing Git record retries without replaying newer records' do
+    git = record('GIT-missing', '2026-11-19T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: 'https://github.com/example/project' }] }])
+    publish('GIT', [git])
+    @osv.sync_advisories
+    unavailable = stub_request(:get, "https://api.osv.dev/v1/vulns/#{git[:id]}").to_return(status: 404)
+    newer = git.merge(id: 'GIT-newer', modified: '2026-11-21T00:00:00Z')
+    publish('GIT', [newer])
+    download = stub_request(:get, "#{BASE}/GIT/#{newer[:id]}.json").to_return(body: newer.to_json)
+    @osv.sync_advisories
+    @osv.sync_advisories
+    assert_equal Time.iso8601(newer[:modified]), Time.iso8601(@source.reload.metadata.dig('osv_synced', 'GIT'))
+    assert_requested unavailable, times: 2
+    assert_requested download, times: 1
+
+    restored = git.merge(modified: '2026-11-20T00:00:00Z', summary: 'Updated while absent')
+    publish('GIT', [newer, restored])
+    stub_request(:get, "#{BASE}/GIT/#{git[:id]}.json").to_return(body: restored.to_json)
+    @osv.sync_advisories
+    assert_equal restored[:summary], @source.advisories.find_by!(uuid: git[:id]).title
+    assert_requested download, times: 1
+    assert_requested :get, "#{BASE}/GIT/all.zip", times: 1
+  end
+
+  test 'an OSV mirror of an EEF record keeps the native advisory addressable' do
+    native = create(:advisory, uuid: 'EEF-CVE-2025-0001')
+    mirror = record(native.uuid, '2026-11-19T10:30:06Z', affected: [
+      { ranges: [{ type: 'GIT', repo: 'https://github.com/erlang/otp' }] }
+    ])
+    publish('GIT', [mirror])
+    @osv.sync_advisories
+    assert_equal native, Advisory.find_by!(uuid: native.uuid)
+    assert_includes Advisory.repository_url('https://github.com/erlang/otp').sole.identifiers, native.uuid
+    assert_equal 1, Advisory.where(uuid: native.uuid).count
   end
 
   test 'a record that is withdrawn or stops naming a tracked release is marked withdrawn' do

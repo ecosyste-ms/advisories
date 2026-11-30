@@ -375,6 +375,11 @@ components:
             type: string
         repository_url:
           type: string
+        affected_repository_urls:
+          type: array
+          description: Repository URLs from OSV Git ranges. An empty array means no Git repositories were recorded.
+          items:
+            type: string
         blast_radius:
           type: number
         packages:

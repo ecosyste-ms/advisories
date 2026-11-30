@@ -6,6 +6,7 @@ module Sources
     # A distribution's export covers every release. Only packages in the listed
     # OSV ecosystem are kept, stored under the ecosystem it maps to.
     EXPORTS = {
+      'CRAN' => { 'CRAN' => 'cran' },
       'Debian' => { 'Debian:13' => 'debian' },
       'Ubuntu' => { 'Ubuntu:24.04:LTS' => 'ubuntu' },
       'opam' => { 'opam' => 'opam' },

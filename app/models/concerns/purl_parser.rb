@@ -4,6 +4,7 @@ class PurlParser
   ECOSYSTEM_MAPPING = {
     'npm' => 'npm',
     'pypi' => 'pypi', 
+    'cran' => 'cran',
     'gem' => 'rubygems',
     'maven' => 'maven',
     'nuget' => 'nuget',

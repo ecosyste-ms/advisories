@@ -72,6 +72,8 @@ The first run downloads the full Debian and Ubuntu archives, about 900 MB togeth
 
 The same source imports OSV's opam advisories, which the OCaml security team publishes. opam versions are compared with Debian ordering, which is the algorithm opam uses, and an advisory takes its repository from the git range OSV records for it.
 
+CRAN advisories keep R package versions as published. Version lookups treat dots and hyphens as numeric component separators, so `0.1-8` and `0.1.8` match the same range.
+
 ### CPE mappings
 
 After running the database migration, run `bundle exec rake cpe_mappings:sync` to populate the lookup table. The task downloads the SCANOSS `purl2cpe.db.zip` snapshot and stores the distinct PURLs for each CPE product in PostgreSQL. At lookup time the API checks the requested version against advisory ranges.

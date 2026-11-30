@@ -2,8 +2,7 @@ class NvdRepositoryLink < ApplicationRecord
   belongs_to :advisory
 
   API_URL = 'https://services.nvd.nist.gov/rest/json/cves/2.0'
-  # A SCANOSS product may also list mirrors, plugins or downstream repositories.
-  REVIEWED_PRODUCTS = { 'cpe:2.3:a:postgresql:postgresql' => 'pkg:github/postgres/postgres' }.freeze
+  PRODUCT = 'cpe:2.3:a:postgresql:postgresql'
 
   def self.sync(http: PatchIndex::Http.new(interval: 6))
     connection_pool.with_connection do |db|
@@ -13,10 +12,10 @@ class NvdRepositoryLink < ApplicationRecord
       end
       begin
         raise IOError, 'Import the SCANOSS mappings before syncing NVD repository links' unless CpeMapping.exists?
-        REVIEWED_PRODUCTS.sum do |product, purl|
-          records = configurations_for_product(product, http)
-          replace_product_links(product, purl, records)
-        end
+        mapping = JSON.parse(CpeMapping::Repology.path.read)[PRODUCT]
+        repository = mapping&.fetch('repository_url')
+        records = repository ? configurations_for_product(PRODUCT, http) : {}
+        replace_product_links(PRODUCT, repository, records)
       ensure
         db.uncached { db.select_value("SELECT pg_advisory_unlock(#{lock})") }
       end
@@ -58,10 +57,11 @@ class NvdRepositoryLink < ApplicationRecord
     end
   end
 
-  def self.replace_product_links(product, purl, records)
+  def self.replace_product_links(product, repository, records)
     transaction do
       mapping = CpeMapping.find_by(product_cpe: product)
-      rows = mapping&.purls&.include?(purl) ? rows_for(product, CpeMapping.repository_from_purl(purl), records) : []
+      confirmed = mapping && repository && CpeMapping::Repology.repository_urls(mapping.purls).include?(repository)
+      rows = confirmed ? rows_for(product, repository, records) : []
       where(product_cpe: product).delete_all
       rows.each_slice(500) { |batch| insert_all!(batch) }
       rows.size

@@ -90,7 +90,9 @@ The OSV sync keeps the CPE product and repository from each Git range. After imp
 
 When a package also matches by repository, Related packages shows `cpe` as its classification. If the CPE match goes away, the next refresh restores the repository classification when that link still exists.
 
-Run `bundle exec rake nvd:sync_repository_links` after the SCANOSS import to link existing PostgreSQL advisories to `https://github.com/postgres/postgres`. The daily job refreshes those links at 04:45. It uses NVD configurations where PostgreSQL is marked vulnerable and retains their version bounds and platform conditions. Repository lookups include the reviewed upstream URL while package version lookups continue to use package advisory ranges.
+Run `bundle exec rake nvd:sync_repository_links` after the SCANOSS import to link existing PostgreSQL advisories to their upstream repository. The daily job refreshes those links at 04:45. It reads PostgreSQL's repository URL from `config/repology_repositories.json` and checks it against the current SCANOSS import. It retains NVD's version bounds and platform conditions for configurations that list PostgreSQL as vulnerable.
+
+To regenerate the JSON file, download a [Repology database dump](https://dumps.repology.org/), install `zstd`, and run `bundle exec rake 'cpe_mappings:generate_repositories[/path/to/repology.sql.zst]'` against a local database with the SCANOSS mappings. Each application CPE in the file maps to one Repology project with an unrestricted CPE entry. Exactly one of the project's upstream repository links also appears in SCANOSS.
 
 ### Downstream patches
 

@@ -1,0 +1,4798 @@
+{
+  "cpe:2.3:a:0xacab:mat2": {
+    "project": "mat2",
+    "repository_url": "https://github.com/jvoisin/mat2"
+  },
+  "cpe:2.3:a:23andme:yamale": {
+    "project": "yamale",
+    "repository_url": "https://github.com/23andme/yamale"
+  },
+  "cpe:2.3:a:3mf:lib3mf": {
+    "project": "lib3mf",
+    "repository_url": "https://github.com/3mfconsortium/lib3mf"
+  },
+  "cpe:2.3:a:abstrium:pydio_cells": {
+    "project": "pydio-cells",
+    "repository_url": "https://github.com/pydio/cells"
+  },
+  "cpe:2.3:a:activitywatch:activitywatch": {
+    "project": "activitywatch",
+    "repository_url": "https://github.com/activitywatch/activitywatch"
+  },
+  "cpe:2.3:a:actix:actix-utils": {
+    "project": "rust:actix-utils",
+    "repository_url": "https://github.com/actix/actix-net"
+  },
+  "cpe:2.3:a:adguard:adguardhome": {
+    "project": "adguardhome",
+    "repository_url": "https://github.com/adguardteam/adguardhome"
+  },
+  "cpe:2.3:a:adminer:adminer": {
+    "project": "adminer",
+    "repository_url": "https://github.com/vrana/adminer"
+  },
+  "cpe:2.3:a:adplug_project:adplug": {
+    "project": "adplug",
+    "repository_url": "https://github.com/adplug/adplug"
+  },
+  "cpe:2.3:a:advancemame:advancecomp": {
+    "project": "advancecomp",
+    "repository_url": "https://github.com/amadvance/advancecomp"
+  },
+  "cpe:2.3:a:agendaless:waitress": {
+    "project": "python:waitress",
+    "repository_url": "https://github.com/pylons/waitress"
+  },
+  "cpe:2.3:a:aiohttp:aiohttp": {
+    "project": "python:aiohttp",
+    "repository_url": "https://github.com/aio-libs/aiohttp"
+  },
+  "cpe:2.3:a:aiohttp_project:aiohttp": {
+    "project": "python:aiohttp",
+    "repository_url": "https://github.com/aio-libs/aiohttp"
+  },
+  "cpe:2.3:a:aircrack-ng:aircrack-ng": {
+    "project": "aircrack-ng",
+    "repository_url": "https://github.com/aircrack-ng/aircrack-ng"
+  },
+  "cpe:2.3:a:akeo:rufus": {
+    "project": "rufus",
+    "repository_url": "https://github.com/pbatard/rufus"
+  },
+  "cpe:2.3:a:alexander_v._lukyanov:lftp": {
+    "project": "lftp",
+    "repository_url": "https://github.com/lavv17/lftp"
+  },
+  "cpe:2.3:a:alinto:sogo": {
+    "project": "sogo",
+    "repository_url": "https://github.com/alinto/sogo"
+  },
+  "cpe:2.3:a:alsa-project:alsa-lib": {
+    "project": "alsa-lib",
+    "repository_url": "https://github.com/alsa-project/alsa-lib"
+  },
+  "cpe:2.3:a:amanda:amanda": {
+    "project": "amanda",
+    "repository_url": "https://github.com/zmanda/amanda"
+  },
+  "cpe:2.3:a:amazon:firecracker": {
+    "project": "firecracker",
+    "repository_url": "https://github.com/firecracker-microvm/firecracker"
+  },
+  "cpe:2.3:a:ampache:ampache": {
+    "project": "ampache",
+    "repository_url": "https://github.com/ampache/ampache"
+  },
+  "cpe:2.3:a:andreas_huggel:exiv2": {
+    "project": "exiv2",
+    "repository_url": "https://github.com/exiv2/exiv2"
+  },
+  "cpe:2.3:a:andries_brouwer:util-linux": {
+    "project": "util-linux",
+    "repository_url": "https://github.com/util-linux/util-linux"
+  },
+  "cpe:2.3:a:angularjs:angular.js": {
+    "project": "angular.js",
+    "repository_url": "https://github.com/angular/angular.js"
+  },
+  "cpe:2.3:a:ankiweb:anki": {
+    "project": "anki",
+    "repository_url": "https://github.com/ankitects/anki"
+  },
+  "cpe:2.3:a:any1:neatvnc": {
+    "project": "neatvnc",
+    "repository_url": "https://github.com/any1/neatvnc"
+  },
+  "cpe:2.3:a:aomedia:libavif": {
+    "project": "libavif",
+    "repository_url": "https://github.com/aomediacodec/libavif"
+  },
+  "cpe:2.3:a:apache:activemq": {
+    "project": "activemq",
+    "repository_url": "https://github.com/apache/activemq"
+  },
+  "cpe:2.3:a:apache:airflow": {
+    "project": "apache-airflow",
+    "repository_url": "https://github.com/apache/airflow"
+  },
+  "cpe:2.3:a:apache:ant": {
+    "project": "ant",
+    "repository_url": "https://github.com/apache/ant"
+  },
+  "cpe:2.3:a:apache:archiva": {
+    "project": "archiva",
+    "repository_url": "https://github.com/apache/archiva"
+  },
+  "cpe:2.3:a:apache:arrow": {
+    "project": "apache-arrow",
+    "repository_url": "https://github.com/apache/arrow"
+  },
+  "cpe:2.3:a:apache:avro": {
+    "project": "avro",
+    "repository_url": "https://github.com/apache/avro"
+  },
+  "cpe:2.3:a:apache:batik": {
+    "project": "batik",
+    "repository_url": "https://github.com/apache/xmlgraphics-batik"
+  },
+  "cpe:2.3:a:apache:brpc": {
+    "project": "brpc",
+    "repository_url": "https://github.com/apache/brpc"
+  },
+  "cpe:2.3:a:apache:cassandra": {
+    "project": "cassandra",
+    "repository_url": "https://github.com/apache/cassandra"
+  },
+  "cpe:2.3:a:apache:commons_bcel": {
+    "project": "bcel",
+    "repository_url": "https://github.com/apache/commons-bcel"
+  },
+  "cpe:2.3:a:apache:couchdb": {
+    "project": "couchdb",
+    "repository_url": "https://github.com/apache/couchdb"
+  },
+  "cpe:2.3:a:apache:drill": {
+    "project": "apache-drill",
+    "repository_url": "https://github.com/apache/drill"
+  },
+  "cpe:2.3:a:apache:druid": {
+    "project": "apache-druid",
+    "repository_url": "https://github.com/apache/druid"
+  },
+  "cpe:2.3:a:apache:flink": {
+    "project": "flink",
+    "repository_url": "https://github.com/apache/flink"
+  },
+  "cpe:2.3:a:apache:groovy": {
+    "project": "groovy",
+    "repository_url": "https://github.com/apache/groovy"
+  },
+  "cpe:2.3:a:apache:hadoop": {
+    "project": "hadoop",
+    "repository_url": "https://github.com/apache/hadoop"
+  },
+  "cpe:2.3:a:apache:http_server": {
+    "project": "apache",
+    "repository_url": "https://github.com/apache/httpd"
+  },
+  "cpe:2.3:a:apache:ivy": {
+    "project": "apache-ivy",
+    "repository_url": "https://github.com/apache/ant-ivy"
+  },
+  "cpe:2.3:a:apache:jena": {
+    "project": "jena",
+    "repository_url": "https://github.com/apache/jena"
+  },
+  "cpe:2.3:a:apache:jmeter": {
+    "project": "jmeter",
+    "repository_url": "https://github.com/apache/jmeter"
+  },
+  "cpe:2.3:a:apache:kafka": {
+    "project": "kafka",
+    "repository_url": "https://github.com/apache/kafka"
+  },
+  "cpe:2.3:a:apache:karaf": {
+    "project": "karaf",
+    "repository_url": "https://github.com/apache/karaf"
+  },
+  "cpe:2.3:a:apache:log4j": {
+    "project": "log4j",
+    "repository_url": "https://github.com/apache/logging-log4j2"
+  },
+  "cpe:2.3:a:apache:lucene": {
+    "project": "lucene",
+    "repository_url": "https://github.com/apache/lucene"
+  },
+  "cpe:2.3:a:apache:maven": {
+    "project": "maven",
+    "repository_url": "https://github.com/apache/maven"
+  },
+  "cpe:2.3:a:apache:mesos": {
+    "project": "mesos",
+    "repository_url": "https://github.com/apache/mesos"
+  },
+  "cpe:2.3:a:apache:mina": {
+    "project": "mina",
+    "repository_url": "https://github.com/apache/mina"
+  },
+  "cpe:2.3:a:apache:netbeans": {
+    "project": "netbeans",
+    "repository_url": "https://github.com/apache/netbeans"
+  },
+  "cpe:2.3:a:apache:nutch": {
+    "project": "nutch",
+    "repository_url": "https://github.com/apache/nutch"
+  },
+  "cpe:2.3:a:apache:pinot": {
+    "project": "apache-pinot",
+    "repository_url": "https://github.com/apache/pinot"
+  },
+  "cpe:2.3:a:apache:portable_runtime": {
+    "project": "apr",
+    "repository_url": "https://github.com/apache/apr"
+  },
+  "cpe:2.3:a:apache:spark": {
+    "project": "apache-spark",
+    "repository_url": "https://github.com/apache/spark"
+  },
+  "cpe:2.3:a:apache:struts": {
+    "project": "struts",
+    "repository_url": "https://github.com/apache/struts"
+  },
+  "cpe:2.3:a:apache:subversion": {
+    "project": "subversion",
+    "repository_url": "https://github.com/apache/subversion"
+  },
+  "cpe:2.3:a:apache:thrift": {
+    "project": "apache-thrift",
+    "repository_url": "https://github.com/apache/thrift"
+  },
+  "cpe:2.3:a:apache:tomcat": {
+    "project": "tomcat",
+    "repository_url": "https://github.com/apache/tomcat"
+  },
+  "cpe:2.3:a:apache:tomee": {
+    "project": "tomee",
+    "repository_url": "https://github.com/apache/tomee"
+  },
+  "cpe:2.3:a:apache:traffic_server": {
+    "project": "trafficserver",
+    "repository_url": "https://github.com/apache/trafficserver"
+  },
+  "cpe:2.3:a:apache:velocity_engine": {
+    "project": "velocity",
+    "repository_url": "https://github.com/apache/velocity-engine"
+  },
+  "cpe:2.3:a:apache:zookeeper": {
+    "project": "zookeeper",
+    "repository_url": "https://github.com/apache/zookeeper"
+  },
+  "cpe:2.3:a:apache_software_foundation:tomcat": {
+    "project": "tomcat",
+    "repository_url": "https://github.com/apache/tomcat"
+  },
+  "cpe:2.3:a:apache_tomcat:apache_tomcat": {
+    "project": "tomcat",
+    "repository_url": "https://github.com/apache/tomcat"
+  },
+  "cpe:2.3:a:appimage:libappimage": {
+    "project": "libappimage",
+    "repository_url": "https://github.com/appimage/libappimage"
+  },
+  "cpe:2.3:a:appium:appium-desktop": {
+    "project": "appium",
+    "repository_url": "https://github.com/appium/appium-desktop"
+  },
+  "cpe:2.3:a:appneta:tcpreplay": {
+    "project": "tcpreplay",
+    "repository_url": "https://github.com/appneta/tcpreplay"
+  },
+  "cpe:2.3:a:arangodb:arangodb": {
+    "project": "arangodb",
+    "repository_url": "https://github.com/arangodb/arangodb"
+  },
+  "cpe:2.3:a:arc-swap_project:arc-swap": {
+    "project": "rust:arc-swap",
+    "repository_url": "https://github.com/vorner/arc-swap"
+  },
+  "cpe:2.3:a:ardour:ardour": {
+    "project": "ardour",
+    "repository_url": "https://github.com/ardour/ardour"
+  },
+  "cpe:2.3:a:argon2_project:argon2": {
+    "project": "argon2",
+    "repository_url": "https://github.com/p-h-c/phc-winner-argon2"
+  },
+  "cpe:2.3:a:aria2_project:aria2": {
+    "project": "aria2",
+    "repository_url": "https://github.com/aria2/aria2"
+  },
+  "cpe:2.3:a:arm:mbed_tls": {
+    "project": "mbedtls",
+    "repository_url": "https://github.com/mbed-tls/mbedtls"
+  },
+  "cpe:2.3:a:artifex:mupdf": {
+    "project": "mupdf",
+    "repository_url": "https://github.com/artifexsoftware/mupdf"
+  },
+  "cpe:2.3:a:assimp:assimp": {
+    "project": "assimp",
+    "repository_url": "https://github.com/assimp/assimp"
+  },
+  "cpe:2.3:a:asterisk:asterisk": {
+    "project": "asterisk",
+    "repository_url": "https://github.com/asterisk/asterisk"
+  },
+  "cpe:2.3:a:asterisk:open_source": {
+    "project": "asterisk",
+    "repository_url": "https://github.com/asterisk/asterisk"
+  },
+  "cpe:2.3:a:aswf:openexr": {
+    "project": "openexr",
+    "repository_url": "https://github.com/academysoftwarefoundation/openexr"
+  },
+  "cpe:2.3:a:atheme:atheme": {
+    "project": "atheme",
+    "repository_url": "https://github.com/atheme/atheme"
+  },
+  "cpe:2.3:a:atomicparsley_project:atomicparsley": {
+    "project": "atomicparsley",
+    "repository_url": "https://github.com/wez/atomicparsley"
+  },
+  "cpe:2.3:a:atop_project:atop": {
+    "project": "atop",
+    "repository_url": "https://github.com/atoptool/atop"
+  },
+  "cpe:2.3:a:aubio:aubio": {
+    "project": "aubio",
+    "repository_url": "https://github.com/aubio/aubio"
+  },
+  "cpe:2.3:a:audacityteam:audacity": {
+    "project": "audacity",
+    "repository_url": "https://github.com/audacity/audacity"
+  },
+  "cpe:2.3:a:audio_file_library_project:audio_file_library": {
+    "project": "audiofile",
+    "repository_url": "https://github.com/mpruett/audiofile"
+  },
+  "cpe:2.3:a:audiocoding:freeware_advanced_audio_decoder_2": {
+    "project": "faad2",
+    "repository_url": "https://github.com/knik0/faad2"
+  },
+  "cpe:2.3:a:audiofile:audiofile": {
+    "project": "audiofile",
+    "repository_url": "https://github.com/mpruett/audiofile"
+  },
+  "cpe:2.3:a:augeas:augeas": {
+    "project": "augeas",
+    "repository_url": "https://github.com/hercules-team/augeas"
+  },
+  "cpe:2.3:a:authzed:spicedb": {
+    "project": "spicedb",
+    "repository_url": "https://github.com/authzed/spicedb"
+  },
+  "cpe:2.3:a:autohotkey:autohotkey": {
+    "project": "autohotkey",
+    "repository_url": "https://github.com/autohotkey/autohotkey"
+  },
+  "cpe:2.3:a:autotrace_project:autotrace": {
+    "project": "autotrace",
+    "repository_url": "https://github.com/autotrace/autotrace"
+  },
+  "cpe:2.3:a:awstats:awstats": {
+    "project": "awstats",
+    "repository_url": "https://github.com/eldy/awstats"
+  },
+  "cpe:2.3:a:axel_project:axel": {
+    "project": "axel",
+    "repository_url": "https://github.com/axel-download-accelerator/axel"
+  },
+  "cpe:2.3:a:axiosys:bento4": {
+    "project": "bento4",
+    "repository_url": "https://github.com/axiomatic-systems/bento4"
+  },
+  "cpe:2.3:a:balabit:syslog-ng": {
+    "project": "syslog-ng",
+    "repository_url": "https://github.com/syslog-ng/syslog-ng"
+  },
+  "cpe:2.3:a:bareos:bareos": {
+    "project": "bareos",
+    "repository_url": "https://github.com/bareos/bareos"
+  },
+  "cpe:2.3:a:bat_project:bat": {
+    "project": "bat-cat",
+    "repository_url": "https://github.com/sharkdp/bat"
+  },
+  "cpe:2.3:a:bcoin:bcoin": {
+    "project": "bcoin",
+    "repository_url": "https://github.com/bcoin-org/bcoin"
+  },
+  "cpe:2.3:a:bdwgc_project:bdwgc": {
+    "project": "boehm-gc",
+    "repository_url": "https://github.com/ivmai/bdwgc"
+  },
+  "cpe:2.3:a:beakerbrowser:beaker": {
+    "project": "beaker-browser",
+    "repository_url": "https://github.com/beakerbrowser/beaker"
+  },
+  "cpe:2.3:a:beanshell:beanshell": {
+    "project": "beanshell",
+    "repository_url": "https://github.com/beanshell/beanshell"
+  },
+  "cpe:2.3:a:beekeeperstudio:beekeeper-studio": {
+    "project": "beekeeper-studio",
+    "repository_url": "https://github.com/beekeeper-studio/beekeeper-studio"
+  },
+  "cpe:2.3:a:bingrep_project:bingrep": {
+    "project": "bingrep",
+    "repository_url": "https://github.com/m4b/bingrep"
+  },
+  "cpe:2.3:a:bitcoin:bitcoin": {
+    "project": "bitcoin",
+    "repository_url": "https://github.com/bitcoin/bitcoin"
+  },
+  "cpe:2.3:a:bitcoin:bitcoin_core": {
+    "project": "bitcoin",
+    "repository_url": "https://github.com/bitcoin/bitcoin"
+  },
+  "cpe:2.3:a:bitcoincore:bitcoin_core": {
+    "project": "bitcoin",
+    "repository_url": "https://github.com/bitcoin/bitcoin"
+  },
+  "cpe:2.3:a:bitlbee:bitlbee": {
+    "project": "bitlbee",
+    "repository_url": "https://github.com/bitlbee/bitlbee"
+  },
+  "cpe:2.3:a:bitmessage:pybitmessage": {
+    "project": "pybitmessage",
+    "repository_url": "https://github.com/bitmessage/pybitmessage"
+  },
+  "cpe:2.3:a:bitwarden:bitwarden": {
+    "project": "bitwarden",
+    "repository_url": "https://github.com/bitwarden/server"
+  },
+  "cpe:2.3:a:blake2:blake2-rust": {
+    "project": "rust:blake2",
+    "repository_url": "https://github.com/rustcrypto/hashes"
+  },
+  "cpe:2.3:a:blueman_project:blueman": {
+    "project": "blueman",
+    "repository_url": "https://github.com/blueman-project/blueman"
+  },
+  "cpe:2.3:a:bonobogitserver:bonobo_git_server": {
+    "project": "bonobo-git-server",
+    "repository_url": "https://github.com/jakubgarfield/bonobo-git-server"
+  },
+  "cpe:2.3:a:boost:boost": {
+    "project": "boost",
+    "repository_url": "https://github.com/boostorg/boost"
+  },
+  "cpe:2.3:a:borgbackup:borg": {
+    "project": "borgbackup",
+    "repository_url": "https://github.com/borgbackup/borg"
+  },
+  "cpe:2.3:a:botan_project:botan": {
+    "project": "botan",
+    "repository_url": "https://github.com/randombit/botan"
+  },
+  "cpe:2.3:a:bottlepy:bottle": {
+    "project": "python:bottle",
+    "repository_url": "https://github.com/bottlepy/bottle"
+  },
+  "cpe:2.3:a:brave:brave": {
+    "project": "brave",
+    "repository_url": "https://github.com/brave/brave-browser"
+  },
+  "cpe:2.3:a:brave:browser": {
+    "project": "brave",
+    "repository_url": "https://github.com/brave/brave-browser"
+  },
+  "cpe:2.3:a:brew:mruby": {
+    "project": "mruby",
+    "repository_url": "https://github.com/mruby/mruby"
+  },
+  "cpe:2.3:a:broadcom:tcpreplay": {
+    "project": "tcpreplay",
+    "repository_url": "https://github.com/appneta/tcpreplay"
+  },
+  "cpe:2.3:a:bubblewrap_project:bubblewrap": {
+    "project": "bubblewrap",
+    "repository_url": "https://github.com/containers/bubblewrap"
+  },
+  "cpe:2.3:a:buildah_project:buildah": {
+    "project": "buildah",
+    "repository_url": "https://github.com/containers/buildah"
+  },
+  "cpe:2.3:a:buildbot:buildbot": {
+    "project": "buildbot",
+    "repository_url": "https://github.com/buildbot/buildbot"
+  },
+  "cpe:2.3:a:bwm-ng_project:bwm-ng": {
+    "project": "bwm-ng",
+    "repository_url": "https://github.com/vgropp/bwm-ng"
+  },
+  "cpe:2.3:a:bytecodealliance:wasmtime": {
+    "project": "wasmtime",
+    "repository_url": "https://github.com/bytecodealliance/wasmtime"
+  },
+  "cpe:2.3:a:bzip3_project:bzip3": {
+    "project": "bzip3",
+    "repository_url": "https://github.com/kspalaiologos/bzip3"
+  },
+  "cpe:2.3:a:c-ares_project:c-ares": {
+    "project": "c-ares",
+    "repository_url": "https://github.com/c-ares/c-ares"
+  },
+  "cpe:2.3:a:cabextract:libmspack": {
+    "project": "libmspack",
+    "repository_url": "https://github.com/kyz/libmspack"
+  },
+  "cpe:2.3:a:cacti:cacti": {
+    "project": "cacti",
+    "repository_url": "https://github.com/cacti/cacti"
+  },
+  "cpe:2.3:a:caddyserver:caddy": {
+    "project": "caddy",
+    "repository_url": "https://github.com/caddyserver/caddy"
+  },
+  "cpe:2.3:a:cakefoundation:cakephp": {
+    "project": "cakephp",
+    "repository_url": "https://github.com/cakephp/cakephp"
+  },
+  "cpe:2.3:a:cakephp:cakephp": {
+    "project": "cakephp",
+    "repository_url": "https://github.com/cakephp/cakephp"
+  },
+  "cpe:2.3:a:calibre-ebook:calibre": {
+    "project": "calibre",
+    "repository_url": "https://github.com/kovidgoyal/calibre"
+  },
+  "cpe:2.3:a:calibre-web_project:calibre-web": {
+    "project": "calibre-web",
+    "repository_url": "https://github.com/janeczku/calibre-web"
+  },
+  "cpe:2.3:a:calligra:calligra": {
+    "project": "calligra",
+    "repository_url": "https://github.com/kde/calligra"
+  },
+  "cpe:2.3:a:canonical:cloud-init": {
+    "project": "cloud-init",
+    "repository_url": "https://github.com/canonical/cloud-init"
+  },
+  "cpe:2.3:a:canonical:lxcfs": {
+    "project": "lxcfs",
+    "repository_url": "https://github.com/lxc/lxcfs"
+  },
+  "cpe:2.3:a:canonical:snapcraft": {
+    "project": "snapcraft",
+    "repository_url": "https://github.com/snapcore/snapcraft"
+  },
+  "cpe:2.3:a:canonical:snapd": {
+    "project": "snapd",
+    "repository_url": "https://github.com/snapcore/snapd"
+  },
+  "cpe:2.3:a:capnproto:capnproto": {
+    "project": "capnproto",
+    "repository_url": "https://github.com/capnproto/capnproto"
+  },
+  "cpe:2.3:a:catimg_project:catimg": {
+    "project": "catimg",
+    "repository_url": "https://github.com/posva/catimg"
+  },
+  "cpe:2.3:a:celeryproject:celery": {
+    "project": "python:celery",
+    "repository_url": "https://github.com/celery/celery"
+  },
+  "cpe:2.3:a:certifi:certifi": {
+    "project": "python:certifi",
+    "repository_url": "https://github.com/certifi/python-certifi"
+  },
+  "cpe:2.3:a:cesanta:mongoose": {
+    "project": "mongoose-web-server",
+    "repository_url": "https://github.com/cesanta/mongoose"
+  },
+  "cpe:2.3:a:cesnet:libyang": {
+    "project": "libyang",
+    "repository_url": "https://github.com/cesnet/libyang"
+  },
+  "cpe:2.3:a:cgal:computational_geometry_algorithms_library": {
+    "project": "cgal",
+    "repository_url": "https://github.com/cgal/cgal"
+  },
+  "cpe:2.3:a:chafa_project:chafa": {
+    "project": "chafa",
+    "repository_url": "https://github.com/hpjansson/chafa"
+  },
+  "cpe:2.3:a:checkstyle:checkstyle": {
+    "project": "checkstyle",
+    "repository_url": "https://github.com/checkstyle/checkstyle"
+  },
+  "cpe:2.3:a:cherokee-project:cherokee": {
+    "project": "cherokee",
+    "repository_url": "https://github.com/cherokee/webserver"
+  },
+  "cpe:2.3:a:cherrytree_project:cherrytree": {
+    "project": "cherrytree",
+    "repository_url": "https://github.com/giuspen/cherrytree"
+  },
+  "cpe:2.3:a:chocolate-doom:chocolate_doom": {
+    "project": "chocolate-doom",
+    "repository_url": "https://github.com/chocolate-doom/chocolate-doom"
+  },
+  "cpe:2.3:a:chocolate-doom:crispy_doom": {
+    "project": "crispy-doom",
+    "repository_url": "https://github.com/fabiangreffrath/crispy-doom"
+  },
+  "cpe:2.3:a:chocolatey:boxstarter": {
+    "project": "boxstarter",
+    "repository_url": "https://github.com/chocolatey/boxstarter"
+  },
+  "cpe:2.3:a:chromium:chromium": {
+    "project": "chromium",
+    "repository_url": "https://github.com/chromium/chromium"
+  },
+  "cpe:2.3:a:cilium:cilium-cli": {
+    "project": "cilium-cli",
+    "repository_url": "https://github.com/cilium/cilium-cli"
+  },
+  "cpe:2.3:a:cimg:the_cimg_library": {
+    "project": "cimg",
+    "repository_url": "https://github.com/greyclab/cimg"
+  },
+  "cpe:2.3:a:cipherdyne:fwknop": {
+    "project": "fwknop",
+    "repository_url": "https://github.com/mrash/fwknop"
+  },
+  "cpe:2.3:a:cisofy:lynis": {
+    "project": "lynis",
+    "repository_url": "https://github.com/cisofy/lynis"
+  },
+  "cpe:2.3:a:civetweb_project:civetweb": {
+    "project": "civetweb",
+    "repository_url": "https://github.com/civetweb/civetweb"
+  },
+  "cpe:2.3:a:cjson_project:cjson": {
+    "project": "cjson",
+    "repository_url": "https://github.com/davegamble/cjson"
+  },
+  "cpe:2.3:a:clam_anti-virus:clamav": {
+    "project": "clamav",
+    "repository_url": "https://github.com/cisco-talos/clamav"
+  },
+  "cpe:2.3:a:clamav:clamav": {
+    "project": "clamav",
+    "repository_url": "https://github.com/cisco-talos/clamav"
+  },
+  "cpe:2.3:a:cloudera:hadoop": {
+    "project": "hadoop",
+    "repository_url": "https://github.com/apache/hadoop"
+  },
+  "cpe:2.3:a:cloudflare:cloudflared": {
+    "project": "cloudflared",
+    "repository_url": "https://github.com/cloudflare/cloudflared"
+  },
+  "cpe:2.3:a:clusterlabs:crmsh": {
+    "project": "crmsh",
+    "repository_url": "https://github.com/clusterlabs/crmsh"
+  },
+  "cpe:2.3:a:clusterlabs:pacemaker": {
+    "project": "pacemaker",
+    "repository_url": "https://github.com/clusterlabs/pacemaker"
+  },
+  "cpe:2.3:a:cmix_project:cmix": {
+    "project": "cmix",
+    "repository_url": "https://github.com/byronknoll/cmix"
+  },
+  "cpe:2.3:a:cmu:cyrus-sasl": {
+    "project": "cyrus-sasl",
+    "repository_url": "https://github.com/cyrusimap/cyrus-sasl"
+  },
+  "cpe:2.3:a:cncf:envoy": {
+    "project": "envoy-proxy",
+    "repository_url": "https://github.com/envoyproxy/envoy"
+  },
+  "cpe:2.3:a:cobbler_project:cobbler": {
+    "project": "cobbler",
+    "repository_url": "https://github.com/cobbler/cobbler"
+  },
+  "cpe:2.3:a:collectd:collectd": {
+    "project": "collectd",
+    "repository_url": "https://github.com/collectd/collectd"
+  },
+  "cpe:2.3:a:colord_project:colord": {
+    "project": "colord",
+    "repository_url": "https://github.com/hughsie/colord"
+  },
+  "cpe:2.3:a:combodo:itop": {
+    "project": "itop-itsm",
+    "repository_url": "https://github.com/combodo/itop"
+  },
+  "cpe:2.3:a:conky:conky": {
+    "project": "conky",
+    "repository_url": "https://github.com/brndnmtthws/conky"
+  },
+  "cpe:2.3:a:containers:aardvark-dns": {
+    "project": "aardvark-dns",
+    "repository_url": "https://github.com/containers/aardvark-dns"
+  },
+  "cpe:2.3:a:containous:traefik": {
+    "project": "traefik",
+    "repository_url": "https://github.com/traefik/traefik"
+  },
+  "cpe:2.3:a:contao:contao": {
+    "project": "contao",
+    "repository_url": "https://github.com/contao/contao"
+  },
+  "cpe:2.3:a:cookiecutter_project:cookiecutter": {
+    "project": "cookiecutter",
+    "repository_url": "https://github.com/cookiecutter/cookiecutter"
+  },
+  "cpe:2.3:a:corosync:corosync": {
+    "project": "corosync",
+    "repository_url": "https://github.com/corosync/corosync"
+  },
+  "cpe:2.3:a:coturn_project:coturn": {
+    "project": "coturn",
+    "repository_url": "https://github.com/coturn/coturn"
+  },
+  "cpe:2.3:a:cpp-httplib_project:cpp-httplib": {
+    "project": "cpp-httplib",
+    "repository_url": "https://github.com/yhirose/cpp-httplib"
+  },
+  "cpe:2.3:a:cpp-peglib_project:cpp-peglib": {
+    "project": "cpp-peglib",
+    "repository_url": "https://github.com/yhirose/cpp-peglib"
+  },
+  "cpe:2.3:a:cracklib_project:cracklib": {
+    "project": "cracklib",
+    "repository_url": "https://github.com/cracklib/cracklib"
+  },
+  "cpe:2.3:a:creolabs:gravity": {
+    "project": "gravity",
+    "repository_url": "https://github.com/marcobambini/gravity"
+  },
+  "cpe:2.3:a:crowcpp:crow": {
+    "project": "crow",
+    "repository_url": "https://github.com/crowcpp/crow"
+  },
+  "cpe:2.3:a:crun_project:crun": {
+    "project": "crun",
+    "repository_url": "https://github.com/containers/crun"
+  },
+  "cpe:2.3:a:cryptography_project:cryptography": {
+    "project": "python:cryptography",
+    "repository_url": "https://github.com/pyca/cryptography"
+  },
+  "cpe:2.3:a:cryptopp:crypto\\+\\+": {
+    "project": "crypto++",
+    "repository_url": "https://github.com/weidai11/cryptopp"
+  },
+  "cpe:2.3:a:csound:csound": {
+    "project": "csound",
+    "repository_url": "https://github.com/csound/csound"
+  },
+  "cpe:2.3:a:csounds:csound": {
+    "project": "csound",
+    "repository_url": "https://github.com/csound/csound"
+  },
+  "cpe:2.3:a:curl:curl": {
+    "project": "curl",
+    "repository_url": "https://github.com/curl/curl"
+  },
+  "cpe:2.3:a:curl:libcurl": {
+    "project": "curl",
+    "repository_url": "https://github.com/curl/curl"
+  },
+  "cpe:2.3:a:cvxopt_project:cvxopt": {
+    "project": "python:cvxopt",
+    "repository_url": "https://github.com/cvxopt/cvxopt"
+  },
+  "cpe:2.3:a:cyrus:imap": {
+    "project": "cyrus-imapd",
+    "repository_url": "https://github.com/cyrusimap/cyrus-imapd"
+  },
+  "cpe:2.3:a:cyrus:sasl": {
+    "project": "cyrus-sasl",
+    "repository_url": "https://github.com/cyrusimap/cyrus-sasl"
+  },
+  "cpe:2.3:a:cyrusimap:cyrus-sasl": {
+    "project": "cyrus-sasl",
+    "repository_url": "https://github.com/cyrusimap/cyrus-sasl"
+  },
+  "cpe:2.3:a:d.r.commander:libjpeg-turbo": {
+    "project": "libjpeg-turbo",
+    "repository_url": "https://github.com/libjpeg-turbo/libjpeg-turbo"
+  },
+  "cpe:2.3:a:darkhttpd_project:darkhttpd": {
+    "project": "darkhttpd",
+    "repository_url": "https://github.com/emikulic/darkhttpd"
+  },
+  "cpe:2.3:a:dart:dart_software_development_kit": {
+    "project": "dart-lang",
+    "repository_url": "https://github.com/dart-lang/sdk"
+  },
+  "cpe:2.3:a:datasette:datasette": {
+    "project": "datasette",
+    "repository_url": "https://github.com/simonw/datasette"
+  },
+  "cpe:2.3:a:dbd-mysql_project:dbd-mysql": {
+    "project": "perl:dbd-mysql",
+    "repository_url": "https://github.com/perl5-dbi/dbd-mysql"
+  },
+  "cpe:2.3:a:dbeaver:dbeaver": {
+    "project": "dbeaver",
+    "repository_url": "https://github.com/dbeaver/dbeaver"
+  },
+  "cpe:2.3:a:deluge-torrent:deluge": {
+    "project": "deluge",
+    "repository_url": "https://github.com/deluge-torrent/deluge"
+  },
+  "cpe:2.3:a:dena:h2o": {
+    "project": "h2o",
+    "repository_url": "https://github.com/h2o/h2o"
+  },
+  "cpe:2.3:a:deno:deno": {
+    "project": "deno",
+    "repository_url": "https://github.com/denoland/deno"
+  },
+  "cpe:2.3:a:deon_george:phpldapadmin": {
+    "project": "phpldapadmin",
+    "repository_url": "https://github.com/leenooks/phpldapadmin"
+  },
+  "cpe:2.3:a:dhcpcd_project:dhcpcd": {
+    "project": "dhcpcd",
+    "repository_url": "https://github.com/networkconfiguration/dhcpcd"
+  },
+  "cpe:2.3:a:digint:btrbk": {
+    "project": "btrbk",
+    "repository_url": "https://github.com/digint/btrbk"
+  },
+  "cpe:2.3:a:digitalcorpora:tcpflow": {
+    "project": "tcpflow",
+    "repository_url": "https://github.com/simsong/tcpflow"
+  },
+  "cpe:2.3:a:digium:asterisk": {
+    "project": "asterisk",
+    "repository_url": "https://github.com/asterisk/asterisk"
+  },
+  "cpe:2.3:a:discourse:discourse": {
+    "project": "discourse",
+    "repository_url": "https://github.com/discourse/discourse"
+  },
+  "cpe:2.3:a:disneyanimation:ptex": {
+    "project": "ptex",
+    "repository_url": "https://github.com/wdas/ptex"
+  },
+  "cpe:2.3:a:distcc:distcc": {
+    "project": "distcc",
+    "repository_url": "https://github.com/distcc/distcc"
+  },
+  "cpe:2.3:a:django-cms:django_cms": {
+    "project": "python:django-cms",
+    "repository_url": "https://github.com/django-cms/django-cms"
+  },
+  "cpe:2.3:a:django-filter_project:django-filter": {
+    "project": "python:django-filter",
+    "repository_url": "https://github.com/carltongibson/django-filter"
+  },
+  "cpe:2.3:a:djangoproject:django": {
+    "project": "python:django",
+    "repository_url": "https://github.com/django/django"
+  },
+  "cpe:2.3:a:docker:command_line_interface": {
+    "project": "docker-cli",
+    "repository_url": "https://github.com/docker/cli"
+  },
+  "cpe:2.3:a:docker:docker-py": {
+    "project": "python:docker",
+    "repository_url": "https://github.com/docker/docker-py"
+  },
+  "cpe:2.3:a:dojotoolkit:dojo": {
+    "project": "dojo",
+    "repository_url": "https://github.com/dojo/framework"
+  },
+  "cpe:2.3:a:dolibarr:dolibarr": {
+    "project": "dolibarr",
+    "repository_url": "https://github.com/dolibarr/dolibarr"
+  },
+  "cpe:2.3:a:dom4j_project:dom4j": {
+    "project": "dom4j",
+    "repository_url": "https://github.com/dom4j/dom4j"
+  },
+  "cpe:2.3:a:domoticz:domoticz": {
+    "project": "domoticz",
+    "repository_url": "https://github.com/domoticz/domoticz"
+  },
+  "cpe:2.3:a:dosfstools_project:dosfstools": {
+    "project": "dosfstools",
+    "repository_url": "https://github.com/dosfstools/dosfstools"
+  },
+  "cpe:2.3:a:dovecot:dovecot": {
+    "project": "dovecot",
+    "repository_url": "https://github.com/dovecot/core"
+  },
+  "cpe:2.3:a:doxygen:doxygen": {
+    "project": "doxygen",
+    "repository_url": "https://github.com/doxygen/doxygen"
+  },
+  "cpe:2.3:a:dpdk:data_plane_development_kit": {
+    "project": "dpdk",
+    "repository_url": "https://github.com/dpdk/dpdk"
+  },
+  "cpe:2.3:a:drogon:drogon": {
+    "project": "drogon",
+    "repository_url": "https://github.com/drogonframework/drogon"
+  },
+  "cpe:2.3:a:dropbear_project:dropbear": {
+    "project": "dropbear",
+    "repository_url": "https://github.com/mkj/dropbear"
+  },
+  "cpe:2.3:a:dropbear_ssh_project:dropbear_ssh": {
+    "project": "dropbear",
+    "repository_url": "https://github.com/mkj/dropbear"
+  },
+  "cpe:2.3:a:duktape_project:duktape": {
+    "project": "duktape",
+    "repository_url": "https://github.com/svaarala/duktape"
+  },
+  "cpe:2.3:a:dungeon_crawl_stone_soup_project:dungeon_crawl_stone_soup": {
+    "project": "stone-soup",
+    "repository_url": "https://github.com/crawl/crawl"
+  },
+  "cpe:2.3:a:eclipse:glassfish": {
+    "project": "glassfish",
+    "repository_url": "https://github.com/eclipse-ee4j/glassfish"
+  },
+  "cpe:2.3:a:eclipse:mosquitto": {
+    "project": "mosquitto",
+    "repository_url": "https://github.com/eclipse/mosquitto"
+  },
+  "cpe:2.3:a:eclipse:vert.x": {
+    "project": "vert.x",
+    "repository_url": "https://github.com/eclipse-vertx/vert.x"
+  },
+  "cpe:2.3:a:eggheads:eggdrop": {
+    "project": "eggdrop",
+    "repository_url": "https://github.com/eggheads/eggdrop"
+  },
+  "cpe:2.3:a:eggheads:eggdrop_irc_bot": {
+    "project": "eggdrop",
+    "repository_url": "https://github.com/eggheads/eggdrop"
+  },
+  "cpe:2.3:a:egroupware:egroupware": {
+    "project": "egroupware",
+    "repository_url": "https://github.com/egroupware/egroupware"
+  },
+  "cpe:2.3:a:elastic:elasticsearch": {
+    "project": "elasticsearch",
+    "repository_url": "https://github.com/elastic/elasticsearch"
+  },
+  "cpe:2.3:a:elastic:kibana": {
+    "project": "kibana",
+    "repository_url": "https://github.com/elastic/kibana"
+  },
+  "cpe:2.3:a:elastic:logstash": {
+    "project": "logstash",
+    "repository_url": "https://github.com/elastic/logstash"
+  },
+  "cpe:2.3:a:elasticsearch:elasticsearch": {
+    "project": "elasticsearch",
+    "repository_url": "https://github.com/elastic/elasticsearch"
+  },
+  "cpe:2.3:a:elasticsearch:logstash": {
+    "project": "logstash",
+    "repository_url": "https://github.com/elastic/logstash"
+  },
+  "cpe:2.3:a:electronjs:electron": {
+    "project": "electron",
+    "repository_url": "https://github.com/electron/electron"
+  },
+  "cpe:2.3:a:electrum:electrum": {
+    "project": "electrum",
+    "repository_url": "https://github.com/spesmilo/electrum"
+  },
+  "cpe:2.3:a:elgg:elgg": {
+    "project": "elgg",
+    "repository_url": "https://github.com/elgg/elgg"
+  },
+  "cpe:2.3:a:elinks:elinks": {
+    "project": "elinks",
+    "repository_url": "https://github.com/rkd77/elinks"
+  },
+  "cpe:2.3:a:elv:elvish": {
+    "project": "elvish",
+    "repository_url": "https://github.com/elves/elvish"
+  },
+  "cpe:2.3:a:encfs_project:encfs": {
+    "project": "fusefs:encfs",
+    "repository_url": "https://github.com/vgough/encfs"
+  },
+  "cpe:2.3:a:encode:httpx": {
+    "project": "python:httpx",
+    "repository_url": "https://github.com/encode/httpx"
+  },
+  "cpe:2.3:a:enigmail:enigmail": {
+    "project": "enigmail",
+    "repository_url": "https://gitlab.com/enigmail/enigmail"
+  },
+  "cpe:2.3:a:entropymine:imageworsener": {
+    "project": "imageworsener",
+    "repository_url": "https://github.com/jsummers/imageworsener"
+  },
+  "cpe:2.3:a:envoyproxy:envoy": {
+    "project": "envoy-proxy",
+    "repository_url": "https://github.com/envoyproxy/envoy"
+  },
+  "cpe:2.3:a:erlang:otp": {
+    "project": "erlang",
+    "repository_url": "https://github.com/erlang/otp"
+  },
+  "cpe:2.3:a:es:iperf3": {
+    "project": "iperf3",
+    "repository_url": "https://github.com/esnet/iperf"
+  },
+  "cpe:2.3:a:etcd:etcd": {
+    "project": "etcd",
+    "repository_url": "https://github.com/etcd-io/etcd"
+  },
+  "cpe:2.3:a:eternal_terminal_project:eternal_terminal": {
+    "project": "eternalterminal",
+    "repository_url": "https://github.com/mistertea/eternalterminal"
+  },
+  "cpe:2.3:a:ethereum:go_ethereum": {
+    "project": "go:ethereum",
+    "repository_url": "https://github.com/ethereum/go-ethereum"
+  },
+  "cpe:2.3:a:ettercap-project:ettercap": {
+    "project": "ettercap",
+    "repository_url": "https://github.com/ettercap/ettercap"
+  },
+  "cpe:2.3:a:ettercap:ettercap": {
+    "project": "ettercap",
+    "repository_url": "https://github.com/ettercap/ettercap"
+  },
+  "cpe:2.3:a:ettercap_project:ettercap": {
+    "project": "ettercap",
+    "repository_url": "https://github.com/ettercap/ettercap"
+  },
+  "cpe:2.3:a:evilmartians:imgproxy": {
+    "project": "imgproxy",
+    "repository_url": "https://github.com/imgproxy/imgproxy"
+  },
+  "cpe:2.3:a:exiftool_project:exiftool": {
+    "project": "exiftool",
+    "repository_url": "https://github.com/exiftool/exiftool"
+  },
+  "cpe:2.3:a:exiv2:exiv2": {
+    "project": "exiv2",
+    "repository_url": "https://github.com/exiv2/exiv2"
+  },
+  "cpe:2.3:a:f5:nginx_open_source": {
+    "project": "nginx",
+    "repository_url": "https://github.com/nginx/nginx"
+  },
+  "cpe:2.3:a:faad2_project:faad2": {
+    "project": "faad2",
+    "repository_url": "https://github.com/knik0/faad2"
+  },
+  "cpe:2.3:a:facebook:fizz": {
+    "project": "fizz",
+    "repository_url": "https://github.com/facebookincubator/fizz"
+  },
+  "cpe:2.3:a:facebook:folly": {
+    "project": "folly",
+    "repository_url": "https://github.com/facebook/folly"
+  },
+  "cpe:2.3:a:facebook:proxygen": {
+    "project": "proxygen",
+    "repository_url": "https://github.com/facebook/proxygen"
+  },
+  "cpe:2.3:a:facebook:thrift": {
+    "project": "fbthrift",
+    "repository_url": "https://github.com/facebook/fbthrift"
+  },
+  "cpe:2.3:a:facebook:wangle": {
+    "project": "wangle",
+    "repository_url": "https://github.com/facebook/wangle"
+  },
+  "cpe:2.3:a:facebook:zstandard": {
+    "project": "zstd",
+    "repository_url": "https://github.com/facebook/zstd"
+  },
+  "cpe:2.3:a:fail2ban:fail2ban": {
+    "project": "fail2ban",
+    "repository_url": "https://github.com/fail2ban/fail2ban"
+  },
+  "cpe:2.3:a:fava_project:fava": {
+    "project": "fava",
+    "repository_url": "https://github.com/beancount/fava"
+  },
+  "cpe:2.3:a:fedorahosted:sssd": {
+    "project": "sssd",
+    "repository_url": "https://github.com/sssd/sssd"
+  },
+  "cpe:2.3:a:fedoraproject:389_directory_server": {
+    "project": "389-ds-base",
+    "repository_url": "https://github.com/389ds/389-ds-base"
+  },
+  "cpe:2.3:a:fedoraproject:sssd": {
+    "project": "sssd",
+    "repository_url": "https://github.com/sssd/sssd"
+  },
+  "cpe:2.3:a:ferdium:ferdium": {
+    "project": "ferdium",
+    "repository_url": "https://github.com/ferdium/ferdium-app"
+  },
+  "cpe:2.3:a:fetchmail:fetchmail": {
+    "project": "fetchmail",
+    "repository_url": "https://gitlab.com/fetchmail/fetchmail"
+  },
+  "cpe:2.3:a:ffmpeg:ffmpeg": {
+    "project": "ffmpeg",
+    "repository_url": "https://github.com/ffmpeg/ffmpeg"
+  },
+  "cpe:2.3:a:fibranet:monitorix": {
+    "project": "monitorix",
+    "repository_url": "https://github.com/mikaku/monitorix"
+  },
+  "cpe:2.3:a:file_project:file": {
+    "project": "file",
+    "repository_url": "https://github.com/file/file"
+  },
+  "cpe:2.3:a:filebrowser:filebrowser": {
+    "project": "filebrowser",
+    "repository_url": "https://github.com/filebrowser/filebrowser"
+  },
+  "cpe:2.3:a:filebrowser_project:filebrowser": {
+    "project": "filebrowser",
+    "repository_url": "https://github.com/filebrowser/filebrowser"
+  },
+  "cpe:2.3:a:firebirdsql:firebird": {
+    "project": "firebird",
+    "repository_url": "https://github.com/firebirdsql/firebird"
+  },
+  "cpe:2.3:a:firejail_project:firejail": {
+    "project": "firejail",
+    "repository_url": "https://github.com/netblue30/firejail"
+  },
+  "cpe:2.3:a:fishshell:fish": {
+    "project": "fish",
+    "repository_url": "https://github.com/fish-shell/fish-shell"
+  },
+  "cpe:2.3:a:flac_project:flac": {
+    "project": "flac",
+    "repository_url": "https://github.com/xiph/flac"
+  },
+  "cpe:2.3:a:flashtux:weechat": {
+    "project": "weechat",
+    "repository_url": "https://github.com/weechat/weechat"
+  },
+  "cpe:2.3:a:flask-cors_project:flask-cors": {
+    "project": "python:flask-cors",
+    "repository_url": "https://github.com/corydolphin/flask-cors"
+  },
+  "cpe:2.3:a:flatpak:flatpak": {
+    "project": "flatpak",
+    "repository_url": "https://github.com/flatpak/flatpak"
+  },
+  "cpe:2.3:a:flatpak:flatpak-builder": {
+    "project": "flatpak-builder",
+    "repository_url": "https://github.com/flatpak/flatpak-builder"
+  },
+  "cpe:2.3:a:flex_project:flex": {
+    "project": "flex",
+    "repository_url": "https://github.com/westes/flex"
+  },
+  "cpe:2.3:a:flif:flif": {
+    "project": "flif",
+    "repository_url": "https://github.com/flif-hub/flif"
+  },
+  "cpe:2.3:a:flif:free_lossless_image_format": {
+    "project": "flif",
+    "repository_url": "https://github.com/flif-hub/flif"
+  },
+  "cpe:2.3:a:flowpaper:pdf2json": {
+    "project": "pdf2json",
+    "repository_url": "https://github.com/flexpaper/pdf2json"
+  },
+  "cpe:2.3:a:fluentd:fluentd": {
+    "project": "fluentd",
+    "repository_url": "https://github.com/fluent/fluentd"
+  },
+  "cpe:2.3:a:fluidsynth:fluidsynth": {
+    "project": "fluidsynth",
+    "repository_url": "https://github.com/fluidsynth/fluidsynth"
+  },
+  "cpe:2.3:a:flutter:flutter": {
+    "project": "flutter",
+    "repository_url": "https://github.com/flutter/flutter"
+  },
+  "cpe:2.3:a:fluxcd:flux2": {
+    "project": "fluxcd",
+    "repository_url": "https://github.com/fluxcd/flux2"
+  },
+  "cpe:2.3:a:flyspray:flyspray": {
+    "project": "flyspray",
+    "repository_url": "https://github.com/flyspray/flyspray"
+  },
+  "cpe:2.3:a:fmt:fmt": {
+    "project": "fmt",
+    "repository_url": "https://github.com/fmtlib/fmt"
+  },
+  "cpe:2.3:a:fontforge:fontforge": {
+    "project": "fontforge",
+    "repository_url": "https://github.com/fontforge/fontforge"
+  },
+  "cpe:2.3:a:framasoft:peertube": {
+    "project": "peertube",
+    "repository_url": "https://github.com/chocobozzz/peertube"
+  },
+  "cpe:2.3:a:freebsd:advanced_intrusion_detection_environment": {
+    "project": "aide-intrusion-detection",
+    "repository_url": "https://github.com/aide/aide"
+  },
+  "cpe:2.3:a:freecad:freecad": {
+    "project": "freecad",
+    "repository_url": "https://github.com/freecad/freecad"
+  },
+  "cpe:2.3:a:freeciv:freeciv": {
+    "project": "freeciv",
+    "repository_url": "https://github.com/freeciv/freeciv"
+  },
+  "cpe:2.3:a:freecol:freecol": {
+    "project": "freecol",
+    "repository_url": "https://github.com/freecol/freecol"
+  },
+  "cpe:2.3:a:freedesktop:systemd": {
+    "project": "systemd",
+    "repository_url": "https://github.com/systemd/systemd"
+  },
+  "cpe:2.3:a:freedesktop:udisks": {
+    "project": "udisks",
+    "repository_url": "https://github.com/storaged-project/udisks"
+  },
+  "cpe:2.3:a:freediameter:freediameter": {
+    "project": "freediameter",
+    "repository_url": "https://github.com/freediameter/freediameter"
+  },
+  "cpe:2.3:a:freelan:freelan": {
+    "project": "freelan",
+    "repository_url": "https://github.com/freelan-developers/freelan"
+  },
+  "cpe:2.3:a:freenetproject:freenet": {
+    "project": "freenet",
+    "repository_url": "https://github.com/freenet/fred"
+  },
+  "cpe:2.3:a:freeradius:freeradius": {
+    "project": "freeradius",
+    "repository_url": "https://github.com/freeradius/freeradius-server"
+  },
+  "cpe:2.3:a:freerdp:freerdp": {
+    "project": "freerdp",
+    "repository_url": "https://github.com/freerdp/freerdp"
+  },
+  "cpe:2.3:a:freeswitch:freeswitch": {
+    "project": "freeswitch",
+    "repository_url": "https://github.com/signalwire/freeswitch"
+  },
+  "cpe:2.3:a:freeware_advanced_audio_coder_project:freeware_advanced_audio_coder": {
+    "project": "faac",
+    "repository_url": "https://github.com/knik0/faac"
+  },
+  "cpe:2.3:a:frrouting:frrouting": {
+    "project": "frr",
+    "repository_url": "https://github.com/frrouting/frr"
+  },
+  "cpe:2.3:a:fwupd:fwupd": {
+    "project": "fwupd",
+    "repository_url": "https://github.com/fwupd/fwupd"
+  },
+  "cpe:2.3:a:geoserver:geoserver": {
+    "project": "geoserver",
+    "repository_url": "https://github.com/geoserver/geoserver"
+  },
+  "cpe:2.3:a:getbootstrap:bootstrap": {
+    "project": "bootstrap",
+    "repository_url": "https://github.com/twbs/bootstrap"
+  },
+  "cpe:2.3:a:getcomposer:composer": {
+    "project": "php:composer",
+    "repository_url": "https://github.com/composer/composer"
+  },
+  "cpe:2.3:a:geti2p:i2p": {
+    "project": "i2p",
+    "repository_url": "https://github.com/i2p/i2p.i2p"
+  },
+  "cpe:2.3:a:gif2png_project:gif2png": {
+    "project": "gif2png",
+    "repository_url": "https://gitlab.com/esr/gif2png"
+  },
+  "cpe:2.3:a:gifsicle_project:gifsicle": {
+    "project": "gifsicle",
+    "repository_url": "https://github.com/kohler/gifsicle"
+  },
+  "cpe:2.3:a:gisle_aas:libwww-perl": {
+    "project": "perl:libwww-perl",
+    "repository_url": "https://github.com/libwww-perl/libwww-perl"
+  },
+  "cpe:2.3:a:git-big-picture_project:git-big-picture": {
+    "project": "git-big-picture",
+    "repository_url": "https://github.com/git-big-picture/git-big-picture"
+  },
+  "cpe:2.3:a:git-it_project:git-it": {
+    "project": "git-it",
+    "repository_url": "https://github.com/jlord/git-it-electron"
+  },
+  "cpe:2.3:a:git-scm:git": {
+    "project": "git",
+    "repository_url": "https://github.com/git/git"
+  },
+  "cpe:2.3:a:git:git": {
+    "project": "git",
+    "repository_url": "https://github.com/git/git"
+  },
+  "cpe:2.3:a:git_for_windows_project:git_for_windows": {
+    "project": "git-for-windows",
+    "repository_url": "https://github.com/git-for-windows/git"
+  },
+  "cpe:2.3:a:git_project:git": {
+    "project": "git",
+    "repository_url": "https://github.com/git/git"
+  },
+  "cpe:2.3:a:gitea:gitea": {
+    "project": "gitea",
+    "repository_url": "https://github.com/go-gitea/gitea"
+  },
+  "cpe:2.3:a:github:gh-ost": {
+    "project": "gh-ost",
+    "repository_url": "https://github.com/github/gh-ost"
+  },
+  "cpe:2.3:a:gitit_project:gitit": {
+    "project": "gitit",
+    "repository_url": "https://github.com/jgm/gitit"
+  },
+  "cpe:2.3:a:gitlab:gitlab": {
+    "project": "gitlab",
+    "repository_url": "https://gitlab.com/gitlab-org/gitlab"
+  },
+  "cpe:2.3:a:gitlab:runner": {
+    "project": "gitlab-runner",
+    "repository_url": "https://gitlab.com/gitlab-org/gitlab-runner"
+  },
+  "cpe:2.3:a:gitolite:gitolite": {
+    "project": "gitolite",
+    "repository_url": "https://github.com/sitaramc/gitolite"
+  },
+  "cpe:2.3:a:glances_project:glances": {
+    "project": "glances",
+    "repository_url": "https://github.com/nicolargo/glances"
+  },
+  "cpe:2.3:a:gluster:glusterfs": {
+    "project": "glusterfs",
+    "repository_url": "https://github.com/gluster/glusterfs"
+  },
+  "cpe:2.3:a:gnome:gdm": {
+    "project": "gdm-gnome-display-manager",
+    "repository_url": "https://github.com/gnome/gdm"
+  },
+  "cpe:2.3:a:gnome:gnome_display_manager": {
+    "project": "gdm-gnome-display-manager",
+    "repository_url": "https://github.com/gnome/gdm"
+  },
+  "cpe:2.3:a:gnome:gvfs": {
+    "project": "gvfs",
+    "repository_url": "https://github.com/gnome/gvfs"
+  },
+  "cpe:2.3:a:gnome:libgda": {
+    "project": "libgda",
+    "repository_url": "https://github.com/gnome/libgda"
+  },
+  "cpe:2.3:a:gnome:libgsf": {
+    "project": "libgsf",
+    "repository_url": "https://github.com/gnome/libgsf"
+  },
+  "cpe:2.3:a:gnome:vala": {
+    "project": "vala",
+    "repository_url": "https://github.com/gnome/vala"
+  },
+  "cpe:2.3:a:gnu:cfengine": {
+    "project": "cfengine",
+    "repository_url": "https://github.com/cfengine/core"
+  },
+  "cpe:2.3:a:gnu:fribidi": {
+    "project": "fribidi",
+    "repository_url": "https://github.com/fribidi/fribidi"
+  },
+  "cpe:2.3:a:gnu:gnutls": {
+    "project": "gnutls",
+    "repository_url": "https://gitlab.com/gnutls/gnutls"
+  },
+  "cpe:2.3:a:gnu:less": {
+    "project": "less",
+    "repository_url": "https://github.com/gwsw/less"
+  },
+  "cpe:2.3:a:gnu:libredwg": {
+    "project": "libredwg",
+    "repository_url": "https://github.com/libredwg/libredwg"
+  },
+  "cpe:2.3:a:gnu:mailman": {
+    "project": "mailman",
+    "repository_url": "https://gitlab.com/mailman/mailman"
+  },
+  "cpe:2.3:a:gnu:punbb": {
+    "project": "punbb",
+    "repository_url": "https://github.com/punbb/punbb"
+  },
+  "cpe:2.3:a:gnu:zlib": {
+    "project": "zlib",
+    "repository_url": "https://github.com/madler/zlib"
+  },
+  "cpe:2.3:a:gnucash:gnucash": {
+    "project": "gnucash",
+    "repository_url": "https://github.com/gnucash/gnucash"
+  },
+  "cpe:2.3:a:gnutls:gnutls": {
+    "project": "gnutls",
+    "repository_url": "https://gitlab.com/gnutls/gnutls"
+  },
+  "cpe:2.3:a:gobby_project:gobby": {
+    "project": "gobby",
+    "repository_url": "https://github.com/gobby/gobby"
+  },
+  "cpe:2.3:a:godotengine:godot": {
+    "project": "godot",
+    "repository_url": "https://github.com/godotengine/godot"
+  },
+  "cpe:2.3:a:godotengine:godot_engine": {
+    "project": "godot",
+    "repository_url": "https://github.com/godotengine/godot"
+  },
+  "cpe:2.3:a:gogits:gogs": {
+    "project": "gogs",
+    "repository_url": "https://github.com/gogs/gogs"
+  },
+  "cpe:2.3:a:gogs:gogs": {
+    "project": "gogs",
+    "repository_url": "https://github.com/gogs/gogs"
+  },
+  "cpe:2.3:a:gohugo:hugo": {
+    "project": "hugo-sitegen",
+    "repository_url": "https://github.com/gohugoio/hugo"
+  },
+  "cpe:2.3:a:golang:go": {
+    "project": "go",
+    "repository_url": "https://github.com/golang/go"
+  },
+  "cpe:2.3:a:google:boringssl": {
+    "project": "boringssl",
+    "repository_url": "https://github.com/google/boringssl"
+  },
+  "cpe:2.3:a:google:brotli": {
+    "project": "brotli",
+    "repository_url": "https://github.com/google/brotli"
+  },
+  "cpe:2.3:a:google:fscrypt": {
+    "project": "fscrypt",
+    "repository_url": "https://github.com/google/fscrypt"
+  },
+  "cpe:2.3:a:google:gerrit": {
+    "project": "gerrit",
+    "repository_url": "https://github.com/gerritcodereview/gerrit"
+  },
+  "cpe:2.3:a:google:gson": {
+    "project": "java:gson",
+    "repository_url": "https://github.com/google/gson"
+  },
+  "cpe:2.3:a:google:protobuf-cpp": {
+    "project": "protobuf-cpp",
+    "repository_url": "https://github.com/protocolbuffers/protobuf"
+  },
+  "cpe:2.3:a:google:snappy": {
+    "project": "snappy-compression",
+    "repository_url": "https://github.com/google/snappy"
+  },
+  "cpe:2.3:a:google:tensorflow": {
+    "project": "tensorflow",
+    "repository_url": "https://github.com/tensorflow/tensorflow"
+  },
+  "cpe:2.3:a:google:v8": {
+    "project": "v8",
+    "repository_url": "https://github.com/v8/v8"
+  },
+  "cpe:2.3:a:gource:gource": {
+    "project": "gource",
+    "repository_url": "https://github.com/acaudwell/gource"
+  },
+  "cpe:2.3:a:gpac:gpac": {
+    "project": "gpac",
+    "repository_url": "https://github.com/gpac/gpac"
+  },
+  "cpe:2.3:a:gpac_project:gpac": {
+    "project": "gpac",
+    "repository_url": "https://github.com/gpac/gpac"
+  },
+  "cpe:2.3:a:gperftools_project:gperftools": {
+    "project": "gperftools",
+    "repository_url": "https://github.com/gperftools/gperftools"
+  },
+  "cpe:2.3:a:gps-sdr-sim_project:gps-sdr-sim": {
+    "project": "gps-sdr-sim",
+    "repository_url": "https://github.com/osqzss/gps-sdr-sim"
+  },
+  "cpe:2.3:a:gpsd_project:gpsd": {
+    "project": "gpsd",
+    "repository_url": "https://gitlab.com/gpsd/gpsd"
+  },
+  "cpe:2.3:a:gradle:gradle": {
+    "project": "gradle",
+    "repository_url": "https://github.com/gradle/gradle"
+  },
+  "cpe:2.3:a:grafana:agent": {
+    "project": "grafana-agent",
+    "repository_url": "https://github.com/grafana/agent"
+  },
+  "cpe:2.3:a:grafana:alloy": {
+    "project": "grafana-alloy",
+    "repository_url": "https://github.com/grafana/alloy"
+  },
+  "cpe:2.3:a:grafana:grafana": {
+    "project": "grafana",
+    "repository_url": "https://github.com/grafana/grafana"
+  },
+  "cpe:2.3:a:grafana:loki": {
+    "project": "grafana-loki",
+    "repository_url": "https://github.com/grafana/loki"
+  },
+  "cpe:2.3:a:grails:grails": {
+    "project": "grails",
+    "repository_url": "https://github.com/grails/grails-core"
+  },
+  "cpe:2.3:a:grame:faust": {
+    "project": "faust",
+    "repository_url": "https://github.com/grame-cncm/faust"
+  },
+  "cpe:2.3:a:graphviz:graphviz": {
+    "project": "graphviz",
+    "repository_url": "https://gitlab.com/graphviz/graphviz"
+  },
+  "cpe:2.3:a:greg_roelofs:libpng": {
+    "project": "libpng",
+    "repository_url": "https://github.com/glennrp/libpng"
+  },
+  "cpe:2.3:a:grpc:grpc": {
+    "project": "grpc",
+    "repository_url": "https://github.com/grpc/grpc"
+  },
+  "cpe:2.3:a:gss-ntlmssp_project:gss-ntlmssp": {
+    "project": "gss-ntlmssp",
+    "repository_url": "https://github.com/gssapi/gss-ntlmssp"
+  },
+  "cpe:2.3:a:gssproxy_project:gssproxy": {
+    "project": "gssproxy",
+    "repository_url": "https://github.com/gssapi/gssproxy"
+  },
+  "cpe:2.3:a:gstreamer_project:gstreamer": {
+    "project": "gstreamer",
+    "repository_url": "https://github.com/gstreamer/gstreamer"
+  },
+  "cpe:2.3:a:guake-project:guake": {
+    "project": "guake",
+    "repository_url": "https://github.com/guake/guake"
+  },
+  "cpe:2.3:a:gunicorn:gunicorn": {
+    "project": "gunicorn",
+    "repository_url": "https://github.com/benoitc/gunicorn"
+  },
+  "cpe:2.3:a:guzzlephp:guzzle": {
+    "project": "guzzle",
+    "repository_url": "https://github.com/guzzle/guzzle"
+  },
+  "cpe:2.3:a:h2database:h2": {
+    "project": "h2",
+    "repository_url": "https://github.com/h2database/h2database"
+  },
+  "cpe:2.3:a:h2o_project:h2o": {
+    "project": "h2o",
+    "repository_url": "https://github.com/h2o/h2o"
+  },
+  "cpe:2.3:a:haml:haml": {
+    "project": "ruby:haml",
+    "repository_url": "https://github.com/haml/haml"
+  },
+  "cpe:2.3:a:harfbuzz_project:harfbuzz": {
+    "project": "harfbuzz",
+    "repository_url": "https://github.com/harfbuzz/harfbuzz"
+  },
+  "cpe:2.3:a:hashicorp:consul": {
+    "project": "consul",
+    "repository_url": "https://github.com/hashicorp/consul"
+  },
+  "cpe:2.3:a:hashicorp:consul_template": {
+    "project": "consul-template",
+    "repository_url": "https://github.com/hashicorp/consul-template"
+  },
+  "cpe:2.3:a:hashicorp:nomad": {
+    "project": "nomad-scheduler",
+    "repository_url": "https://github.com/hashicorp/nomad"
+  },
+  "cpe:2.3:a:hashicorp:terraform": {
+    "project": "terraform",
+    "repository_url": "https://github.com/hashicorp/terraform"
+  },
+  "cpe:2.3:a:hashicorp:vault": {
+    "project": "vault",
+    "repository_url": "https://github.com/hashicorp/vault"
+  },
+  "cpe:2.3:a:haxx:curl": {
+    "project": "curl",
+    "repository_url": "https://github.com/curl/curl"
+  },
+  "cpe:2.3:a:haxx:libcurl": {
+    "project": "curl",
+    "repository_url": "https://github.com/curl/curl"
+  },
+  "cpe:2.3:a:hazelcast:hazelcast": {
+    "project": "hazelcast",
+    "repository_url": "https://github.com/hazelcast/hazelcast"
+  },
+  "cpe:2.3:a:hdfgroup:hdf5": {
+    "project": "hdf5",
+    "repository_url": "https://github.com/hdfgroup/hdf5"
+  },
+  "cpe:2.3:a:helm:helm": {
+    "project": "kubernetes-helm",
+    "repository_url": "https://github.com/helm/helm"
+  },
+  "cpe:2.3:a:hexchat:hexchat": {
+    "project": "hexchat",
+    "repository_url": "https://github.com/hexchat/hexchat"
+  },
+  "cpe:2.3:a:hexchat_project:hexchat": {
+    "project": "hexchat",
+    "repository_url": "https://github.com/hexchat/hexchat"
+  },
+  "cpe:2.3:a:hibernate:hibernate_orm": {
+    "project": "hibernate-orm",
+    "repository_url": "https://github.com/hibernate/hibernate-orm"
+  },
+  "cpe:2.3:a:home-assistant:home-assistant": {
+    "project": "home-assistant",
+    "repository_url": "https://github.com/home-assistant/core"
+  },
+  "cpe:2.3:a:hoverfly:hoverfly": {
+    "project": "hoverfly",
+    "repository_url": "https://github.com/spectolabs/hoverfly"
+  },
+  "cpe:2.3:a:htacg:tidy": {
+    "project": "tidy",
+    "repository_url": "https://github.com/htacg/tidy-html5"
+  },
+  "cpe:2.3:a:htcondor_project:htcondor": {
+    "project": "htcondor",
+    "repository_url": "https://github.com/htcondor/htcondor"
+  },
+  "cpe:2.3:a:htmldoc_project:htmldoc": {
+    "project": "htmldoc",
+    "repository_url": "https://github.com/michaelrsweet/htmldoc"
+  },
+  "cpe:2.3:a:htmlunit:htmlunit": {
+    "project": "htmlunit",
+    "repository_url": "https://github.com/htmlunit/htmlunit"
+  },
+  "cpe:2.3:a:httpie:httpie": {
+    "project": "httpie",
+    "repository_url": "https://github.com/httpie/httpie"
+  },
+  "cpe:2.3:a:httrack:httrack": {
+    "project": "httrack",
+    "repository_url": "https://github.com/xroche/httrack"
+  },
+  "cpe:2.3:a:hunspell_project:hunspell": {
+    "project": "hunspell",
+    "repository_url": "https://github.com/hunspell/hunspell"
+  },
+  "cpe:2.3:a:hzeller:timg": {
+    "project": "timg",
+    "repository_url": "https://github.com/hzeller/timg"
+  },
+  "cpe:2.3:a:i2pd:i2pd": {
+    "project": "i2pd",
+    "repository_url": "https://github.com/purplei2p/i2pd"
+  },
+  "cpe:2.3:a:ibus_project:ibus": {
+    "project": "ibus",
+    "repository_url": "https://github.com/ibus/ibus"
+  },
+  "cpe:2.3:a:icedtea-web_project:icedtea-web": {
+    "project": "icedtea-web",
+    "repository_url": "https://github.com/adoptopenjdk/icedtea-web"
+  },
+  "cpe:2.3:a:icinga:icinga_web_2": {
+    "project": "icingaweb2",
+    "repository_url": "https://github.com/icinga/icingaweb2"
+  },
+  "cpe:2.3:a:icu-project:international_components_for_unicode": {
+    "project": "icu",
+    "repository_url": "https://github.com/unicode-org/icu"
+  },
+  "cpe:2.3:a:igniterealtime:openfire": {
+    "project": "openfire",
+    "repository_url": "https://github.com/igniterealtime/openfire"
+  },
+  "cpe:2.3:a:igor_sysoev:nginx": {
+    "project": "nginx",
+    "repository_url": "https://github.com/nginx/nginx"
+  },
+  "cpe:2.3:a:ilm:openexr": {
+    "project": "openexr",
+    "repository_url": "https://github.com/academysoftwarefoundation/openexr"
+  },
+  "cpe:2.3:a:imagemagick:imagemagick": {
+    "project": "imagemagick",
+    "repository_url": "https://github.com/imagemagick/imagemagick"
+  },
+  "cpe:2.3:a:influxdata:influxdb": {
+    "project": "influxdb",
+    "repository_url": "https://github.com/influxdata/influxdb"
+  },
+  "cpe:2.3:a:influxdata:kapacitor": {
+    "project": "kapacitor",
+    "repository_url": "https://github.com/influxdata/kapacitor"
+  },
+  "cpe:2.3:a:info-zip:unzip": {
+    "project": "unzip",
+    "repository_url": "https://github.com/luadist/unzip"
+  },
+  "cpe:2.3:a:info-zip_project:zip": {
+    "project": "zip",
+    "repository_url": "https://github.com/luadist/zip"
+  },
+  "cpe:2.3:a:inkscape:inkscape": {
+    "project": "inkscape",
+    "repository_url": "https://gitlab.com/inkscape/inkscape"
+  },
+  "cpe:2.3:a:inspircd:inspircd": {
+    "project": "inspircd",
+    "repository_url": "https://github.com/inspircd/inspircd"
+  },
+  "cpe:2.3:a:inspire_ircd:inspircd": {
+    "project": "inspircd",
+    "repository_url": "https://github.com/inspircd/inspircd"
+  },
+  "cpe:2.3:a:intel:hyperscan": {
+    "project": "hyperscan",
+    "repository_url": "https://github.com/intel/hyperscan"
+  },
+  "cpe:2.3:a:ioquake3:ioquake3": {
+    "project": "ioquake3",
+    "repository_url": "https://github.com/ioquake/ioq3"
+  },
+  "cpe:2.3:a:iputils:iputils": {
+    "project": "iputils",
+    "repository_url": "https://github.com/iputils/iputils"
+  },
+  "cpe:2.3:a:iputils_project:iputils": {
+    "project": "iputils",
+    "repository_url": "https://github.com/iputils/iputils"
+  },
+  "cpe:2.3:a:ipython:ipython": {
+    "project": "ipython",
+    "repository_url": "https://github.com/ipython/ipython"
+  },
+  "cpe:2.3:a:irods:irods": {
+    "project": "irods",
+    "repository_url": "https://github.com/irods/irods"
+  },
+  "cpe:2.3:a:irssi:irssi": {
+    "project": "irssi",
+    "repository_url": "https://github.com/irssi/irssi"
+  },
+  "cpe:2.3:a:itextpdf:itext": {
+    "project": "java:itext",
+    "repository_url": "https://github.com/itext/itext7"
+  },
+  "cpe:2.3:a:jackaudio:jack2": {
+    "project": "jack-audio-connection-kit",
+    "repository_url": "https://github.com/jackaudio/jack2"
+  },
+  "cpe:2.3:a:jadx_project:jadx": {
+    "project": "jadx",
+    "repository_url": "https://github.com/skylot/jadx"
+  },
+  "cpe:2.3:a:jamovi:jamovi": {
+    "project": "jamovi",
+    "repository_url": "https://github.com/jamovi/jamovi"
+  },
+  "cpe:2.3:a:jansson_project:jansson": {
+    "project": "jansson",
+    "repository_url": "https://github.com/akheron/jansson"
+  },
+  "cpe:2.3:a:jasper_project:jasper": {
+    "project": "jasper",
+    "repository_url": "https://github.com/jasper-software/jasper"
+  },
+  "cpe:2.3:a:jbig2enc_project:jbig2enc": {
+    "project": "jbig2enc",
+    "repository_url": "https://github.com/agl/jbig2enc"
+  },
+  "cpe:2.3:a:jdom:jdom": {
+    "project": "jdom",
+    "repository_url": "https://github.com/hunterhacker/jdom"
+  },
+  "cpe:2.3:a:jellyfin:jellyfin": {
+    "project": "jellyfin",
+    "repository_url": "https://github.com/jellyfin/jellyfin"
+  },
+  "cpe:2.3:a:jenkins:jenkins": {
+    "project": "jenkins",
+    "repository_url": "https://github.com/jenkinsci/jenkins"
+  },
+  "cpe:2.3:a:jerryscript:jerryscript": {
+    "project": "jerryscript",
+    "repository_url": "https://github.com/jerryscript-project/jerryscript"
+  },
+  "cpe:2.3:a:jetbrains:kotlin": {
+    "project": "kotlin",
+    "repository_url": "https://github.com/jetbrains/kotlin"
+  },
+  "cpe:2.3:a:jetbrains:mps": {
+    "project": "jetbrains-mps",
+    "repository_url": "https://github.com/jetbrains/mps"
+  },
+  "cpe:2.3:a:jhipster:jhipster": {
+    "project": "jhipster",
+    "repository_url": "https://github.com/jhipster/generator-jhipster"
+  },
+  "cpe:2.3:a:jib_project:jib": {
+    "project": "jib",
+    "repository_url": "https://github.com/googlecontainertools/jib"
+  },
+  "cpe:2.3:a:jirafeau:jirafeau": {
+    "project": "jirafeau",
+    "repository_url": "https://gitlab.com/mojo42/jirafeau"
+  },
+  "cpe:2.3:a:jitsi:jitsi": {
+    "project": "jitsi",
+    "repository_url": "https://github.com/jitsi/jitsi"
+  },
+  "cpe:2.3:a:joblib_project:joblib": {
+    "project": "python:joblib",
+    "repository_url": "https://github.com/joblib/joblib"
+  },
+  "cpe:2.3:a:johnkerl:miller": {
+    "project": "miller",
+    "repository_url": "https://github.com/johnkerl/miller"
+  },
+  "cpe:2.3:a:joinmastodon:mastodon": {
+    "project": "mastodon",
+    "repository_url": "https://github.com/mastodon/mastodon"
+  },
+  "cpe:2.3:a:joomla:joomla": {
+    "project": "joomla",
+    "repository_url": "https://github.com/joomla/joomla-cms"
+  },
+  "cpe:2.3:a:joplin_project:joplin": {
+    "project": "joplin",
+    "repository_url": "https://github.com/laurent22/joplin"
+  },
+  "cpe:2.3:a:jpeg:jpeg-xl": {
+    "project": "libjxl",
+    "repository_url": "https://github.com/libjxl/libjxl"
+  },
+  "cpe:2.3:a:jpeg:jpeg_xl": {
+    "project": "libjxl",
+    "repository_url": "https://github.com/libjxl/libjxl"
+  },
+  "cpe:2.3:a:jpegoptim_project:jpegoptim": {
+    "project": "jpegoptim",
+    "repository_url": "https://github.com/tjko/jpegoptim"
+  },
+  "cpe:2.3:a:jqlang:jq": {
+    "project": "jq",
+    "repository_url": "https://github.com/jqlang/jq"
+  },
+  "cpe:2.3:a:jquery:jquery": {
+    "project": "js:jquery",
+    "repository_url": "https://github.com/jquery/jquery"
+  },
+  "cpe:2.3:a:jquery:jquery_ui": {
+    "project": "jquery-ui",
+    "repository_url": "https://github.com/jquery/jquery-ui"
+  },
+  "cpe:2.3:a:jruby:jruby": {
+    "project": "jruby",
+    "repository_url": "https://github.com/jruby/jruby"
+  },
+  "cpe:2.3:a:json-c:json-c": {
+    "project": "json-c",
+    "repository_url": "https://github.com/json-c/json-c"
+  },
+  "cpe:2.3:a:json-c_project:json-c": {
+    "project": "json-c",
+    "repository_url": "https://github.com/json-c/json-c"
+  },
+  "cpe:2.3:a:jsoncpp_project:jsoncpp": {
+    "project": "jsoncpp",
+    "repository_url": "https://github.com/open-source-parsers/jsoncpp"
+  },
+  "cpe:2.3:a:jsonpickle_project:jsonpickle": {
+    "project": "python:jsonpickle",
+    "repository_url": "https://github.com/jsonpickle/jsonpickle"
+  },
+  "cpe:2.3:a:jsoup:jsoup": {
+    "project": "jsoup",
+    "repository_url": "https://github.com/jhy/jsoup"
+  },
+  "cpe:2.3:a:juce:juce": {
+    "project": "juce",
+    "repository_url": "https://github.com/juce-framework/juce"
+  },
+  "cpe:2.3:a:julialang:julia": {
+    "project": "julia",
+    "repository_url": "https://github.com/julialang/julia"
+  },
+  "cpe:2.3:a:jupyter:jupyter_server": {
+    "project": "jupyter-server",
+    "repository_url": "https://github.com/jupyter-server/jupyter_server"
+  },
+  "cpe:2.3:a:jupyter:jupyter_server_proxy": {
+    "project": "python:jupyter-server-proxy",
+    "repository_url": "https://github.com/jupyterhub/jupyter-server-proxy"
+  },
+  "cpe:2.3:a:jupyter:jupyterhub": {
+    "project": "python:jupyterhub",
+    "repository_url": "https://github.com/jupyterhub/jupyterhub"
+  },
+  "cpe:2.3:a:jupyter:nbdime": {
+    "project": "python:nbdime",
+    "repository_url": "https://github.com/jupyter/nbdime"
+  },
+  "cpe:2.3:a:jupyter:notebook": {
+    "project": "python:notebook",
+    "repository_url": "https://github.com/jupyter/notebook"
+  },
+  "cpe:2.3:a:jupyter:oauthenticator": {
+    "project": "python:oauthenticator",
+    "repository_url": "https://github.com/jupyterhub/oauthenticator"
+  },
+  "cpe:2.3:a:jython_project:jython": {
+    "project": "jython",
+    "repository_url": "https://github.com/jython/jython"
+  },
+  "cpe:2.3:a:kamailio:kamailio": {
+    "project": "kamailio",
+    "repository_url": "https://github.com/kamailio/kamailio"
+  },
+  "cpe:2.3:a:kaminari_project:kaminari": {
+    "project": "ruby:kaminari",
+    "repository_url": "https://github.com/kaminari/kaminari"
+  },
+  "cpe:2.3:a:kdiskmark_project:kdiskmark": {
+    "project": "kdiskmark",
+    "repository_url": "https://github.com/jonmagon/kdiskmark"
+  },
+  "cpe:2.3:a:keepassxc:keepassxc": {
+    "project": "keepassxc",
+    "repository_url": "https://github.com/keepassxreboot/keepassxc"
+  },
+  "cpe:2.3:a:kernel:linux-pam": {
+    "project": "pam",
+    "repository_url": "https://github.com/linux-pam/linux-pam"
+  },
+  "cpe:2.3:a:keybase:keybase": {
+    "project": "keybase",
+    "repository_url": "https://github.com/keybase/client"
+  },
+  "cpe:2.3:a:kismet:kismet": {
+    "project": "kismet",
+    "repository_url": "https://github.com/kismetwireless/kismet"
+  },
+  "cpe:2.3:a:kiwix:libkiwix": {
+    "project": "libkiwix",
+    "repository_url": "https://github.com/kiwix/libkiwix"
+  },
+  "cpe:2.3:a:kodi:kodi": {
+    "project": "kodi",
+    "repository_url": "https://github.com/xbmc/xbmc"
+  },
+  "cpe:2.3:a:konstanty_bialkowski:libmodplug": {
+    "project": "libmodplug",
+    "repository_url": "https://github.com/konstanty/libmodplug"
+  },
+  "cpe:2.3:a:kryo:iodine": {
+    "project": "iodine",
+    "repository_url": "https://github.com/yarrick/iodine"
+  },
+  "cpe:2.3:a:kubernetes:cri-o": {
+    "project": "cri-o",
+    "repository_url": "https://github.com/cri-o/cri-o"
+  },
+  "cpe:2.3:a:kubernetes:kubernetes": {
+    "project": "kubernetes",
+    "repository_url": "https://github.com/kubernetes/kubernetes"
+  },
+  "cpe:2.3:a:kubevela:kubevela": {
+    "project": "kubevela",
+    "repository_url": "https://github.com/kubevela/kubevela"
+  },
+  "cpe:2.3:a:kvirc:kvirc": {
+    "project": "kvirc",
+    "repository_url": "https://github.com/kvirc/kvirc"
+  },
+  "cpe:2.3:a:kyverno:kyverno": {
+    "project": "kyverno",
+    "repository_url": "https://github.com/kyverno/kyverno"
+  },
+  "cpe:2.3:a:kyzer:libmspack": {
+    "project": "libmspack",
+    "repository_url": "https://github.com/kyz/libmspack"
+  },
+  "cpe:2.3:a:lapack_project:lapack": {
+    "project": "lapack",
+    "repository_url": "https://github.com/reference-lapack/lapack"
+  },
+  "cpe:2.3:a:lcdf:gifsicle": {
+    "project": "gifsicle",
+    "repository_url": "https://github.com/kohler/gifsicle"
+  },
+  "cpe:2.3:a:ledger-cli:ledger": {
+    "project": "ledger",
+    "repository_url": "https://github.com/ledger/ledger"
+  },
+  "cpe:2.3:a:ledgersmb:ledgersmb": {
+    "project": "ledgersmb",
+    "repository_url": "https://github.com/ledgersmb/ledgersmb"
+  },
+  "cpe:2.3:a:lennart_poettering:systemd": {
+    "project": "systemd",
+    "repository_url": "https://github.com/systemd/systemd"
+  },
+  "cpe:2.3:a:leocad:leocad": {
+    "project": "leocad",
+    "repository_url": "https://github.com/leozide/leocad"
+  },
+  "cpe:2.3:a:leoeditor:leo": {
+    "project": "leo-editor",
+    "repository_url": "https://github.com/leo-editor/leo-editor"
+  },
+  "cpe:2.3:a:leptonica:leptonica": {
+    "project": "leptonica",
+    "repository_url": "https://github.com/danbloomberg/leptonica"
+  },
+  "cpe:2.3:a:lftp_project:lftp": {
+    "project": "lftp",
+    "repository_url": "https://github.com/lavv17/lftp"
+  },
+  "cpe:2.3:a:libarchive:libarchive": {
+    "project": "libarchive",
+    "repository_url": "https://github.com/libarchive/libarchive"
+  },
+  "cpe:2.3:a:libass_project:libass": {
+    "project": "libass",
+    "repository_url": "https://github.com/libass/libass"
+  },
+  "cpe:2.3:a:libbpf_project:libbpf": {
+    "project": "libbpf",
+    "repository_url": "https://github.com/libbpf/libbpf"
+  },
+  "cpe:2.3:a:libcaca_project:libcaca": {
+    "project": "libcaca",
+    "repository_url": "https://github.com/cacalabs/libcaca"
+  },
+  "cpe:2.3:a:libconfuse_project:libconfuse": {
+    "project": "libconfuse",
+    "repository_url": "https://github.com/martinh/libconfuse"
+  },
+  "cpe:2.3:a:libcurl:libcurl": {
+    "project": "curl",
+    "repository_url": "https://github.com/curl/curl"
+  },
+  "cpe:2.3:a:libde265:libde265": {
+    "project": "libde265",
+    "repository_url": "https://github.com/strukturag/libde265"
+  },
+  "cpe:2.3:a:libdwarf_project:libdwarf": {
+    "project": "libdwarf",
+    "repository_url": "https://github.com/davea42/libdwarf-code"
+  },
+  "cpe:2.3:a:libelfin_project:libelfin": {
+    "project": "libelfin",
+    "repository_url": "https://github.com/aclements/libelfin"
+  },
+  "cpe:2.3:a:libetpan_project:libetpan": {
+    "project": "libetpan",
+    "repository_url": "https://github.com/dinhvh/libetpan"
+  },
+  "cpe:2.3:a:libevent_project:libevent": {
+    "project": "libevent",
+    "repository_url": "https://github.com/libevent/libevent"
+  },
+  "cpe:2.3:a:libexif:libexif": {
+    "project": "libexif",
+    "repository_url": "https://github.com/libexif/libexif"
+  },
+  "cpe:2.3:a:libexif_project:libexif": {
+    "project": "libexif",
+    "repository_url": "https://github.com/libexif/libexif"
+  },
+  "cpe:2.3:a:libexpat:expat": {
+    "project": "expat",
+    "repository_url": "https://github.com/libexpat/libexpat"
+  },
+  "cpe:2.3:a:libexpat_project:libexpat": {
+    "project": "expat",
+    "repository_url": "https://github.com/libexpat/libexpat"
+  },
+  "cpe:2.3:a:libffi_project:libffi": {
+    "project": "libffi",
+    "repository_url": "https://github.com/libffi/libffi"
+  },
+  "cpe:2.3:a:libfuse_project:libfuse": {
+    "project": "libfuse",
+    "repository_url": "https://github.com/libfuse/libfuse"
+  },
+  "cpe:2.3:a:libgadu:libgadu": {
+    "project": "libgadu",
+    "repository_url": "https://github.com/wojtekka/libgadu"
+  },
+  "cpe:2.3:a:libgd:libgd": {
+    "project": "gd",
+    "repository_url": "https://github.com/libgd/libgd"
+  },
+  "cpe:2.3:a:libgit2:libgit2": {
+    "project": "libgit2",
+    "repository_url": "https://github.com/libgit2/libgit2"
+  },
+  "cpe:2.3:a:libgit2_project:libgit2": {
+    "project": "libgit2",
+    "repository_url": "https://github.com/libgit2/libgit2"
+  },
+  "cpe:2.3:a:libgsf:libgsf": {
+    "project": "libgsf",
+    "repository_url": "https://github.com/gnome/libgsf"
+  },
+  "cpe:2.3:a:libical_project:libical": {
+    "project": "libical",
+    "repository_url": "https://github.com/libical/libical"
+  },
+  "cpe:2.3:a:libiff_project:libiff": {
+    "project": "libiff",
+    "repository_url": "https://github.com/svanderburg/libiff"
+  },
+  "cpe:2.3:a:libimobiledevice:libimobiledevice": {
+    "project": "libimobiledevice",
+    "repository_url": "https://github.com/libimobiledevice/libimobiledevice"
+  },
+  "cpe:2.3:a:libimobiledevice:libplist": {
+    "project": "libplist",
+    "repository_url": "https://github.com/libimobiledevice/libplist"
+  },
+  "cpe:2.3:a:libimobiledevice:libusbmuxd": {
+    "project": "libusbmuxd",
+    "repository_url": "https://github.com/libimobiledevice/libusbmuxd"
+  },
+  "cpe:2.3:a:libjxl_project:libjxl": {
+    "project": "libjxl",
+    "repository_url": "https://github.com/libjxl/libjxl"
+  },
+  "cpe:2.3:a:liblas:liblas": {
+    "project": "liblas",
+    "repository_url": "https://github.com/liblas/liblas"
+  },
+  "cpe:2.3:a:liblouis:liblouis": {
+    "project": "liblouis",
+    "repository_url": "https://github.com/liblouis/liblouis"
+  },
+  "cpe:2.3:a:libmobi_project:libmobi": {
+    "project": "libmobi",
+    "repository_url": "https://github.com/bfabiszewski/libmobi"
+  },
+  "cpe:2.3:a:libmodbus:libmodbus": {
+    "project": "libmodbus",
+    "repository_url": "https://github.com/stephane/libmodbus"
+  },
+  "cpe:2.3:a:libmspack_project:libmspack": {
+    "project": "libmspack",
+    "repository_url": "https://github.com/kyz/libmspack"
+  },
+  "cpe:2.3:a:libmtp_project:libmtp": {
+    "project": "libmtp",
+    "repository_url": "https://github.com/libmtp/libmtp"
+  },
+  "cpe:2.3:a:libnet_project:libnet": {
+    "project": "libnet",
+    "repository_url": "https://github.com/libnet/libnet"
+  },
+  "cpe:2.3:a:libnids_project:libnids": {
+    "project": "libnids",
+    "repository_url": "https://github.com/mitrecnd/libnids"
+  },
+  "cpe:2.3:a:libnl_project:libnl": {
+    "project": "libnl",
+    "repository_url": "https://github.com/thom311/libnl"
+  },
+  "cpe:2.3:a:libofx_project:libofx": {
+    "project": "libofx",
+    "repository_url": "https://github.com/libofx/libofx"
+  },
+  "cpe:2.3:a:libpng:libpng": {
+    "project": "libpng",
+    "repository_url": "https://github.com/glennrp/libpng"
+  },
+  "cpe:2.3:a:libproxy_project:libproxy": {
+    "project": "libproxy",
+    "repository_url": "https://github.com/libproxy/libproxy"
+  },
+  "cpe:2.3:a:libpulse-binding_project:libpulse-binding": {
+    "project": "rust:libpulse-binding",
+    "repository_url": "https://github.com/jnqnfe/pulse-binding-rust"
+  },
+  "cpe:2.3:a:libraw:libraw": {
+    "project": "libraw",
+    "repository_url": "https://github.com/libraw/libraw"
+  },
+  "cpe:2.3:a:librecad:librecad": {
+    "project": "librecad",
+    "repository_url": "https://github.com/librecad/librecad"
+  },
+  "cpe:2.3:a:librenms:librenms": {
+    "project": "librenms",
+    "repository_url": "https://github.com/librenms/librenms"
+  },
+  "cpe:2.3:a:libreoffice:libreoffice": {
+    "project": "libreoffice",
+    "repository_url": "https://github.com/libreoffice/core"
+  },
+  "cpe:2.3:a:libreswan:libreswan": {
+    "project": "libreswan",
+    "repository_url": "https://github.com/libreswan/libreswan"
+  },
+  "cpe:2.3:a:libsamplerate_project:libsamplerate": {
+    "project": "libsamplerate",
+    "repository_url": "https://github.com/libsndfile/libsamplerate"
+  },
+  "cpe:2.3:a:libsass:libsass": {
+    "project": "libsass",
+    "repository_url": "https://github.com/sass/libsass"
+  },
+  "cpe:2.3:a:libsdl:sdl2_image": {
+    "project": "sdl2-image",
+    "repository_url": "https://github.com/libsdl-org/sdl_image"
+  },
+  "cpe:2.3:a:libseccomp_project:libseccomp": {
+    "project": "libseccomp",
+    "repository_url": "https://github.com/seccomp/libseccomp"
+  },
+  "cpe:2.3:a:libsixel_project:libsixel": {
+    "project": "libsixel",
+    "repository_url": "https://github.com/saitoha/libsixel"
+  },
+  "cpe:2.3:a:libsndfile_project:libsndfile": {
+    "project": "libsndfile",
+    "repository_url": "https://github.com/libsndfile/libsndfile"
+  },
+  "cpe:2.3:a:libspiro_project:libspiro": {
+    "project": "libspiro",
+    "repository_url": "https://github.com/fontforge/libspiro"
+  },
+  "cpe:2.3:a:libssh2:libssh2": {
+    "project": "libssh2",
+    "repository_url": "https://github.com/libssh2/libssh2"
+  },
+  "cpe:2.3:a:libstaroffice_project:libstaroffice": {
+    "project": "libstaroffice",
+    "repository_url": "https://github.com/fosnola/libstaroffice"
+  },
+  "cpe:2.3:a:libtiff:libtiff": {
+    "project": "tiff",
+    "repository_url": "https://gitlab.com/libtiff/libtiff"
+  },
+  "cpe:2.3:a:libtom:libtomcrypt": {
+    "project": "libtomcrypt",
+    "repository_url": "https://github.com/libtom/libtomcrypt"
+  },
+  "cpe:2.3:a:libtom:libtommath": {
+    "project": "libtommath",
+    "repository_url": "https://github.com/libtom/libtommath"
+  },
+  "cpe:2.3:a:libtomcrypt:libtomcrypt": {
+    "project": "libtomcrypt",
+    "repository_url": "https://github.com/libtom/libtomcrypt"
+  },
+  "cpe:2.3:a:libtpms_project:libtpms": {
+    "project": "libtpms",
+    "repository_url": "https://github.com/stefanberger/libtpms"
+  },
+  "cpe:2.3:a:libupnp_project:libupnp": {
+    "project": "libupnp",
+    "repository_url": "https://github.com/pupnp/pupnp"
+  },
+  "cpe:2.3:a:libusb:libusb": {
+    "project": "libusb",
+    "repository_url": "https://github.com/libusb/libusb"
+  },
+  "cpe:2.3:a:libuv:libuv": {
+    "project": "libuv",
+    "repository_url": "https://github.com/libuv/libuv"
+  },
+  "cpe:2.3:a:libuv_project:libuv": {
+    "project": "libuv",
+    "repository_url": "https://github.com/libuv/libuv"
+  },
+  "cpe:2.3:a:libvips:libvips": {
+    "project": "vips",
+    "repository_url": "https://github.com/libvips/libvips"
+  },
+  "cpe:2.3:a:libvips_project:libvips": {
+    "project": "vips",
+    "repository_url": "https://github.com/libvips/libvips"
+  },
+  "cpe:2.3:a:libvirt:libvirt": {
+    "project": "libvirt",
+    "repository_url": "https://gitlab.com/libvirt/libvirt"
+  },
+  "cpe:2.3:a:libvnc_project:libvncserver": {
+    "project": "libvncserver",
+    "repository_url": "https://github.com/libvnc/libvncserver"
+  },
+  "cpe:2.3:a:libvncserver:libvncserver": {
+    "project": "libvncserver",
+    "repository_url": "https://github.com/libvnc/libvncserver"
+  },
+  "cpe:2.3:a:libvncserver_project:libvncserver": {
+    "project": "libvncserver",
+    "repository_url": "https://github.com/libvnc/libvncserver"
+  },
+  "cpe:2.3:a:libxls_project:libxls": {
+    "project": "libxls",
+    "repository_url": "https://github.com/libxls/libxls"
+  },
+  "cpe:2.3:a:libzip:libzip": {
+    "project": "libzip",
+    "repository_url": "https://github.com/nih-at/libzip"
+  },
+  "cpe:2.3:a:lief-project:lief": {
+    "project": "lief",
+    "repository_url": "https://github.com/lief-project/lief"
+  },
+  "cpe:2.3:a:liferea_project:liferea": {
+    "project": "liferea",
+    "repository_url": "https://github.com/lwindolf/liferea"
+  },
+  "cpe:2.3:a:lightdm_project:lightdm": {
+    "project": "lightdm",
+    "repository_url": "https://github.com/canonical/lightdm"
+  },
+  "cpe:2.3:a:lilypond:lilypond": {
+    "project": "lilypond",
+    "repository_url": "https://gitlab.com/lilypond/lilypond"
+  },
+  "cpe:2.3:a:limnoria_project:limnoria": {
+    "project": "limnoria",
+    "repository_url": "https://github.com/progval/limnoria"
+  },
+  "cpe:2.3:a:linux-pam:linux-pam": {
+    "project": "pam",
+    "repository_url": "https://github.com/linux-pam/linux-pam"
+  },
+  "cpe:2.3:a:linux.thai:libthai": {
+    "project": "libthai",
+    "repository_url": "https://github.com/tlwg/libthai"
+  },
+  "cpe:2.3:a:linux:util-linux": {
+    "project": "util-linux",
+    "repository_url": "https://github.com/util-linux/util-linux"
+  },
+  "cpe:2.3:a:linuxcontainers:lxc": {
+    "project": "lxc",
+    "repository_url": "https://github.com/lxc/lxc"
+  },
+  "cpe:2.3:a:linuxfoundation:argo-cd": {
+    "project": "argocd",
+    "repository_url": "https://github.com/argoproj/argo-cd"
+  },
+  "cpe:2.3:a:linuxfoundation:containerd": {
+    "project": "containerd",
+    "repository_url": "https://github.com/containerd/containerd"
+  },
+  "cpe:2.3:a:linuxfoundation:cortex": {
+    "project": "cortex-prometeus-storage",
+    "repository_url": "https://github.com/cortexproject/cortex"
+  },
+  "cpe:2.3:a:linuxfoundation:cups-filters": {
+    "project": "cups-filters",
+    "repository_url": "https://github.com/openprinting/cups-filters"
+  },
+  "cpe:2.3:a:linuxfoundation:free_range_routing": {
+    "project": "frr",
+    "repository_url": "https://github.com/frrouting/frr"
+  },
+  "cpe:2.3:a:linuxfoundation:nats-server": {
+    "project": "nats-server",
+    "repository_url": "https://github.com/nats-io/nats-server"
+  },
+  "cpe:2.3:a:linuxfoundation:onnx": {
+    "project": "onnx",
+    "repository_url": "https://github.com/onnx/onnx"
+  },
+  "cpe:2.3:a:linuxfoundation:runc": {
+    "project": "runc",
+    "repository_url": "https://github.com/opencontainers/runc"
+  },
+  "cpe:2.3:a:linuxmint:pix": {
+    "project": "pix",
+    "repository_url": "https://github.com/linuxmint/pix"
+  },
+  "cpe:2.3:a:liquibase:liquibase": {
+    "project": "liquibase",
+    "repository_url": "https://github.com/liquibase/liquibase"
+  },
+  "cpe:2.3:a:litecoin:litecoin": {
+    "project": "litecoin",
+    "repository_url": "https://github.com/litecoin-project/litecoin"
+  },
+  "cpe:2.3:a:littlecms:little_cms": {
+    "project": "lcms",
+    "repository_url": "https://github.com/mm2/little-cms"
+  },
+  "cpe:2.3:a:littlecms:little_cms_color_engine": {
+    "project": "lcms",
+    "repository_url": "https://github.com/mm2/little-cms"
+  },
+  "cpe:2.3:a:lldpd_project:lldpd": {
+    "project": "lldpd",
+    "repository_url": "https://github.com/lldpd/lldpd"
+  },
+  "cpe:2.3:a:llhttp:llhttp": {
+    "project": "llhttp",
+    "repository_url": "https://github.com/nodejs/llhttp"
+  },
+  "cpe:2.3:a:lm_sensors:lm_sensors": {
+    "project": "lm-sensors",
+    "repository_url": "https://github.com/lm-sensors/lm-sensors"
+  },
+  "cpe:2.3:a:lodev:lodepng": {
+    "project": "lodepng",
+    "repository_url": "https://github.com/lvandeve/lodepng"
+  },
+  "cpe:2.3:a:logrotate_project:logrotate": {
+    "project": "logrotate",
+    "repository_url": "https://github.com/logrotate/logrotate"
+  },
+  "cpe:2.3:a:long_range_zip_project:long_range_zip": {
+    "project": "lrzip",
+    "repository_url": "https://github.com/ckolivas/lrzip"
+  },
+  "cpe:2.3:a:lrzip_project:lrzip": {
+    "project": "lrzip",
+    "repository_url": "https://github.com/ckolivas/lrzip"
+  },
+  "cpe:2.3:a:lsof_project:lsof": {
+    "project": "lsof",
+    "repository_url": "https://github.com/lsof-org/lsof"
+  },
+  "cpe:2.3:a:lttng:ust": {
+    "project": "lttng-ust",
+    "repository_url": "https://github.com/lttng/lttng-ust"
+  },
+  "cpe:2.3:a:lxml:lxml": {
+    "project": "python:lxml",
+    "repository_url": "https://github.com/lxml/lxml"
+  },
+  "cpe:2.3:a:lz4_project:lz4": {
+    "project": "lz4",
+    "repository_url": "https://github.com/lz4/lz4"
+  },
+  "cpe:2.3:a:mantisbt:mantisbt": {
+    "project": "mantisbt",
+    "repository_url": "https://github.com/mantisbt/mantisbt"
+  },
+  "cpe:2.3:a:maradns:maradns": {
+    "project": "maradns",
+    "repository_url": "https://github.com/samboy/maradns"
+  },
+  "cpe:2.3:a:maradns_project:maradns": {
+    "project": "maradns",
+    "repository_url": "https://github.com/samboy/maradns"
+  },
+  "cpe:2.3:a:marktext:marktext": {
+    "project": "marktext",
+    "repository_url": "https://github.com/marktext/marktext"
+  },
+  "cpe:2.3:a:mate-desktop:atril": {
+    "project": "atril",
+    "repository_url": "https://github.com/mate-desktop/atril"
+  },
+  "cpe:2.3:a:mathjax:mathjax": {
+    "project": "mathjax",
+    "repository_url": "https://github.com/mathjax/mathjax"
+  },
+  "cpe:2.3:a:matio_project:matio": {
+    "project": "matio",
+    "repository_url": "https://github.com/tbeu/matio"
+  },
+  "cpe:2.3:a:matomo:matomo": {
+    "project": "matomo",
+    "repository_url": "https://github.com/matomo-org/matomo"
+  },
+  "cpe:2.3:a:matrix:synapse": {
+    "project": "matrix-synapse",
+    "repository_url": "https://github.com/matrix-org/synapse"
+  },
+  "cpe:2.3:a:matrixssl:matrixssl": {
+    "project": "matrixssl",
+    "repository_url": "https://github.com/matrixssl/matrixssl"
+  },
+  "cpe:2.3:a:matroska:libebml": {
+    "project": "libebml",
+    "repository_url": "https://github.com/matroska-org/libebml"
+  },
+  "cpe:2.3:a:matroska:libmatroska": {
+    "project": "libmatroska",
+    "repository_url": "https://github.com/matroska-org/libmatroska"
+  },
+  "cpe:2.3:a:mattermost:mattermost_desktop": {
+    "project": "mattermost-desktop",
+    "repository_url": "https://github.com/mattermost/desktop"
+  },
+  "cpe:2.3:a:matthewwild:luaexpat": {
+    "project": "lua:expat",
+    "repository_url": "https://github.com/lunarmodules/luaexpat"
+  },
+  "cpe:2.3:a:maxmind:libmaxminddb": {
+    "project": "libmaxminddb",
+    "repository_url": "https://github.com/maxmind/libmaxminddb"
+  },
+  "cpe:2.3:a:md4c_project:md4c": {
+    "project": "md4c",
+    "repository_url": "https://github.com/mity/md4c"
+  },
+  "cpe:2.3:a:mdbtools_project:mdbtools": {
+    "project": "mdbtools",
+    "repository_url": "https://github.com/mdbtools/mdbtools"
+  },
+  "cpe:2.3:a:mediaarea:mediainfo": {
+    "project": "mediainfo",
+    "repository_url": "https://github.com/mediaarea/mediainfo"
+  },
+  "cpe:2.3:a:mediaarea:zenlib": {
+    "project": "zenlib",
+    "repository_url": "https://github.com/mediaarea/zenlib"
+  },
+  "cpe:2.3:a:mega-nerd:libsndfile": {
+    "project": "libsndfile",
+    "repository_url": "https://github.com/libsndfile/libsndfile"
+  },
+  "cpe:2.3:a:memcached:memcached": {
+    "project": "memcached",
+    "repository_url": "https://github.com/memcached/memcached"
+  },
+  "cpe:2.3:a:memcachedb:memcached": {
+    "project": "memcached",
+    "repository_url": "https://github.com/memcached/memcached"
+  },
+  "cpe:2.3:a:mhonarc:mhonarc": {
+    "project": "mhonarc",
+    "repository_url": "https://github.com/sympa-community/mhonarc"
+  },
+  "cpe:2.3:a:micropython:micropython": {
+    "project": "micropython",
+    "repository_url": "https://github.com/micropython/micropython"
+  },
+  "cpe:2.3:a:microsoft:chakracore": {
+    "project": "chakracore",
+    "repository_url": "https://github.com/chakra-core/chakracore"
+  },
+  "cpe:2.3:a:microsoft:mono": {
+    "project": "mono",
+    "repository_url": "https://github.com/mono/mono"
+  },
+  "cpe:2.3:a:microsoft:powershell": {
+    "project": "powershell",
+    "repository_url": "https://github.com/powershell/powershell"
+  },
+  "cpe:2.3:a:microsoft:powershell_core": {
+    "project": "powershell",
+    "repository_url": "https://github.com/powershell/powershell"
+  },
+  "cpe:2.3:a:microsoft:vscode-maven": {
+    "project": "vscode-maven",
+    "repository_url": "https://github.com/microsoft/vscode-maven"
+  },
+  "cpe:2.3:a:midnight_commander:midnight_commander": {
+    "project": "mc",
+    "repository_url": "https://github.com/midnightcommander/mc"
+  },
+  "cpe:2.3:a:milkytracker_project:milkytracker": {
+    "project": "milkytracker",
+    "repository_url": "https://github.com/milkytracker/milkytracker"
+  },
+  "cpe:2.3:a:mindwerks:wildmidi": {
+    "project": "wildmidi",
+    "repository_url": "https://github.com/mindwerks/wildmidi"
+  },
+  "cpe:2.3:a:mini-xml_project:mini-xml": {
+    "project": "mxml",
+    "repository_url": "https://github.com/michaelrsweet/mxml"
+  },
+  "cpe:2.3:a:miniaudio_project:miniaudio": {
+    "project": "miniaudio",
+    "repository_url": "https://github.com/mackron/miniaudio"
+  },
+  "cpe:2.3:a:miniflux_project:miniflux": {
+    "project": "miniflux",
+    "repository_url": "https://github.com/miniflux/v2"
+  },
+  "cpe:2.3:a:minio:minio": {
+    "project": "minio",
+    "repository_url": "https://github.com/minio/minio"
+  },
+  "cpe:2.3:a:miniupnp_project:miniupnpc": {
+    "project": "miniupnpc",
+    "repository_url": "https://github.com/miniupnp/miniupnp"
+  },
+  "cpe:2.3:a:mintty_project:mintty": {
+    "project": "mintty",
+    "repository_url": "https://github.com/mintty/mintty"
+  },
+  "cpe:2.3:a:misskey:misskey": {
+    "project": "misskey",
+    "repository_url": "https://github.com/misskey-dev/misskey"
+  },
+  "cpe:2.3:a:mit:kerberos": {
+    "project": "krb5",
+    "repository_url": "https://github.com/krb5/krb5"
+  },
+  "cpe:2.3:a:mit:kerberos_5": {
+    "project": "krb5",
+    "repository_url": "https://github.com/krb5/krb5"
+  },
+  "cpe:2.3:a:mitmproxy:mitmproxy": {
+    "project": "mitmproxy",
+    "repository_url": "https://github.com/mitmproxy/mitmproxy"
+  },
+  "cpe:2.3:a:mkdocs:mkdocs": {
+    "project": "mkdocs",
+    "repository_url": "https://github.com/mkdocs/mkdocs"
+  },
+  "cpe:2.3:a:mldonkey:mldonkey": {
+    "project": "mldonkey",
+    "repository_url": "https://github.com/ygrek/mldonkey"
+  },
+  "cpe:2.3:a:mlterm:mlterm": {
+    "project": "mlterm",
+    "repository_url": "https://github.com/arakiken/mlterm"
+  },
+  "cpe:2.3:a:mmonit:monit": {
+    "project": "monit",
+    "repository_url": "https://bitbucket.org/tildeslash/monit"
+  },
+  "cpe:2.3:a:mobyproject:buildkit": {
+    "project": "buildkit",
+    "repository_url": "https://github.com/moby/buildkit"
+  },
+  "cpe:2.3:a:modwsgi:mod_wsgi": {
+    "project": "apmod:wsgi",
+    "repository_url": "https://github.com/grahamdumpleton/mod_wsgi"
+  },
+  "cpe:2.3:a:moinmo:moinmoin": {
+    "project": "moinmoin",
+    "repository_url": "https://github.com/moinwiki/moin"
+  },
+  "cpe:2.3:a:moinmoin:moinmoin": {
+    "project": "moinmoin",
+    "repository_url": "https://github.com/moinwiki/moin"
+  },
+  "cpe:2.3:a:monetdb:monetdb": {
+    "project": "monetdb",
+    "repository_url": "https://github.com/monetdb/monetdb"
+  },
+  "cpe:2.3:a:mongodb:c_driver": {
+    "project": "mongo-c-driver",
+    "repository_url": "https://github.com/mongodb/mongo-c-driver"
+  },
+  "cpe:2.3:a:mongodb:libbson": {
+    "project": "mongo-c-driver",
+    "repository_url": "https://github.com/mongodb/mongo-c-driver"
+  },
+  "cpe:2.3:a:mongodb:mongodb": {
+    "project": "mongodb",
+    "repository_url": "https://github.com/mongodb/mongo"
+  },
+  "cpe:2.3:a:mongodb:pymongo": {
+    "project": "python:pymongo",
+    "repository_url": "https://github.com/mongodb/mongo-python-driver"
+  },
+  "cpe:2.3:a:mono-project:mono": {
+    "project": "mono",
+    "repository_url": "https://github.com/mono/mono"
+  },
+  "cpe:2.3:a:mootools:mootools": {
+    "project": "mootools",
+    "repository_url": "https://github.com/mootools/mootools-core"
+  },
+  "cpe:2.3:a:motion_project:motion": {
+    "project": "motion",
+    "repository_url": "https://github.com/motion-project/motion"
+  },
+  "cpe:2.3:a:mozilla:bugzilla": {
+    "project": "bugzilla",
+    "repository_url": "https://github.com/bugzilla/bugzilla"
+  },
+  "cpe:2.3:a:mozilla:mozjpeg": {
+    "project": "mozjpeg",
+    "repository_url": "https://github.com/mozilla/mozjpeg"
+  },
+  "cpe:2.3:a:mpc-hc:mpc-hc": {
+    "project": "mpc-hc",
+    "repository_url": "https://github.com/mpc-hc/mpc-hc"
+  },
+  "cpe:2.3:a:mpv:mpv": {
+    "project": "mpv",
+    "repository_url": "https://github.com/mpv-player/mpv"
+  },
+  "cpe:2.3:a:mruby:mruby": {
+    "project": "mruby",
+    "repository_url": "https://github.com/mruby/mruby"
+  },
+  "cpe:2.3:a:msweet:mini-xml": {
+    "project": "mxml",
+    "repository_url": "https://github.com/michaelrsweet/mxml"
+  },
+  "cpe:2.3:a:msweet:pdfio": {
+    "project": "pdfio",
+    "repository_url": "https://github.com/michaelrsweet/pdfio"
+  },
+  "cpe:2.3:a:mudler:localai": {
+    "project": "localai",
+    "repository_url": "https://github.com/mudler/localai"
+  },
+  "cpe:2.3:a:multimon-ng_project:multimon-ng": {
+    "project": "multimon-ng",
+    "repository_url": "https://github.com/eliasoenal/multimon-ng"
+  },
+  "cpe:2.3:a:mumble:mumble": {
+    "project": "mumble",
+    "repository_url": "https://github.com/mumble-voip/mumble"
+  },
+  "cpe:2.3:a:mutt:mutt": {
+    "project": "mutt",
+    "repository_url": "https://gitlab.com/muttmua/mutt"
+  },
+  "cpe:2.3:a:mybatis:mybatis": {
+    "project": "mybatis",
+    "repository_url": "https://github.com/mybatis/mybatis-3"
+  },
+  "cpe:2.3:a:mysql:mysql": {
+    "project": "mysql",
+    "repository_url": "https://github.com/mysql/mysql-server"
+  },
+  "cpe:2.3:a:nagios:nagios": {
+    "project": "nagios",
+    "repository_url": "https://github.com/nagiosenterprises/nagioscore"
+  },
+  "cpe:2.3:a:nagios:nagios_core": {
+    "project": "nagios",
+    "repository_url": "https://github.com/nagiosenterprises/nagioscore"
+  },
+  "cpe:2.3:a:nagvis:nagvis": {
+    "project": "nagvis",
+    "repository_url": "https://github.com/nagvis/nagvis"
+  },
+  "cpe:2.3:a:nanopb_project:nanopb": {
+    "project": "nanopb",
+    "repository_url": "https://github.com/nanopb/nanopb"
+  },
+  "cpe:2.3:a:nasm:netwide_assembler": {
+    "project": "nasm",
+    "repository_url": "https://github.com/netwide-assembler/nasm"
+  },
+  "cpe:2.3:a:nats:nats_server": {
+    "project": "nats-server",
+    "repository_url": "https://github.com/nats-io/nats-server"
+  },
+  "cpe:2.3:a:nats:nats_streaming_server": {
+    "project": "nats-streaming-server",
+    "repository_url": "https://github.com/nats-io/nats-streaming-server"
+  },
+  "cpe:2.3:a:ndevilla:iniparser": {
+    "project": "iniparser",
+    "repository_url": "https://github.com/ndevilla/iniparser"
+  },
+  "cpe:2.3:a:needrestart_project:needrestart": {
+    "project": "needrestart",
+    "repository_url": "https://github.com/liske/needrestart"
+  },
+  "cpe:2.3:a:neo4j:neo4j": {
+    "project": "neo4j",
+    "repository_url": "https://github.com/neo4j/neo4j"
+  },
+  "cpe:2.3:a:neomutt:neomutt": {
+    "project": "neomutt",
+    "repository_url": "https://github.com/neomutt/neomutt"
+  },
+  "cpe:2.3:a:net-snmp:net-snmp": {
+    "project": "net-snmp",
+    "repository_url": "https://github.com/net-snmp/net-snmp"
+  },
+  "cpe:2.3:a:net-tools_project:net-tools": {
+    "project": "net-tools",
+    "repository_url": "https://github.com/ecki/net-tools"
+  },
+  "cpe:2.3:a:netatalk:netatalk": {
+    "project": "netatalk",
+    "repository_url": "https://github.com/netatalk/netatalk"
+  },
+  "cpe:2.3:a:netatalk_project:netatalk": {
+    "project": "netatalk",
+    "repository_url": "https://github.com/netatalk/netatalk"
+  },
+  "cpe:2.3:a:netdata:netdata": {
+    "project": "netdata",
+    "repository_url": "https://github.com/netdata/netdata"
+  },
+  "cpe:2.3:a:nethack:nethack": {
+    "project": "nethack",
+    "repository_url": "https://github.com/nethack/nethack"
+  },
+  "cpe:2.3:a:netsurf-browser:libnsgif": {
+    "project": "libnsgif",
+    "repository_url": "https://github.com/netsurf-browser/libnsgif"
+  },
+  "cpe:2.3:a:netty:netty": {
+    "project": "netty",
+    "repository_url": "https://github.com/netty/netty"
+  },
+  "cpe:2.3:a:neutrinolabs:xrdp": {
+    "project": "xrdp",
+    "repository_url": "https://github.com/neutrinolabs/xrdp"
+  },
+  "cpe:2.3:a:nextcloud:desktop": {
+    "project": "nextcloud-desktop",
+    "repository_url": "https://github.com/nextcloud/desktop"
+  },
+  "cpe:2.3:a:nextcloud:nextcloud_server": {
+    "project": "nextcloud-server",
+    "repository_url": "https://github.com/nextcloud/server"
+  },
+  "cpe:2.3:a:nextcloud:server": {
+    "project": "nextcloud-server",
+    "repository_url": "https://github.com/nextcloud/server"
+  },
+  "cpe:2.3:a:nfdump_project:nfdump": {
+    "project": "nfdump",
+    "repository_url": "https://github.com/phaag/nfdump"
+  },
+  "cpe:2.3:a:nghttp2:nghttp2": {
+    "project": "nghttp2",
+    "repository_url": "https://github.com/nghttp2/nghttp2"
+  },
+  "cpe:2.3:a:nginx:nginx": {
+    "project": "nginx",
+    "repository_url": "https://github.com/nginx/nginx"
+  },
+  "cpe:2.3:a:nheko-reborn:nheko": {
+    "project": "nheko",
+    "repository_url": "https://github.com/nheko-reborn/nheko"
+  },
+  "cpe:2.3:a:nheko_project:nheko": {
+    "project": "nheko",
+    "repository_url": "https://github.com/nheko-reborn/nheko"
+  },
+  "cpe:2.3:a:nih:libzip": {
+    "project": "libzip",
+    "repository_url": "https://github.com/nih-at/libzip"
+  },
+  "cpe:2.3:a:nikias_bassen:usbmuxd": {
+    "project": "usbmuxd",
+    "repository_url": "https://github.com/libimobiledevice/usbmuxd"
+  },
+  "cpe:2.3:a:nim-lang:nim": {
+    "project": "nim",
+    "repository_url": "https://github.com/nim-lang/nim"
+  },
+  "cpe:2.3:a:nip2_project:nip2": {
+    "project": "nip2",
+    "repository_url": "https://github.com/libvips/nip2"
+  },
+  "cpe:2.3:a:nixos:nix": {
+    "project": "nix",
+    "repository_url": "https://github.com/nixos/nix"
+  },
+  "cpe:2.3:a:nlnetlabs:krill": {
+    "project": "krill-rpki",
+    "repository_url": "https://github.com/nlnetlabs/krill"
+  },
+  "cpe:2.3:a:nlnetlabs:name_server_daemon": {
+    "project": "nsd",
+    "repository_url": "https://github.com/nlnetlabs/nsd"
+  },
+  "cpe:2.3:a:nlnetlabs:nsd": {
+    "project": "nsd",
+    "repository_url": "https://github.com/nlnetlabs/nsd"
+  },
+  "cpe:2.3:a:nlnetlabs:unbound": {
+    "project": "unbound",
+    "repository_url": "https://github.com/nlnetlabs/unbound"
+  },
+  "cpe:2.3:a:nmap:nmap": {
+    "project": "nmap",
+    "repository_url": "https://github.com/nmap/nmap"
+  },
+  "cpe:2.3:a:nodejs:nodejs": {
+    "project": "nodejs",
+    "repository_url": "https://github.com/nodejs/node"
+  },
+  "cpe:2.3:a:nokogiri:nokogiri": {
+    "project": "ruby:nokogiri",
+    "repository_url": "https://github.com/sparklemotion/nokogiri"
+  },
+  "cpe:2.3:a:nomacs:nomacs": {
+    "project": "nomacs",
+    "repository_url": "https://github.com/nomacs/nomacs"
+  },
+  "cpe:2.3:a:notepad-plus-plus:notepad\\+\\+": {
+    "project": "notepad++",
+    "repository_url": "https://github.com/notepad-plus-plus/notepad-plus-plus"
+  },
+  "cpe:2.3:a:novnc:novnc": {
+    "project": "novnc",
+    "repository_url": "https://github.com/novnc/novnc"
+  },
+  "cpe:2.3:a:npmjs:npm": {
+    "project": "npm",
+    "repository_url": "https://github.com/npm/cli"
+  },
+  "cpe:2.3:a:nsa:ghidra": {
+    "project": "ghidra",
+    "repository_url": "https://github.com/nationalsecurityagency/ghidra"
+  },
+  "cpe:2.3:a:ntfs-3g:ntfs-3g": {
+    "project": "ntfs-3g",
+    "repository_url": "https://github.com/tuxera/ntfs-3g"
+  },
+  "cpe:2.3:a:ntop:ndpi": {
+    "project": "ndpi",
+    "repository_url": "https://github.com/ntop/ndpi"
+  },
+  "cpe:2.3:a:ntop:ntopng": {
+    "project": "ntopng",
+    "repository_url": "https://github.com/ntop/ntopng"
+  },
+  "cpe:2.3:a:nuitka:nuitka": {
+    "project": "nuitka",
+    "repository_url": "https://github.com/nuitka/nuitka"
+  },
+  "cpe:2.3:a:numfocus:pandas": {
+    "project": "python:pandas",
+    "repository_url": "https://github.com/pandas-dev/pandas"
+  },
+  "cpe:2.3:a:numpy:numpy": {
+    "project": "python:numpy",
+    "repository_url": "https://github.com/numpy/numpy"
+  },
+  "cpe:2.3:a:nzbget:nzbget": {
+    "project": "nzbget",
+    "repository_url": "https://github.com/nzbget/nzbget"
+  },
+  "cpe:2.3:a:o-dyn:collabtive": {
+    "project": "collabtive",
+    "repository_url": "https://github.com/philippk-de/collabtive"
+  },
+  "cpe:2.3:a:oauth2_proxy_project:oauth2_proxy": {
+    "project": "oauth2-proxy",
+    "repository_url": "https://github.com/oauth2-proxy/oauth2-proxy"
+  },
+  "cpe:2.3:a:oauthlib_project:oauthlib": {
+    "project": "python:oauthlib",
+    "repository_url": "https://github.com/oauthlib/oauthlib"
+  },
+  "cpe:2.3:a:objectcomputing:micronaut": {
+    "project": "micronaut",
+    "repository_url": "https://github.com/micronaut-projects/micronaut-core"
+  },
+  "cpe:2.3:a:ocaml:ocaml": {
+    "project": "ocaml",
+    "repository_url": "https://github.com/ocaml/ocaml"
+  },
+  "cpe:2.3:a:odoo:odoo": {
+    "project": "odoo",
+    "repository_url": "https://github.com/odoo/odoo"
+  },
+  "cpe:2.3:a:offis:dcmtk": {
+    "project": "dcmtk",
+    "repository_url": "https://github.com/dcmtk/dcmtk"
+  },
+  "cpe:2.3:a:ohmyz:ohmyzsh": {
+    "project": "oh-my-zsh",
+    "repository_url": "https://github.com/ohmyzsh/ohmyzsh"
+  },
+  "cpe:2.3:a:oisf:suricata": {
+    "project": "suricata",
+    "repository_url": "https://github.com/oisf/suricata"
+  },
+  "cpe:2.3:a:ollama:ollama": {
+    "project": "ollama",
+    "repository_url": "https://github.com/ollama/ollama"
+  },
+  "cpe:2.3:a:oneidentity:syslog-ng": {
+    "project": "syslog-ng",
+    "repository_url": "https://github.com/syslog-ng/syslog-ng"
+  },
+  "cpe:2.3:a:oniguruma_project:oniguruma": {
+    "project": "oniguruma",
+    "repository_url": "https://github.com/kkos/oniguruma"
+  },
+  "cpe:2.3:a:open-mpi:hwloc": {
+    "project": "hwloc",
+    "repository_url": "https://github.com/open-mpi/hwloc"
+  },
+  "cpe:2.3:a:openapi-generator:openapi_generator": {
+    "project": "openapi-generator",
+    "repository_url": "https://github.com/openapitools/openapi-generator"
+  },
+  "cpe:2.3:a:openblas_project:openblas": {
+    "project": "openblas",
+    "repository_url": "https://github.com/xianyi/openblas"
+  },
+  "cpe:2.3:a:opencontainers:runc": {
+    "project": "runc",
+    "repository_url": "https://github.com/opencontainers/runc"
+  },
+  "cpe:2.3:a:opencryptoki_project:opencryptoki": {
+    "project": "opencryptoki",
+    "repository_url": "https://github.com/opencryptoki/opencryptoki"
+  },
+  "cpe:2.3:a:opencv:opencv": {
+    "project": "opencv",
+    "repository_url": "https://github.com/opencv/opencv"
+  },
+  "cpe:2.3:a:opendoas_project:opendoas": {
+    "project": "opendoas",
+    "repository_url": "https://github.com/duncaen/opendoas"
+  },
+  "cpe:2.3:a:openexr:openexr": {
+    "project": "openexr",
+    "repository_url": "https://github.com/academysoftwarefoundation/openexr"
+  },
+  "cpe:2.3:a:openinfosecfoundation:suricata": {
+    "project": "suricata",
+    "repository_url": "https://github.com/oisf/suricata"
+  },
+  "cpe:2.3:a:openlinksw:virtuoso": {
+    "project": "virtuoso",
+    "repository_url": "https://github.com/openlink/virtuoso-opensource"
+  },
+  "cpe:2.3:a:openmpt:libopenmpt": {
+    "project": "libopenmpt",
+    "repository_url": "https://github.com/openmpt/openmpt"
+  },
+  "cpe:2.3:a:openmpt:openmpt": {
+    "project": "openmpt",
+    "repository_url": "https://github.com/openmpt/openmpt"
+  },
+  "cpe:2.3:a:openocd:open_on-chip_debugger": {
+    "project": "openocd",
+    "repository_url": "https://github.com/openocd-org/openocd"
+  },
+  "cpe:2.3:a:openpolicyagent:open_policy_agent": {
+    "project": "open-policy-agent",
+    "repository_url": "https://github.com/open-policy-agent/opa"
+  },
+  "cpe:2.3:a:openprinting:cups": {
+    "project": "cups",
+    "repository_url": "https://github.com/openprinting/cups"
+  },
+  "cpe:2.3:a:openproject:openproject": {
+    "project": "openproject",
+    "repository_url": "https://github.com/opf/openproject"
+  },
+  "cpe:2.3:a:openr:opentmpfiles": {
+    "project": "opentmpfiles",
+    "repository_url": "https://github.com/openrc/opentmpfiles"
+  },
+  "cpe:2.3:a:openrefine:openrefine": {
+    "project": "openrefine",
+    "repository_url": "https://github.com/openrefine/openrefine"
+  },
+  "cpe:2.3:a:openresty:openresty": {
+    "project": "openresty",
+    "repository_url": "https://github.com/openresty/openresty"
+  },
+  "cpe:2.3:a:opensc_project:opensc": {
+    "project": "opensc",
+    "repository_url": "https://github.com/opensc/opensc"
+  },
+  "cpe:2.3:a:openscad:openscad": {
+    "project": "openscad",
+    "repository_url": "https://github.com/openscad/openscad"
+  },
+  "cpe:2.3:a:openssh:openssh": {
+    "project": "openssh",
+    "repository_url": "https://github.com/openssh/openssh-portable"
+  },
+  "cpe:2.3:a:openssl:openssl": {
+    "project": "openssl",
+    "repository_url": "https://github.com/openssl/openssl"
+  },
+  "cpe:2.3:a:openstack:cinder": {
+    "project": "openstack-cinder",
+    "repository_url": "https://github.com/openstack/cinder"
+  },
+  "cpe:2.3:a:openstack:glance": {
+    "project": "openstack-glance",
+    "repository_url": "https://github.com/openstack/glance"
+  },
+  "cpe:2.3:a:openstack:keystone": {
+    "project": "openstack-keystone",
+    "repository_url": "https://github.com/openstack/keystone"
+  },
+  "cpe:2.3:a:openstack:neutron": {
+    "project": "openstack-neutron",
+    "repository_url": "https://github.com/openstack/neutron"
+  },
+  "cpe:2.3:a:openstack:nova": {
+    "project": "openstack-nova",
+    "repository_url": "https://github.com/openstack/nova"
+  },
+  "cpe:2.3:a:opensuse:libeconf": {
+    "project": "libeconf",
+    "repository_url": "https://github.com/opensuse/libeconf"
+  },
+  "cpe:2.3:a:opensuse:libsolv": {
+    "project": "libsolv",
+    "repository_url": "https://github.com/opensuse/libsolv"
+  },
+  "cpe:2.3:a:opensuse:libzypp": {
+    "project": "libzypp",
+    "repository_url": "https://github.com/opensuse/libzypp"
+  },
+  "cpe:2.3:a:opensvc:multipath-tools": {
+    "project": "multipath-tools",
+    "repository_url": "https://github.com/opensvc/multipath-tools"
+  },
+  "cpe:2.3:a:openswan:openswan": {
+    "project": "openswan",
+    "repository_url": "https://github.com/xelerance/openswan"
+  },
+  "cpe:2.3:a:openttd:openttd": {
+    "project": "openttd",
+    "repository_url": "https://github.com/openttd/openttd"
+  },
+  "cpe:2.3:a:openutau:openutau": {
+    "project": "openutau",
+    "repository_url": "https://github.com/stakira/openutau"
+  },
+  "cpe:2.3:a:openvpn:openvpn": {
+    "project": "openvpn",
+    "repository_url": "https://github.com/openvpn/openvpn"
+  },
+  "cpe:2.3:a:oracle:graalvm": {
+    "project": "graalvm",
+    "repository_url": "https://github.com/oracle/graal"
+  },
+  "cpe:2.3:a:oracle:mysql": {
+    "project": "mysql",
+    "repository_url": "https://github.com/mysql/mysql-server"
+  },
+  "cpe:2.3:a:oracle:mysql_server": {
+    "project": "mysql",
+    "repository_url": "https://github.com/mysql/mysql-server"
+  },
+  "cpe:2.3:a:oracle:mysql_workbench": {
+    "project": "mysql-workbench",
+    "repository_url": "https://github.com/mysql/mysql-workbench"
+  },
+  "cpe:2.3:a:oracle:opengrok": {
+    "project": "opengrok",
+    "repository_url": "https://github.com/oracle/opengrok"
+  },
+  "cpe:2.3:a:oracle:openjdk": {
+    "project": "openjdk",
+    "repository_url": "https://github.com/openjdk/jdk"
+  },
+  "cpe:2.3:a:ordered-float_project:ordered-float": {
+    "project": "rust:ordered-float",
+    "repository_url": "https://github.com/reem/rust-ordered-float"
+  },
+  "cpe:2.3:a:osgeo:gdal": {
+    "project": "gdal",
+    "repository_url": "https://github.com/osgeo/gdal"
+  },
+  "cpe:2.3:a:osgeo:geoserver": {
+    "project": "geoserver",
+    "repository_url": "https://github.com/geoserver/geoserver"
+  },
+  "cpe:2.3:a:osgeo:mapserver": {
+    "project": "mapserver",
+    "repository_url": "https://github.com/mapserver/mapserver"
+  },
+  "cpe:2.3:a:osgeo:pywps": {
+    "project": "python:pywps",
+    "repository_url": "https://github.com/geopython/pywps"
+  },
+  "cpe:2.3:a:otrs:otrs": {
+    "project": "otrs",
+    "repository_url": "https://github.com/otrs/otrs"
+  },
+  "cpe:2.3:a:owncast_project:owncast": {
+    "project": "owncast",
+    "repository_url": "https://github.com/owncast/owncast"
+  },
+  "cpe:2.3:a:owntone_project:owntone": {
+    "project": "owntone",
+    "repository_url": "https://github.com/owntone/owntone-server"
+  },
+  "cpe:2.3:a:p11-kit_project:p11-kit": {
+    "project": "p11-kit",
+    "repository_url": "https://github.com/p11-glue/p11-kit"
+  },
+  "cpe:2.3:a:packagekit_project:packagekit": {
+    "project": "packagekit",
+    "repository_url": "https://github.com/packagekit/packagekit"
+  },
+  "cpe:2.3:a:pacparser_project:pacparser": {
+    "project": "pacparser",
+    "repository_url": "https://github.com/manugarg/pacparser"
+  },
+  "cpe:2.3:a:pagerduty:rundeck": {
+    "project": "rundeck",
+    "repository_url": "https://github.com/rundeck/rundeck"
+  },
+  "cpe:2.3:a:palletsprojects:flask": {
+    "project": "python:flask",
+    "repository_url": "https://github.com/pallets/flask"
+  },
+  "cpe:2.3:a:palletsprojects:werkzeug": {
+    "project": "python:werkzeug",
+    "repository_url": "https://github.com/pallets/werkzeug"
+  },
+  "cpe:2.3:a:paramiko:paramiko": {
+    "project": "python:paramiko",
+    "repository_url": "https://github.com/paramiko/paramiko"
+  },
+  "cpe:2.3:a:patchelf_project:patchelf": {
+    "project": "patchelf",
+    "repository_url": "https://github.com/nixos/patchelf"
+  },
+  "cpe:2.3:a:payara:payara": {
+    "project": "payara",
+    "repository_url": "https://github.com/payara/payara"
+  },
+  "cpe:2.3:a:pdfio_project:pdfio": {
+    "project": "pdfio",
+    "repository_url": "https://github.com/michaelrsweet/pdfio"
+  },
+  "cpe:2.3:a:pdftk-java_project:pdftk-java": {
+    "project": "pdftk",
+    "repository_url": "https://gitlab.com/pdftk-java/pdftk"
+  },
+  "cpe:2.3:a:peazip:peazip": {
+    "project": "peazip",
+    "repository_url": "https://github.com/peazip/peazip"
+  },
+  "cpe:2.3:a:peazip_project:peazip": {
+    "project": "peazip",
+    "repository_url": "https://github.com/peazip/peazip"
+  },
+  "cpe:2.3:a:peg-markdown_project:peg-markdown": {
+    "project": "peg-markdown",
+    "repository_url": "https://github.com/jgm/peg-markdown"
+  },
+  "cpe:2.3:a:percona:percona_server": {
+    "project": "percona-server",
+    "repository_url": "https://github.com/percona/percona-server"
+  },
+  "cpe:2.3:a:perforce:puppet_bolt": {
+    "project": "puppet-bolt",
+    "repository_url": "https://github.com/puppetlabs/bolt"
+  },
+  "cpe:2.3:a:perl-crypt-jwt_project:perl-crypt-jwt": {
+    "project": "perl:crypt-jwt",
+    "repository_url": "https://github.com/dcit/perl-crypt-jwt"
+  },
+  "cpe:2.3:a:perl:comprehensive_perl_archive_network": {
+    "project": "perl:cpan",
+    "repository_url": "https://github.com/andk/cpanpm"
+  },
+  "cpe:2.3:a:perl:database_interface": {
+    "project": "perl:dbi",
+    "repository_url": "https://github.com/perl5-dbi/dbi"
+  },
+  "cpe:2.3:a:perl:dbi": {
+    "project": "perl:dbi",
+    "repository_url": "https://github.com/perl5-dbi/dbi"
+  },
+  "cpe:2.3:a:pgadmin:pgadmin": {
+    "project": "pgadmin",
+    "repository_url": "https://github.com/pgadmin-org/pgadmin4"
+  },
+  "cpe:2.3:a:pgbouncer:pgbouncer": {
+    "project": "pgbouncer",
+    "repository_url": "https://github.com/pgbouncer/pgbouncer"
+  },
+  "cpe:2.3:a:phoronix-media:phoronix_test_suite": {
+    "project": "phoronix-test-suite",
+    "repository_url": "https://github.com/phoronix-test-suite/phoronix-test-suite"
+  },
+  "cpe:2.3:a:phpbb:phpbb": {
+    "project": "phpbb",
+    "repository_url": "https://github.com/phpbb/phpbb"
+  },
+  "cpe:2.3:a:phpldapadmin:phpldapadmin": {
+    "project": "phpldapadmin",
+    "repository_url": "https://github.com/leenooks/phpldapadmin"
+  },
+  "cpe:2.3:a:phpldapadmin_project:phpldapadmin": {
+    "project": "phpldapadmin",
+    "repository_url": "https://github.com/leenooks/phpldapadmin"
+  },
+  "cpe:2.3:a:phpliteadmin:phpliteadmin": {
+    "project": "phpliteadmin",
+    "repository_url": "https://bitbucket.org/phpliteadmin/public"
+  },
+  "cpe:2.3:a:phpmailer_project:phpmailer": {
+    "project": "php:phpmailer",
+    "repository_url": "https://github.com/phpmailer/phpmailer"
+  },
+  "cpe:2.3:a:phpmyadmin:phpmyadmin": {
+    "project": "phpmyadmin",
+    "repository_url": "https://github.com/phpmyadmin/phpmyadmin"
+  },
+  "cpe:2.3:a:phppgadmin:phppgadmin": {
+    "project": "phppgadmin",
+    "repository_url": "https://github.com/phppgadmin/phppgadmin"
+  },
+  "cpe:2.3:a:phppgadmin_project:phppgadmin": {
+    "project": "phppgadmin",
+    "repository_url": "https://github.com/phppgadmin/phppgadmin"
+  },
+  "cpe:2.3:a:phusion:passenger": {
+    "project": "passenger",
+    "repository_url": "https://github.com/phusion/passenger"
+  },
+  "cpe:2.3:a:picoc_project:picoc": {
+    "project": "picoc",
+    "repository_url": "https://gitlab.com/zsaleeba/picoc"
+  },
+  "cpe:2.3:a:pikepdf_project:pikepdf": {
+    "project": "python:pikepdf",
+    "repository_url": "https://github.com/pikepdf/pikepdf"
+  },
+  "cpe:2.3:a:pingcap:tidb": {
+    "project": "tidb",
+    "repository_url": "https://github.com/pingcap/tidb"
+  },
+  "cpe:2.3:a:pip-installer:pip": {
+    "project": "pip",
+    "repository_url": "https://github.com/pypa/pip"
+  },
+  "cpe:2.3:a:pistache_project:pistache": {
+    "project": "pistache",
+    "repository_url": "https://github.com/pistacheio/pistache"
+  },
+  "cpe:2.3:a:pivotal_software:concourse": {
+    "project": "concourse",
+    "repository_url": "https://github.com/concourse/concourse"
+  },
+  "cpe:2.3:a:pivotal_software:spring_framework": {
+    "project": "springframework",
+    "repository_url": "https://github.com/spring-projects/spring-framework"
+  },
+  "cpe:2.3:a:piwigo:piwigo": {
+    "project": "piwigo",
+    "repository_url": "https://github.com/piwigo/piwigo"
+  },
+  "cpe:2.3:a:pjsip:pjsip": {
+    "project": "pjproject",
+    "repository_url": "https://github.com/pjsip/pjproject"
+  },
+  "cpe:2.3:a:pkgconf:pkgconf": {
+    "project": "pkgconf",
+    "repository_url": "https://github.com/pkgconf/pkgconf"
+  },
+  "cpe:2.3:a:planetargon:oh_my_zsh": {
+    "project": "oh-my-zsh",
+    "repository_url": "https://github.com/ohmyzsh/ohmyzsh"
+  },
+  "cpe:2.3:a:plantuml:plantuml": {
+    "project": "plantuml",
+    "repository_url": "https://github.com/plantuml/plantuml"
+  },
+  "cpe:2.3:a:pluxml:pluxml": {
+    "project": "pluxml",
+    "repository_url": "https://github.com/pluxml/pluxml"
+  },
+  "cpe:2.3:a:pngquant:pngquant": {
+    "project": "pngquant",
+    "repository_url": "https://github.com/pornel/pngquant"
+  },
+  "cpe:2.3:a:pngwriter_project:pngwriter": {
+    "project": "pngwriter",
+    "repository_url": "https://github.com/pngwriter/pngwriter"
+  },
+  "cpe:2.3:a:pocket-id:pocket_id": {
+    "project": "pocket-id",
+    "repository_url": "https://github.com/pocket-id/pocket-id"
+  },
+  "cpe:2.3:a:pocoo:babel": {
+    "project": "python:babel",
+    "repository_url": "https://github.com/python-babel/babel"
+  },
+  "cpe:2.3:a:pocoo:jinja2": {
+    "project": "python:jinja2",
+    "repository_url": "https://github.com/pallets/jinja"
+  },
+  "cpe:2.3:a:pocoproject:poco": {
+    "project": "poco",
+    "repository_url": "https://github.com/pocoproject/poco"
+  },
+  "cpe:2.3:a:podman_project:podman": {
+    "project": "podman",
+    "repository_url": "https://github.com/containers/podman"
+  },
+  "cpe:2.3:a:polipo:polipo": {
+    "project": "polipo",
+    "repository_url": "https://github.com/jech/polipo"
+  },
+  "cpe:2.3:a:polipo_project:polipo": {
+    "project": "polipo",
+    "repository_url": "https://github.com/jech/polipo"
+  },
+  "cpe:2.3:a:pomerium:pomerium": {
+    "project": "pomerium",
+    "repository_url": "https://github.com/pomerium/pomerium"
+  },
+  "cpe:2.3:a:popcorn_time_project:popcorn_time": {
+    "project": "popcorntime",
+    "repository_url": "https://github.com/popcorn-official/popcorn-desktop"
+  },
+  "cpe:2.3:a:popt_project:popt": {
+    "project": "popt",
+    "repository_url": "https://github.com/rpm-software-management/popt"
+  },
+  "cpe:2.3:a:port389:389-ds-base": {
+    "project": "389-ds-base",
+    "repository_url": "https://github.com/389ds/389-ds-base"
+  },
+  "cpe:2.3:a:postgresql:postgresql": {
+    "project": "postgresql",
+    "repository_url": "https://github.com/postgres/postgres"
+  },
+  "cpe:2.3:a:powerdns:authoritative": {
+    "project": "pdns",
+    "repository_url": "https://github.com/powerdns/pdns"
+  },
+  "cpe:2.3:a:powerdns:pdns": {
+    "project": "pdns",
+    "repository_url": "https://github.com/powerdns/pdns"
+  },
+  "cpe:2.3:a:powerdns:powerdns": {
+    "project": "pdns",
+    "repository_url": "https://github.com/powerdns/pdns"
+  },
+  "cpe:2.3:a:powerline_gitstatus_project:powerline_gitstatus": {
+    "project": "powerline-gitstatus",
+    "repository_url": "https://github.com/jaspernbrouwer/powerline-gitstatus"
+  },
+  "cpe:2.3:a:pps.jussieu:polipo": {
+    "project": "polipo",
+    "repository_url": "https://github.com/jech/polipo"
+  },
+  "cpe:2.3:a:prboom-plus_project:prboom-plus": {
+    "project": "prboom-plus",
+    "repository_url": "https://github.com/coelckers/prboom-plus"
+  },
+  "cpe:2.3:a:prestashop:prestashop": {
+    "project": "prestashop",
+    "repository_url": "https://github.com/prestashop/prestashop"
+  },
+  "cpe:2.3:a:prismlauncher:prism_launcher": {
+    "project": "prismlauncher",
+    "repository_url": "https://github.com/prismlauncher/prismlauncher"
+  },
+  "cpe:2.3:a:process-one:ejabberd": {
+    "project": "ejabberd",
+    "repository_url": "https://github.com/processone/ejabberd"
+  },
+  "cpe:2.3:a:proftpd:proftpd": {
+    "project": "proftpd",
+    "repository_url": "https://github.com/proftpd/proftpd"
+  },
+  "cpe:2.3:a:proftpd_project:proftpd": {
+    "project": "proftpd",
+    "repository_url": "https://github.com/proftpd/proftpd"
+  },
+  "cpe:2.3:a:projectatomic:bubblewrap": {
+    "project": "bubblewrap",
+    "repository_url": "https://github.com/containers/bubblewrap"
+  },
+  "cpe:2.3:a:projectdiscovery:nuclei": {
+    "project": "nuclei",
+    "repository_url": "https://github.com/projectdiscovery/nuclei"
+  },
+  "cpe:2.3:a:prometheus:blackbox_exporter": {
+    "project": "prometheus-blackbox-exporter",
+    "repository_url": "https://github.com/prometheus/blackbox_exporter"
+  },
+  "cpe:2.3:a:prometheus:prometheus": {
+    "project": "prometheus",
+    "repository_url": "https://github.com/prometheus/prometheus"
+  },
+  "cpe:2.3:a:protobuf-c_project:protobuf-c": {
+    "project": "protobuf-c",
+    "repository_url": "https://github.com/protobuf-c/protobuf-c"
+  },
+  "cpe:2.3:a:protocol:multihash": {
+    "project": "rust:multihash",
+    "repository_url": "https://github.com/multiformats/rust-multihash"
+  },
+  "cpe:2.3:a:proxychains-ng_project:proxychains-ng": {
+    "project": "proxychains-ng",
+    "repository_url": "https://github.com/rofl0r/proxychains-ng"
+  },
+  "cpe:2.3:a:proxygen_project:proxygen": {
+    "project": "proxygen",
+    "repository_url": "https://github.com/facebook/proxygen"
+  },
+  "cpe:2.3:a:prusa3d:prusaslicer": {
+    "project": "prusaslicer",
+    "repository_url": "https://github.com/prusa3d/prusaslicer"
+  },
+  "cpe:2.3:a:psutil_project:psutil": {
+    "project": "python:psutil",
+    "repository_url": "https://github.com/giampaolo/psutil"
+  },
+  "cpe:2.3:a:pulseaudio:pulseaudio": {
+    "project": "pulseaudio",
+    "repository_url": "https://github.com/pulseaudio/pulseaudio"
+  },
+  "cpe:2.3:a:puma:puma": {
+    "project": "ruby:puma",
+    "repository_url": "https://github.com/puma/puma"
+  },
+  "cpe:2.3:a:punbb:punbb": {
+    "project": "punbb",
+    "repository_url": "https://github.com/punbb/punbb"
+  },
+  "cpe:2.3:a:pupnp_project:pupnp": {
+    "project": "libupnp",
+    "repository_url": "https://github.com/pupnp/pupnp"
+  },
+  "cpe:2.3:a:puppet:puppet": {
+    "project": "puppet",
+    "repository_url": "https://github.com/puppetlabs/puppet"
+  },
+  "cpe:2.3:a:puppetlabs:puppet": {
+    "project": "puppet",
+    "repository_url": "https://github.com/puppetlabs/puppet"
+  },
+  "cpe:2.3:a:pureftpd:pure-ftpd": {
+    "project": "pure-ftpd",
+    "repository_url": "https://github.com/jedisct1/pure-ftpd"
+  },
+  "cpe:2.3:a:pureftpd:pureftpd": {
+    "project": "pure-ftpd",
+    "repository_url": "https://github.com/jedisct1/pure-ftpd"
+  },
+  "cpe:2.3:a:pycdc_project:pycdc": {
+    "project": "pycdc",
+    "repository_url": "https://github.com/zrax/pycdc"
+  },
+  "cpe:2.3:a:pyenv:pyenv": {
+    "project": "pyenv",
+    "repository_url": "https://github.com/pyenv/pyenv"
+  },
+  "cpe:2.3:a:pygments:pygments": {
+    "project": "python:pygments",
+    "repository_url": "https://github.com/pygments/pygments"
+  },
+  "cpe:2.3:a:pyload:pyload": {
+    "project": "pyload",
+    "repository_url": "https://github.com/pyload/pyload"
+  },
+  "cpe:2.3:a:pymumu:smartdns": {
+    "project": "smartdns",
+    "repository_url": "https://github.com/pymumu/smartdns"
+  },
+  "cpe:2.3:a:pyopenssl:pyopenssl": {
+    "project": "python:pyopenssl",
+    "repository_url": "https://github.com/pyca/pyopenssl"
+  },
+  "cpe:2.3:a:pyopenssl_project:pyopenssl": {
+    "project": "python:pyopenssl",
+    "repository_url": "https://github.com/pyca/pyopenssl"
+  },
+  "cpe:2.3:a:pypa:pip": {
+    "project": "pip",
+    "repository_url": "https://github.com/pypa/pip"
+  },
+  "cpe:2.3:a:pypa:pipenv": {
+    "project": "pipenv",
+    "repository_url": "https://github.com/pypa/pipenv"
+  },
+  "cpe:2.3:a:pypdf2_project:pypdf2": {
+    "project": "python:pypdf2",
+    "repository_url": "https://github.com/py-pdf/pypdf2"
+  },
+  "cpe:2.3:a:pysaml2_project:pysaml2": {
+    "project": "python:pysaml2",
+    "repository_url": "https://github.com/identitypython/pysaml2"
+  },
+  "cpe:2.3:a:python-ecdsa_project:python-ecdsa": {
+    "project": "python:ecdsa",
+    "repository_url": "https://github.com/tlsfuzzer/python-ecdsa"
+  },
+  "cpe:2.3:a:python-openxml:python-docx": {
+    "project": "python:python-docx",
+    "repository_url": "https://github.com/python-openxml/python-docx"
+  },
+  "cpe:2.3:a:python-openxml_project:python-docx": {
+    "project": "python:python-docx",
+    "repository_url": "https://github.com/python-openxml/python-docx"
+  },
+  "cpe:2.3:a:python-requests:requests": {
+    "project": "python:requests",
+    "repository_url": "https://github.com/psf/requests"
+  },
+  "cpe:2.3:a:python-rsa_project:python-rsa": {
+    "project": "python:rsa",
+    "repository_url": "https://github.com/sybrenstuvel/python-rsa"
+  },
+  "cpe:2.3:a:python:hpack": {
+    "project": "python:hpack",
+    "repository_url": "https://github.com/python-hyper/hpack"
+  },
+  "cpe:2.3:a:python:keyring": {
+    "project": "python:keyring",
+    "repository_url": "https://github.com/jaraco/keyring"
+  },
+  "cpe:2.3:a:python:networkx": {
+    "project": "python:networkx",
+    "repository_url": "https://github.com/networkx/networkx"
+  },
+  "cpe:2.3:a:python:pillow": {
+    "project": "python:pillow",
+    "repository_url": "https://github.com/python-pillow/pillow"
+  },
+  "cpe:2.3:a:python:pip": {
+    "project": "pip",
+    "repository_url": "https://github.com/pypa/pip"
+  },
+  "cpe:2.3:a:python:pycryptodome": {
+    "project": "python:pycryptodome",
+    "repository_url": "https://github.com/legrandin/pycryptodome"
+  },
+  "cpe:2.3:a:python:pypiserver": {
+    "project": "python:pypiserver",
+    "repository_url": "https://github.com/pypiserver/pypiserver"
+  },
+  "cpe:2.3:a:python:requests": {
+    "project": "python:requests",
+    "repository_url": "https://github.com/psf/requests"
+  },
+  "cpe:2.3:a:python:rsa": {
+    "project": "python:rsa",
+    "repository_url": "https://github.com/sybrenstuvel/python-rsa"
+  },
+  "cpe:2.3:a:python:urllib3": {
+    "project": "python:urllib3",
+    "repository_url": "https://github.com/urllib3/urllib3"
+  },
+  "cpe:2.3:a:python:virtualenv": {
+    "project": "python:virtualenv",
+    "repository_url": "https://github.com/pypa/virtualenv"
+  },
+  "cpe:2.3:a:pythoncharmers:python-future": {
+    "project": "python:future",
+    "repository_url": "https://github.com/pythoncharmers/python-future"
+  },
+  "cpe:2.3:a:pyyaml:libyaml": {
+    "project": "libyaml",
+    "repository_url": "https://github.com/yaml/libyaml"
+  },
+  "cpe:2.3:a:qbittorrent:qbittorrent": {
+    "project": "qbittorrent",
+    "repository_url": "https://github.com/qbittorrent/qbittorrent"
+  },
+  "cpe:2.3:a:qemu:qemu": {
+    "project": "qemu",
+    "repository_url": "https://gitlab.com/qemu-project/qemu"
+  },
+  "cpe:2.3:a:qos:slf4j": {
+    "project": "java:slf4j",
+    "repository_url": "https://github.com/qos-ch/slf4j"
+  },
+  "cpe:2.3:a:qpdf_project:qpdf": {
+    "project": "qpdf",
+    "repository_url": "https://github.com/qpdf/qpdf"
+  },
+  "cpe:2.3:a:qrencode_project:qrencode": {
+    "project": "qrencode",
+    "repository_url": "https://github.com/fukuchi/libqrencode"
+  },
+  "cpe:2.3:a:quarkus:quarkus": {
+    "project": "quarkus",
+    "repository_url": "https://github.com/quarkusio/quarkus"
+  },
+  "cpe:2.3:a:quassel-irc:quassel": {
+    "project": "quassel",
+    "repository_url": "https://github.com/quassel/quassel"
+  },
+  "cpe:2.3:a:qutebrowser:qutebrowser": {
+    "project": "qutebrowser",
+    "repository_url": "https://github.com/qutebrowser/qutebrowser"
+  },
+  "cpe:2.3:a:rabbitmq-c_project:rabbitmq-c": {
+    "project": "rabbitmq-c",
+    "repository_url": "https://github.com/alanxz/rabbitmq-c"
+  },
+  "cpe:2.3:a:rack_project:rack": {
+    "project": "ruby:rack",
+    "repository_url": "https://github.com/rack/rack"
+  },
+  "cpe:2.3:a:racket-lang:racket": {
+    "project": "racket",
+    "repository_url": "https://github.com/racket/racket"
+  },
+  "cpe:2.3:a:radare:radare2": {
+    "project": "radare2",
+    "repository_url": "https://github.com/radareorg/radare2"
+  },
+  "cpe:2.3:a:rapid7:metasploit": {
+    "project": "metasploit",
+    "repository_url": "https://github.com/rapid7/metasploit-framework"
+  },
+  "cpe:2.3:a:raylib:raylib": {
+    "project": "raylib",
+    "repository_url": "https://github.com/raysan5/raylib"
+  },
+  "cpe:2.3:a:rbenv_project:rbenv": {
+    "project": "rbenv",
+    "repository_url": "https://github.com/rbenv/rbenv"
+  },
+  "cpe:2.3:a:rclone:rclone": {
+    "project": "rclone",
+    "repository_url": "https://github.com/rclone/rclone"
+  },
+  "cpe:2.3:a:rdflib_project:rdflib": {
+    "project": "python:rdflib",
+    "repository_url": "https://github.com/rdflib/rdflib"
+  },
+  "cpe:2.3:a:re2c:re2c": {
+    "project": "re2c",
+    "repository_url": "https://github.com/skvadrik/re2c"
+  },
+  "cpe:2.3:a:redhat:ansible_runner": {
+    "project": "ansible-runner",
+    "repository_url": "https://github.com/ansible/ansible-runner"
+  },
+  "cpe:2.3:a:redhat:etcd": {
+    "project": "etcd",
+    "repository_url": "https://github.com/etcd-io/etcd"
+  },
+  "cpe:2.3:a:redhat:ignition": {
+    "project": "ignition",
+    "repository_url": "https://github.com/coreos/ignition"
+  },
+  "cpe:2.3:a:redhat:librepo": {
+    "project": "librepo",
+    "repository_url": "https://github.com/rpm-software-management/librepo"
+  },
+  "cpe:2.3:a:redhat:libvirt": {
+    "project": "libvirt",
+    "repository_url": "https://gitlab.com/libvirt/libvirt"
+  },
+  "cpe:2.3:a:redhat:openstack-cinder": {
+    "project": "openstack-cinder",
+    "repository_url": "https://github.com/openstack/cinder"
+  },
+  "cpe:2.3:a:redhat:rkt": {
+    "project": "rkt",
+    "repository_url": "https://github.com/rkt/rkt"
+  },
+  "cpe:2.3:a:redis:hiredis": {
+    "project": "hiredis",
+    "repository_url": "https://github.com/redis/hiredis"
+  },
+  "cpe:2.3:a:redis:redis": {
+    "project": "redis",
+    "repository_url": "https://github.com/redis/redis"
+  },
+  "cpe:2.3:a:redislabs:hiredis": {
+    "project": "hiredis",
+    "repository_url": "https://github.com/redis/hiredis"
+  },
+  "cpe:2.3:a:redislabs:redis": {
+    "project": "redis",
+    "repository_url": "https://github.com/redis/redis"
+  },
+  "cpe:2.3:a:remotesensing:libtiff": {
+    "project": "tiff",
+    "repository_url": "https://gitlab.com/libtiff/libtiff"
+  },
+  "cpe:2.3:a:rencode_project:rencode": {
+    "project": "python:rencode",
+    "repository_url": "https://github.com/aresch/rencode"
+  },
+  "cpe:2.3:a:resiprocate:resiprocate": {
+    "project": "resiprocate",
+    "repository_url": "https://github.com/resiprocate/resiprocate"
+  },
+  "cpe:2.3:a:rgb-rust_project:rgb-rust": {
+    "project": "rust:rgb",
+    "repository_url": "https://github.com/kornelski/rust-rgb"
+  },
+  "cpe:2.3:a:rhash_project:rhash": {
+    "project": "rhash",
+    "repository_url": "https://github.com/rhash/rhash"
+  },
+  "cpe:2.3:a:rinetd:rinetd": {
+    "project": "rinetd",
+    "repository_url": "https://github.com/samhocevar/rinetd"
+  },
+  "cpe:2.3:a:ripgrep_project:ripgrep": {
+    "project": "ripgrep",
+    "repository_url": "https://github.com/burntsushi/ripgrep"
+  },
+  "cpe:2.3:a:rizin:rizin": {
+    "project": "rizin",
+    "repository_url": "https://github.com/rizinorg/rizin"
+  },
+  "cpe:2.3:a:rizonesoft:notepad3": {
+    "project": "notepad3",
+    "repository_url": "https://github.com/rizonesoft/notepad3"
+  },
+  "cpe:2.3:a:rng-tools_project:rng-tools": {
+    "project": "rng-tools",
+    "repository_url": "https://github.com/nhorman/rng-tools"
+  },
+  "cpe:2.3:a:robert_ancell:lightdm": {
+    "project": "lightdm",
+    "repository_url": "https://github.com/canonical/lightdm"
+  },
+  "cpe:2.3:a:rom_walton:boinc": {
+    "project": "boinc",
+    "repository_url": "https://github.com/boinc/boinc"
+  },
+  "cpe:2.3:a:rope_project:rope": {
+    "project": "python:rope",
+    "repository_url": "https://github.com/python-rope/rope"
+  },
+  "cpe:2.3:a:rpm:libcomps": {
+    "project": "libcomps",
+    "repository_url": "https://github.com/rpm-software-management/libcomps"
+  },
+  "cpe:2.3:a:rpyc_project:rpyc": {
+    "project": "python:rpyc",
+    "repository_url": "https://github.com/tomerfiliba-org/rpyc"
+  },
+  "cpe:2.3:a:rrdtool_project:rrdtool": {
+    "project": "rrdtool",
+    "repository_url": "https://github.com/oetiker/rrdtool-1.x"
+  },
+  "cpe:2.3:a:rsyslog:rsyslog": {
+    "project": "rsyslog",
+    "repository_url": "https://github.com/rsyslog/rsyslog"
+  },
+  "cpe:2.3:a:rtl_433_project:rtl_433": {
+    "project": "rtl-433",
+    "repository_url": "https://github.com/merbanan/rtl_433"
+  },
+  "cpe:2.3:a:ruby-lang:rake": {
+    "project": "ruby:rake",
+    "repository_url": "https://github.com/ruby/rake"
+  },
+  "cpe:2.3:a:ruby-lang:ruby": {
+    "project": "ruby",
+    "repository_url": "https://github.com/ruby/ruby"
+  },
+  "cpe:2.3:a:rundeck:rundeck": {
+    "project": "rundeck",
+    "repository_url": "https://github.com/rundeck/rundeck"
+  },
+  "cpe:2.3:a:rusqlite_project:rusqlite": {
+    "project": "rust:rusqlite",
+    "repository_url": "https://github.com/rusqlite/rusqlite"
+  },
+  "cpe:2.3:a:rust-lang:async-h1": {
+    "project": "rust:async-h1",
+    "repository_url": "https://github.com/http-rs/async-h1"
+  },
+  "cpe:2.3:a:rust-lang:mdbook": {
+    "project": "mdbook",
+    "repository_url": "https://github.com/rust-lang/mdbook"
+  },
+  "cpe:2.3:a:rust-lang:rust": {
+    "project": "rust",
+    "repository_url": "https://github.com/rust-lang/rust"
+  },
+  "cpe:2.3:a:rust-websocket_project:rust-websocket": {
+    "project": "rust:websocket",
+    "repository_url": "https://github.com/websockets-rs/rust-websocket"
+  },
+  "cpe:2.3:a:s9y:serendipity": {
+    "project": "serendipity",
+    "repository_url": "https://github.com/s9y/serendipity"
+  },
+  "cpe:2.3:a:sabnzbd:sabnzbd": {
+    "project": "sabnzbd",
+    "repository_url": "https://github.com/sabnzbd/sabnzbd"
+  },
+  "cpe:2.3:a:sagernet:sing-box": {
+    "project": "sing-box",
+    "repository_url": "https://github.com/sagernet/sing-box"
+  },
+  "cpe:2.3:a:saltstack:salt": {
+    "project": "salt",
+    "repository_url": "https://github.com/saltstack/salt"
+  },
+  "cpe:2.3:a:sam2p_project:sam2p": {
+    "project": "sam2p",
+    "repository_url": "https://github.com/pts/sam2p"
+  },
+  "cpe:2.3:a:samba:ppp": {
+    "project": "ppp",
+    "repository_url": "https://github.com/ppp-project/ppp"
+  },
+  "cpe:2.3:a:sammycage:lunasvg": {
+    "project": "lunasvg",
+    "repository_url": "https://github.com/sammycage/lunasvg"
+  },
+  "cpe:2.3:a:sandboxie:sandboxie": {
+    "project": "sandboxie",
+    "repository_url": "https://github.com/sandboxie-plus/sandboxie"
+  },
+  "cpe:2.3:a:sass-lang:libsass": {
+    "project": "libsass",
+    "repository_url": "https://github.com/sass/libsass"
+  },
+  "cpe:2.3:a:sass-lang:sassc": {
+    "project": "sassc",
+    "repository_url": "https://github.com/sass/sassc"
+  },
+  "cpe:2.3:a:scapy:scapy": {
+    "project": "scapy",
+    "repository_url": "https://github.com/secdev/scapy"
+  },
+  "cpe:2.3:a:schedmd:slurm": {
+    "project": "slurm-wlm",
+    "repository_url": "https://github.com/schedmd/slurm"
+  },
+  "cpe:2.3:a:scikit-learn:scikit-learn": {
+    "project": "python:scikit-learn",
+    "repository_url": "https://github.com/scikit-learn/scikit-learn"
+  },
+  "cpe:2.3:a:scipy:scipy": {
+    "project": "python:scipy",
+    "repository_url": "https://github.com/scipy/scipy"
+  },
+  "cpe:2.3:a:scott_wheeler:taglib": {
+    "project": "taglib",
+    "repository_url": "https://github.com/taglib/taglib"
+  },
+  "cpe:2.3:a:scrapy:scrapy": {
+    "project": "python:scrapy",
+    "repository_url": "https://github.com/scrapy/scrapy"
+  },
+  "cpe:2.3:a:sddm_project:sddm": {
+    "project": "sddm",
+    "repository_url": "https://github.com/sddm/sddm"
+  },
+  "cpe:2.3:a:seafile:seafile": {
+    "project": "seafile",
+    "repository_url": "https://github.com/haiwen/seafile"
+  },
+  "cpe:2.3:a:seafile:seafile-client": {
+    "project": "seafile-client",
+    "repository_url": "https://github.com/haiwen/seafile-client"
+  },
+  "cpe:2.3:a:selinuxproject:libsepol": {
+    "project": "libsepol",
+    "repository_url": "https://github.com/selinuxproject/selinux"
+  },
+  "cpe:2.3:a:selinuxproject:policycoreutils": {
+    "project": "policycoreutils",
+    "repository_url": "https://github.com/selinuxproject/selinux"
+  },
+  "cpe:2.3:a:sensiolabs:symfony": {
+    "project": "php:symfony",
+    "repository_url": "https://github.com/symfony/symfony"
+  },
+  "cpe:2.3:a:serde_cbor_project:serde_cbor": {
+    "project": "rust:serde-cbor",
+    "repository_url": "https://github.com/pyfisch/cbor"
+  },
+  "cpe:2.3:a:serendipity:serendipity": {
+    "project": "serendipity",
+    "repository_url": "https://github.com/s9y/serendipity"
+  },
+  "cpe:2.3:a:sftpgo_project:sftpgo": {
+    "project": "sftpgo",
+    "repository_url": "https://github.com/drakkan/sftpgo"
+  },
+  "cpe:2.3:a:shadowsocks:shadowsocks-libev": {
+    "project": "shadowsocks-libev",
+    "repository_url": "https://github.com/shadowsocks/shadowsocks-libev"
+  },
+  "cpe:2.3:a:signal:signal-desktop": {
+    "project": "signal-desktop",
+    "repository_url": "https://github.com/signalapp/signal-desktop"
+  },
+  "cpe:2.3:a:signalwire:freeswitch": {
+    "project": "freeswitch",
+    "repository_url": "https://github.com/signalwire/freeswitch"
+  },
+  "cpe:2.3:a:sigstore:cosign": {
+    "project": "cosign",
+    "repository_url": "https://github.com/sigstore/cosign"
+  },
+  "cpe:2.3:a:sil:graphite2": {
+    "project": "graphite2",
+    "repository_url": "https://github.com/silnrsi/graphite"
+  },
+  "cpe:2.3:a:simplesystems:libtiff": {
+    "project": "tiff",
+    "repository_url": "https://gitlab.com/libtiff/libtiff"
+  },
+  "cpe:2.3:a:singular:singular": {
+    "project": "singular",
+    "repository_url": "https://github.com/singular/singular"
+  },
+  "cpe:2.3:a:sitaram_chamarty:gitolite": {
+    "project": "gitolite",
+    "repository_url": "https://github.com/sitaramc/gitolite"
+  },
+  "cpe:2.3:a:sleuthkit:the_sleuth_kit": {
+    "project": "sleuthkit",
+    "repository_url": "https://github.com/sleuthkit/sleuthkit"
+  },
+  "cpe:2.3:a:slf4j:slf4j-ext": {
+    "project": "java:slf4j",
+    "repository_url": "https://github.com/qos-ch/slf4j"
+  },
+  "cpe:2.3:a:slic3r:libslic3r": {
+    "project": "slic3r",
+    "repository_url": "https://github.com/slic3r/slic3r"
+  },
+  "cpe:2.3:a:slic3r:slic3r": {
+    "project": "slic3r",
+    "repository_url": "https://github.com/slic3r/slic3r"
+  },
+  "cpe:2.3:a:smartbear:soapui": {
+    "project": "soapui",
+    "repository_url": "https://github.com/smartbear/soapui"
+  },
+  "cpe:2.3:a:smartbear:swagger-codegen": {
+    "project": "swagger-codegen",
+    "repository_url": "https://github.com/swagger-api/swagger-codegen"
+  },
+  "cpe:2.3:a:smartdns_project:smartdns": {
+    "project": "smartdns",
+    "repository_url": "https://github.com/pymumu/smartdns"
+  },
+  "cpe:2.3:a:smarty:smarty": {
+    "project": "php:smarty",
+    "repository_url": "https://github.com/smarty-php/smarty"
+  },
+  "cpe:2.3:a:snmptt:snmptt": {
+    "project": "snmptt",
+    "repository_url": "https://github.com/snmptt/snmptt"
+  },
+  "cpe:2.3:a:snort:snort": {
+    "project": "snort",
+    "repository_url": "https://github.com/snort3/snort3"
+  },
+  "cpe:2.3:a:snowflake:streamlit": {
+    "project": "python:streamlit",
+    "repository_url": "https://github.com/streamlit/streamlit"
+  },
+  "cpe:2.3:a:sodiumoxide_project:sodiumoxide": {
+    "project": "rust:sodiumoxide",
+    "repository_url": "https://github.com/sodiumoxide/sodiumoxide"
+  },
+  "cpe:2.3:a:solarwinds:dynamips": {
+    "project": "dynamips",
+    "repository_url": "https://github.com/gns3/dynamips"
+  },
+  "cpe:2.3:a:sonarsource:sonarqube": {
+    "project": "sonarqube",
+    "repository_url": "https://github.com/sonarsource/sonarqube"
+  },
+  "cpe:2.3:a:sonatype:nexus": {
+    "project": "nexus-repository",
+    "repository_url": "https://github.com/sonatype/nexus-public"
+  },
+  "cpe:2.3:a:spi-inc:ganeti": {
+    "project": "ganeti",
+    "repository_url": "https://github.com/ganeti/ganeti"
+  },
+  "cpe:2.3:a:sqlalchemy:mako": {
+    "project": "python:mako",
+    "repository_url": "https://github.com/sqlalchemy/mako"
+  },
+  "cpe:2.3:a:sqlalchemy:sqlalchemy": {
+    "project": "python:sqlalchemy",
+    "repository_url": "https://github.com/sqlalchemy/sqlalchemy"
+  },
+  "cpe:2.3:a:sqlparse_project:sqlparse": {
+    "project": "python:sqlparse",
+    "repository_url": "https://github.com/andialbrecht/sqlparse"
+  },
+  "cpe:2.3:a:squashfs-tools_project:squashfs-tools": {
+    "project": "squashfs-tools",
+    "repository_url": "https://github.com/plougher/squashfs-tools"
+  },
+  "cpe:2.3:a:squashfs_project:squashfs": {
+    "project": "squashfs-tools",
+    "repository_url": "https://github.com/plougher/squashfs-tools"
+  },
+  "cpe:2.3:a:squid-cache:squid": {
+    "project": "squid",
+    "repository_url": "https://github.com/squid-cache/squid"
+  },
+  "cpe:2.3:a:squid:squid": {
+    "project": "squid",
+    "repository_url": "https://github.com/squid-cache/squid"
+  },
+  "cpe:2.3:a:squirrel-lang:squirrel": {
+    "project": "squirrel",
+    "repository_url": "https://github.com/albertodemichelis/squirrel"
+  },
+  "cpe:2.3:a:sslh_project:sslh": {
+    "project": "sslh",
+    "repository_url": "https://github.com/yrutschle/sslh"
+  },
+  "cpe:2.3:a:sssd:sssd": {
+    "project": "sssd",
+    "repository_url": "https://github.com/sssd/sssd"
+  },
+  "cpe:2.3:a:stb_project:stb": {
+    "project": "stb",
+    "repository_url": "https://github.com/nothings/stb"
+  },
+  "cpe:2.3:a:stb_vorbis_project:stb_vorbis": {
+    "project": "stb",
+    "repository_url": "https://github.com/nothings/stb"
+  },
+  "cpe:2.3:a:stellarium:stellarium": {
+    "project": "stellarium",
+    "repository_url": "https://github.com/stellarium/stellarium"
+  },
+  "cpe:2.3:a:stephen_turner:analog": {
+    "project": "analog",
+    "repository_url": "https://github.com/c-amie/analog-ce"
+  },
+  "cpe:2.3:a:stepmania:stepmania": {
+    "project": "stepmania",
+    "repository_url": "https://github.com/stepmania/stepmania"
+  },
+  "cpe:2.3:a:streamlit:streamlit": {
+    "project": "python:streamlit",
+    "repository_url": "https://github.com/streamlit/streamlit"
+  },
+  "cpe:2.3:a:stripe:stripe-cli": {
+    "project": "stripe-cli",
+    "repository_url": "https://github.com/stripe/stripe-cli"
+  },
+  "cpe:2.3:a:strongswan:strongswan": {
+    "project": "strongswan",
+    "repository_url": "https://github.com/strongswan/strongswan"
+  },
+  "cpe:2.3:a:struktur:libde265": {
+    "project": "libde265",
+    "repository_url": "https://github.com/strukturag/libde265"
+  },
+  "cpe:2.3:a:struktur:libheif": {
+    "project": "libheif",
+    "repository_url": "https://github.com/strukturag/libheif"
+  },
+  "cpe:2.3:a:stunnel:stunnel": {
+    "project": "stunnel",
+    "repository_url": "https://github.com/mtrojnar/stunnel"
+  },
+  "cpe:2.3:a:supervisord:supervisor": {
+    "project": "supervisor",
+    "repository_url": "https://github.com/supervisor/supervisor"
+  },
+  "cpe:2.3:a:suricata-ids:suricata": {
+    "project": "suricata",
+    "repository_url": "https://github.com/oisf/suricata"
+  },
+  "cpe:2.3:a:suse:rancher_desktop": {
+    "project": "rancher-desktop",
+    "repository_url": "https://github.com/rancher-sandbox/rancher-desktop"
+  },
+  "cpe:2.3:a:swaywm:swaylock": {
+    "project": "swaylock",
+    "repository_url": "https://github.com/swaywm/swaylock"
+  },
+  "cpe:2.3:a:swfmill:swfmill": {
+    "project": "swfmill",
+    "repository_url": "https://github.com/djcsdy/swfmill"
+  },
+  "cpe:2.3:a:swtpm_project:swtpm": {
+    "project": "swtpm",
+    "repository_url": "https://github.com/stefanberger/swtpm"
+  },
+  "cpe:2.3:a:sylpheed:sylpheed": {
+    "project": "sylpheed",
+    "repository_url": "https://github.com/sylpheed-mail/sylpheed"
+  },
+  "cpe:2.3:a:symonics:libmysofa": {
+    "project": "libmysofa",
+    "repository_url": "https://github.com/hoene/libmysofa"
+  },
+  "cpe:2.3:a:syncthing:syncthing": {
+    "project": "syncthing",
+    "repository_url": "https://github.com/syncthing/syncthing"
+  },
+  "cpe:2.3:a:sysstat_project:sysstat": {
+    "project": "sysstat",
+    "repository_url": "https://github.com/sysstat/sysstat"
+  },
+  "cpe:2.3:a:taglib:taglib": {
+    "project": "taglib",
+    "repository_url": "https://github.com/taglib/taglib"
+  },
+  "cpe:2.3:a:tailscale:tailscale": {
+    "project": "tailscale",
+    "repository_url": "https://github.com/tailscale/tailscale"
+  },
+  "cpe:2.3:a:tarantool:tarantool": {
+    "project": "tarantool",
+    "repository_url": "https://github.com/tarantool/tarantool"
+  },
+  "cpe:2.3:a:targetcli-fb_project:targetcli-fb": {
+    "project": "targetcli-fb",
+    "repository_url": "https://github.com/open-iscsi/targetcli-fb"
+  },
+  "cpe:2.3:a:tatsuhiro_tsujikawa:aria2": {
+    "project": "aria2",
+    "repository_url": "https://github.com/aria2/aria2"
+  },
+  "cpe:2.3:a:tcpdump:libpcap": {
+    "project": "libpcap",
+    "repository_url": "https://github.com/the-tcpdump-group/libpcap"
+  },
+  "cpe:2.3:a:tcpdump:tcpdump": {
+    "project": "tcpdump",
+    "repository_url": "https://github.com/the-tcpdump-group/tcpdump"
+  },
+  "cpe:2.3:a:tcpreplay:tcpreplay": {
+    "project": "tcpreplay",
+    "repository_url": "https://github.com/appneta/tcpreplay"
+  },
+  "cpe:2.3:a:tcsh:tcsh": {
+    "project": "tcsh",
+    "repository_url": "https://github.com/tcsh-org/tcsh"
+  },
+  "cpe:2.3:a:teeworlds:teeworlds": {
+    "project": "teeworlds",
+    "repository_url": "https://github.com/teeworlds/teeworlds"
+  },
+  "cpe:2.3:a:telegram:telegram_desktop": {
+    "project": "telegram-desktop",
+    "repository_url": "https://github.com/telegramdesktop/tdesktop"
+  },
+  "cpe:2.3:a:teluu:pjsip": {
+    "project": "pjproject",
+    "repository_url": "https://github.com/pjsip/pjproject"
+  },
+  "cpe:2.3:a:tendermint:tendermint": {
+    "project": "tendermint",
+    "repository_url": "https://github.com/tendermint/tendermint"
+  },
+  "cpe:2.3:a:tensorflow:tensorflow": {
+    "project": "tensorflow",
+    "repository_url": "https://github.com/tensorflow/tensorflow"
+  },
+  "cpe:2.3:a:the_cacti_group:cacti": {
+    "project": "cacti",
+    "repository_url": "https://github.com/cacti/cacti"
+  },
+  "cpe:2.3:a:the_fuck_project:the_fuck": {
+    "project": "thefuck",
+    "repository_url": "https://github.com/nvbn/thefuck"
+  },
+  "cpe:2.3:a:theforeman:foreman": {
+    "project": "foreman",
+    "repository_url": "https://github.com/theforeman/foreman"
+  },
+  "cpe:2.3:a:theologeek:manuskript": {
+    "project": "manuskript",
+    "repository_url": "https://github.com/olivierkes/manuskript"
+  },
+  "cpe:2.3:a:tianocore:edk2": {
+    "project": "edk2",
+    "repository_url": "https://github.com/tianocore/edk2"
+  },
+  "cpe:2.3:a:tigervnc:tigervnc": {
+    "project": "tigervnc",
+    "repository_url": "https://github.com/tigervnc/tigervnc"
+  },
+  "cpe:2.3:a:tildearrow:furnace": {
+    "project": "furnace",
+    "repository_url": "https://github.com/tildearrow/furnace"
+  },
+  "cpe:2.3:a:tildeslash:monit": {
+    "project": "monit",
+    "repository_url": "https://bitbucket.org/tildeslash/monit"
+  },
+  "cpe:2.3:a:timg_project:timg": {
+    "project": "timg",
+    "repository_url": "https://github.com/hzeller/timg"
+  },
+  "cpe:2.3:a:tinc-vpn:tinc": {
+    "project": "tinc",
+    "repository_url": "https://github.com/gsliepen/tinc"
+  },
+  "cpe:2.3:a:tincan:phplist": {
+    "project": "phplist",
+    "repository_url": "https://github.com/phplist/phplist3"
+  },
+  "cpe:2.3:a:tini_project:tini": {
+    "project": "tini",
+    "repository_url": "https://github.com/krallin/tini"
+  },
+  "cpe:2.3:a:tintin\\+\\+_project:tintin\\+\\+": {
+    "project": "tintin++",
+    "repository_url": "https://github.com/scandum/tintin"
+  },
+  "cpe:2.3:a:tiny:tinymce": {
+    "project": "tinymce",
+    "repository_url": "https://github.com/tinymce/tinymce"
+  },
+  "cpe:2.3:a:tinyexr_project:tinyexr": {
+    "project": "tinyexr",
+    "repository_url": "https://github.com/syoyo/tinyexr"
+  },
+  "cpe:2.3:a:tinygltf_project:tinygltf": {
+    "project": "tinygltf",
+    "repository_url": "https://github.com/syoyo/tinygltf"
+  },
+  "cpe:2.3:a:tinyobjloader_project:tinyobjloader": {
+    "project": "tinyobjloader",
+    "repository_url": "https://github.com/tinyobjloader/tinyobjloader"
+  },
+  "cpe:2.3:a:tinyproxy_project:tinyproxy": {
+    "project": "tinyproxy",
+    "repository_url": "https://github.com/tinyproxy/tinyproxy"
+  },
+  "cpe:2.3:a:tinyssh:tinyssh": {
+    "project": "tinyssh",
+    "repository_url": "https://github.com/janmojzis/tinyssh"
+  },
+  "cpe:2.3:a:tinyxml2_project:tinyxml2": {
+    "project": "tinyxml",
+    "repository_url": "https://github.com/leethomason/tinyxml2"
+  },
+  "cpe:2.3:a:tinyxml_project:tinyxml": {
+    "project": "tinyxml",
+    "repository_url": "https://github.com/leethomason/tinyxml2"
+  },
+  "cpe:2.3:a:tmux_project:tmux": {
+    "project": "tmux",
+    "repository_url": "https://github.com/tmux/tmux"
+  },
+  "cpe:2.3:a:toktok:toxcore": {
+    "project": "toxcore",
+    "repository_url": "https://github.com/toktok/c-toxcore"
+  },
+  "cpe:2.3:a:tornadoweb:tornado": {
+    "project": "python:tornado",
+    "repository_url": "https://github.com/tornadoweb/tornado"
+  },
+  "cpe:2.3:a:tortall:yasm": {
+    "project": "yasm",
+    "repository_url": "https://github.com/yasm/yasm"
+  },
+  "cpe:2.3:a:tpm2-tools_project:tpm2-tools": {
+    "project": "tpm2-tools",
+    "repository_url": "https://github.com/tpm2-software/tpm2-tools"
+  },
+  "cpe:2.3:a:traccar:traccar": {
+    "project": "traccar",
+    "repository_url": "https://github.com/traccar/traccar"
+  },
+  "cpe:2.3:a:traefik:traefik": {
+    "project": "traefik",
+    "repository_url": "https://github.com/traefik/traefik"
+  },
+  "cpe:2.3:a:transmissionbt:transmission": {
+    "project": "transmission",
+    "repository_url": "https://github.com/transmission/transmission"
+  },
+  "cpe:2.3:a:treasuredata:fluent_bit": {
+    "project": "fluent-bit",
+    "repository_url": "https://github.com/fluent/fluent-bit"
+  },
+  "cpe:2.3:a:tripwire:tripwire": {
+    "project": "tripwire",
+    "repository_url": "https://github.com/tripwire/tripwire-open-source"
+  },
+  "cpe:2.3:a:ttyd_project:ttyd": {
+    "project": "ttyd",
+    "repository_url": "https://github.com/tsl0922/ttyd"
+  },
+  "cpe:2.3:a:tug:texlive": {
+    "project": "texlive",
+    "repository_url": "https://github.com/tex-live/texlive-source"
+  },
+  "cpe:2.3:a:tuxera:ntfs-3g": {
+    "project": "ntfs-3g",
+    "repository_url": "https://github.com/tuxera/ntfs-3g"
+  },
+  "cpe:2.3:a:twistedmatrix:twisted": {
+    "project": "python:twisted",
+    "repository_url": "https://github.com/twisted/twisted"
+  },
+  "cpe:2.3:a:ublockorigin:ublock_origin": {
+    "project": "ublock-origin",
+    "repository_url": "https://github.com/gorhill/ublock"
+  },
+  "cpe:2.3:a:udisks_project:udisks": {
+    "project": "udisks",
+    "repository_url": "https://github.com/storaged-project/udisks"
+  },
+  "cpe:2.3:a:ultrajson_project:ultrajson": {
+    "project": "python:ujson",
+    "repository_url": "https://github.com/ultrajson/ultrajson"
+  },
+  "cpe:2.3:a:ultravnc:ultravnc": {
+    "project": "ultravnc",
+    "repository_url": "https://github.com/ultravnc/ultravnc"
+  },
+  "cpe:2.3:a:umn:mapserver": {
+    "project": "mapserver",
+    "repository_url": "https://github.com/mapserver/mapserver"
+  },
+  "cpe:2.3:a:unbit:uwsgi": {
+    "project": "uwsgi",
+    "repository_url": "https://github.com/unbit/uwsgi"
+  },
+  "cpe:2.3:a:unicorn-engine:unicorn_engine": {
+    "project": "unicorn-engine",
+    "repository_url": "https://github.com/unicorn-engine/unicorn"
+  },
+  "cpe:2.3:a:unix4lyfe:darkhttpd": {
+    "project": "darkhttpd",
+    "repository_url": "https://github.com/emikulic/darkhttpd"
+  },
+  "cpe:2.3:a:upx:upx": {
+    "project": "upx",
+    "repository_url": "https://github.com/upx/upx"
+  },
+  "cpe:2.3:a:upx_project:upx": {
+    "project": "upx",
+    "repository_url": "https://github.com/upx/upx"
+  },
+  "cpe:2.3:a:uriparser_project:uriparser": {
+    "project": "uriparser",
+    "repository_url": "https://github.com/uriparser/uriparser"
+  },
+  "cpe:2.3:a:usc:cereal": {
+    "project": "cereal",
+    "repository_url": "https://github.com/uscilab/cereal"
+  },
+  "cpe:2.3:a:usrsctp_project:usrsctp": {
+    "project": "usrsctp",
+    "repository_url": "https://github.com/sctplab/usrsctp"
+  },
+  "cpe:2.3:a:util-linux_project:util-linux": {
+    "project": "util-linux",
+    "repository_url": "https://github.com/util-linux/util-linux"
+  },
+  "cpe:2.3:a:uvnc:ultravnc": {
+    "project": "ultravnc",
+    "repository_url": "https://github.com/ultravnc/ultravnc"
+  },
+  "cpe:2.3:a:uw-imap_project:uw-imap": {
+    "project": "uw-imap",
+    "repository_url": "https://github.com/uw-imap/imap"
+  },
+  "cpe:2.3:a:uwebsockets_project:uwebsockets": {
+    "project": "uwebsockets",
+    "repository_url": "https://github.com/unetworking/uwebsockets"
+  },
+  "cpe:2.3:a:v2fly:v2ray-core": {
+    "project": "v2ray",
+    "repository_url": "https://github.com/v2fly/v2ray-core"
+  },
+  "cpe:2.3:a:valvesoftware:game_networking_sockets": {
+    "project": "gamenetworkingsockets",
+    "repository_url": "https://github.com/valvesoftware/gamenetworkingsockets"
+  },
+  "cpe:2.3:a:videolan:vlc": {
+    "project": "vlc",
+    "repository_url": "https://github.com/videolan/vlc"
+  },
+  "cpe:2.3:a:videolan:vlc_media_player": {
+    "project": "vlc",
+    "repository_url": "https://github.com/videolan/vlc"
+  },
+  "cpe:2.3:a:viewvc:viewvc": {
+    "project": "viewvc",
+    "repository_url": "https://github.com/viewvc/viewvc"
+  },
+  "cpe:2.3:a:virustotal:yara": {
+    "project": "yara",
+    "repository_url": "https://github.com/virustotal/yara"
+  },
+  "cpe:2.3:a:vmware:velero": {
+    "project": "velero",
+    "repository_url": "https://github.com/vmware-tanzu/velero"
+  },
+  "cpe:2.3:a:vnote_project:vnote": {
+    "project": "vnote",
+    "repository_url": "https://github.com/vnotex/vnote"
+  },
+  "cpe:2.3:a:wallabag:wallabag": {
+    "project": "wallabag",
+    "repository_url": "https://github.com/wallabag/wallabag"
+  },
+  "cpe:2.3:a:wasm3_project:wasm3": {
+    "project": "wasm3",
+    "repository_url": "https://github.com/wasm3/wasm3"
+  },
+  "cpe:2.3:a:wavpack:wavpack": {
+    "project": "wavpack",
+    "repository_url": "https://github.com/dbry/wavpack"
+  },
+  "cpe:2.3:a:wavpack_project:wavpack": {
+    "project": "wavpack",
+    "repository_url": "https://github.com/dbry/wavpack"
+  },
+  "cpe:2.3:a:web2py:web2py": {
+    "project": "web2py",
+    "repository_url": "https://github.com/web2py/web2py"
+  },
+  "cpe:2.3:a:webassembly:binaryen": {
+    "project": "binaryen",
+    "repository_url": "https://github.com/webassembly/binaryen"
+  },
+  "cpe:2.3:a:webdav:cadaver": {
+    "project": "cadaver",
+    "repository_url": "https://github.com/notroj/cadaver"
+  },
+  "cpe:2.3:a:webdav:neon": {
+    "project": "neon",
+    "repository_url": "https://github.com/notroj/neon"
+  },
+  "cpe:2.3:a:weblate:weblate": {
+    "project": "weblate",
+    "repository_url": "https://github.com/weblateorg/weblate"
+  },
+  "cpe:2.3:a:webmin:webmin": {
+    "project": "webmin",
+    "repository_url": "https://github.com/webmin/webmin"
+  },
+  "cpe:2.3:a:webmproject:libvpx": {
+    "project": "libvpx",
+    "repository_url": "https://github.com/webmproject/libvpx"
+  },
+  "cpe:2.3:a:webmproject:libwebp": {
+    "project": "libwebp",
+    "repository_url": "https://github.com/webmproject/libwebp"
+  },
+  "cpe:2.3:a:weechat:weechat": {
+    "project": "weechat",
+    "repository_url": "https://github.com/weechat/weechat"
+  },
+  "cpe:2.3:a:wesnoth:battle_for_wesnoth": {
+    "project": "wesnoth",
+    "repository_url": "https://github.com/wesnoth/wesnoth"
+  },
+  "cpe:2.3:a:wesnoth:wesnoth": {
+    "project": "wesnoth",
+    "repository_url": "https://github.com/wesnoth/wesnoth"
+  },
+  "cpe:2.3:a:westes:flex": {
+    "project": "flex",
+    "repository_url": "https://github.com/westes/flex"
+  },
+  "cpe:2.3:a:widelands:widelands": {
+    "project": "widelands",
+    "repository_url": "https://github.com/widelands/widelands"
+  },
+  "cpe:2.3:a:wiki:dokuwiki": {
+    "project": "dokuwiki",
+    "repository_url": "https://github.com/dokuwiki/dokuwiki"
+  },
+  "cpe:2.3:a:wildfly:wildfly": {
+    "project": "wildfly",
+    "repository_url": "https://github.com/wildfly/wildfly"
+  },
+  "cpe:2.3:a:wisc:htcondor": {
+    "project": "htcondor",
+    "repository_url": "https://github.com/htcondor/htcondor"
+  },
+  "cpe:2.3:a:wkhtmltopdf:wkhtmltopdf": {
+    "project": "wkhtmltopdf",
+    "repository_url": "https://github.com/wkhtmltopdf/wkhtmltopdf"
+  },
+  "cpe:2.3:a:wojtek_kaniewsk:libgadu": {
+    "project": "libgadu",
+    "repository_url": "https://github.com/wojtekka/libgadu"
+  },
+  "cpe:2.3:a:wolfssh:wolfssh": {
+    "project": "wolfssh",
+    "repository_url": "https://github.com/wolfssl/wolfssh"
+  },
+  "cpe:2.3:a:wolfssl:wolfmqtt": {
+    "project": "wolfmqtt",
+    "repository_url": "https://github.com/wolfssl/wolfmqtt"
+  },
+  "cpe:2.3:a:wolfssl:wolfssl": {
+    "project": "wolfssl",
+    "repository_url": "https://github.com/wolfssl/wolfssl"
+  },
+  "cpe:2.3:a:woodpecker-ci:woodpecker": {
+    "project": "woodpecker",
+    "repository_url": "https://github.com/woodpecker-ci/woodpecker"
+  },
+  "cpe:2.3:a:wordpress:wordpress": {
+    "project": "wordpress",
+    "repository_url": "https://github.com/wordpress/wordpress"
+  },
+  "cpe:2.3:a:wtfutil:wtf": {
+    "project": "wtfutil",
+    "repository_url": "https://github.com/wtfutil/wtf"
+  },
+  "cpe:2.3:a:wvware:libwmf": {
+    "project": "libwmf",
+    "repository_url": "https://github.com/caolanm/libwmf"
+  },
+  "cpe:2.3:a:wxwidgets:wxwidgets": {
+    "project": "wxwidgets",
+    "repository_url": "https://github.com/wxwidgets/wxwidgets"
+  },
+  "cpe:2.3:a:x11vnc_project:x11vnc": {
+    "project": "x11vnc",
+    "repository_url": "https://github.com/libvnc/x11vnc"
+  },
+  "cpe:2.3:a:xinetd:xinetd": {
+    "project": "xinetd",
+    "repository_url": "https://github.com/opensuse/xinetd"
+  },
+  "cpe:2.3:a:xiph:icecast": {
+    "project": "icecast",
+    "repository_url": "https://github.com/xiph/icecast-server"
+  },
+  "cpe:2.3:a:xiph:libao": {
+    "project": "libao",
+    "repository_url": "https://github.com/xiph/libao"
+  },
+  "cpe:2.3:a:xiph:opusfile": {
+    "project": "opusfile",
+    "repository_url": "https://github.com/xiph/opusfile"
+  },
+  "cpe:2.3:a:xkbcommon:libxkbcommon": {
+    "project": "libxkbcommon",
+    "repository_url": "https://github.com/xkbcommon/libxkbcommon"
+  },
+  "cpe:2.3:a:xmlsec_project:xmlsec": {
+    "project": "xmlsec",
+    "repository_url": "https://github.com/lsh123/xmlsec"
+  },
+  "cpe:2.3:a:xmlsoft:libxslt": {
+    "project": "libxslt",
+    "repository_url": "https://github.com/gnome/libxslt"
+  },
+  "cpe:2.3:a:xrdp:xrdp": {
+    "project": "xrdp",
+    "repository_url": "https://github.com/neutrinolabs/xrdp"
+  },
+  "cpe:2.3:a:yajl_project:yajl": {
+    "project": "yajl",
+    "repository_url": "https://github.com/lloyd/yajl"
+  },
+  "cpe:2.3:a:yaml-cpp_project:yaml-cpp": {
+    "project": "yaml-cpp",
+    "repository_url": "https://github.com/jbeder/yaml-cpp"
+  },
+  "cpe:2.3:a:yaml-rust_project:yaml-rust": {
+    "project": "rust:yaml-rust",
+    "repository_url": "https://github.com/chyh1990/yaml-rust"
+  },
+  "cpe:2.3:a:yandex:clickhouse": {
+    "project": "clickhouse",
+    "repository_url": "https://github.com/clickhouse/clickhouse"
+  },
+  "cpe:2.3:a:yardoc:yard": {
+    "project": "ruby:yard",
+    "repository_url": "https://github.com/lsegal/yard"
+  },
+  "cpe:2.3:a:yasm_project:yasm": {
+    "project": "yasm",
+    "repository_url": "https://github.com/yasm/yasm"
+  },
+  "cpe:2.3:a:yaws:yaws": {
+    "project": "yaws",
+    "repository_url": "https://github.com/erlyaws/yaws"
+  },
+  "cpe:2.3:a:yiiframework:yii": {
+    "project": "yii",
+    "repository_url": "https://github.com/yiisoft/yii2"
+  },
+  "cpe:2.3:a:yt-dlp_project:yt-dlp": {
+    "project": "yt-dlp",
+    "repository_url": "https://github.com/yt-dlp/yt-dlp"
+  },
+  "cpe:2.3:a:yubico:pam-u2f": {
+    "project": "pam-u2f",
+    "repository_url": "https://github.com/yubico/pam-u2f"
+  },
+  "cpe:2.3:a:z.cash:zcash": {
+    "project": "zcash",
+    "repository_url": "https://github.com/zcash/zcash"
+  },
+  "cpe:2.3:a:zabbix:zabbix": {
+    "project": "zabbix",
+    "repository_url": "https://github.com/zabbix/zabbix"
+  },
+  "cpe:2.3:a:zeek:zeek": {
+    "project": "zeek",
+    "repository_url": "https://github.com/zeek/zeek"
+  },
+  "cpe:2.3:a:zeromq:libzmq": {
+    "project": "zeromq",
+    "repository_url": "https://github.com/zeromq/libzmq"
+  },
+  "cpe:2.3:a:zetetic:sqlcipher": {
+    "project": "sqlcipher",
+    "repository_url": "https://github.com/sqlcipher/sqlcipher"
+  },
+  "cpe:2.3:a:zettlr:zettlr": {
+    "project": "zettlr",
+    "repository_url": "https://github.com/zettlr/zettlr"
+  },
+  "cpe:2.3:a:zim-wiki:zim": {
+    "project": "zim",
+    "repository_url": "https://github.com/zim-desktop-wiki/zim-desktop-wiki"
+  },
+  "cpe:2.3:a:zlib:pigz": {
+    "project": "pigz",
+    "repository_url": "https://github.com/madler/pigz"
+  },
+  "cpe:2.3:a:zlib:zlib": {
+    "project": "zlib",
+    "repository_url": "https://github.com/madler/zlib"
+  },
+  "cpe:2.3:a:zlog_project:zlog": {
+    "project": "zlog",
+    "repository_url": "https://github.com/hardysimpson/zlog"
+  },
+  "cpe:2.3:a:znc:znc": {
+    "project": "znc",
+    "repository_url": "https://github.com/znc/znc"
+  },
+  "cpe:2.3:a:znuny:znuny": {
+    "project": "znuny",
+    "repository_url": "https://github.com/znuny/znuny"
+  },
+  "cpe:2.3:a:zoneminder:zoneminder": {
+    "project": "zoneminder",
+    "repository_url": "https://github.com/zoneminder/zoneminder"
+  },
+  "cpe:2.3:a:zulip:zulip_desktop": {
+    "project": "zulip-desktop",
+    "repository_url": "https://github.com/zulip/zulip-desktop"
+  },
+  "cpe:2.3:a:zulipchat:zulip_desktop": {
+    "project": "zulip-desktop",
+    "repository_url": "https://github.com/zulip/zulip-desktop"
+  },
+  "cpe:2.3:a:zyantific:zydis": {
+    "project": "zydis",
+    "repository_url": "https://github.com/zyantific/zydis"
+  },
+  "cpe:2.3:a:zziplib:zziplib": {
+    "project": "zziplib",
+    "repository_url": "https://github.com/gdraheim/zziplib"
+  },
+  "cpe:2.3:a:zziplib_project:zziplib": {
+    "project": "zziplib",
+    "repository_url": "https://github.com/gdraheim/zziplib"
+  }
+}

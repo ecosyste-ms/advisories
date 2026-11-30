@@ -68,6 +68,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100001) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "nvd_repository_links", force: :cascade do |t|
+    t.bigint "advisory_id", null: false
+    t.string "cve", null: false
+    t.string "product_cpe", null: false
+    t.string "repository_url", null: false
+    t.jsonb "configurations", null: false
+    t.index ["advisory_id", "product_cpe", "cve"], name: "idx_on_advisory_id_product_cpe_cve_2d9726938d", unique: true
+    t.index ["repository_url", "advisory_id"], name: "index_nvd_repository_links_on_repository_url_and_advisory_id"
+  end
+
   create_table "packages", force: :cascade do |t|
     t.integer "advisories_count", default: 0
     t.datetime "created_at", null: false
@@ -178,6 +188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100001) do
   end
 
   add_foreign_key "advisories", "sources"
+  add_foreign_key "nvd_repository_links", "advisories", on_delete: :cascade
   add_foreign_key "patch_bodies", "patches", column: "sha256", primary_key: "sha256", on_delete: :cascade
   add_foreign_key "patch_occurrences", "patch_releases"
   add_foreign_key "patch_occurrences", "patches"

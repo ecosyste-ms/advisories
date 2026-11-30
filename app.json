@@ -5,6 +5,10 @@
       "schedule": "30 2 * * *"
     },
     {
+      "command": "bundle exec rake nvd:sync_repository_links",
+      "schedule": "45 4 * * *"
+    },
+    {
       "command": "bundle exec rake advisories:sync",
       "schedule": "0 * * * *"
     },

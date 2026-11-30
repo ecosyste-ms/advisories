@@ -412,7 +412,7 @@ components:
           type: string
         affected_repository_urls:
           type: array
-          description: Repository URLs from OSV Git ranges. An empty array means no Git repositories were recorded.
+          description: Repository URLs from OSV Git ranges and reviewed SCANOSS mappings for products NVD identifies as vulnerable.
           items:
             type: string
         blast_radius:

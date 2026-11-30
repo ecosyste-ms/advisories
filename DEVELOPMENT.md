@@ -90,6 +90,8 @@ The OSV sync keeps the CPE product and repository from each Git range. After imp
 
 When a package also matches by repository, Related packages shows `cpe` as its classification. If the CPE match goes away, the next refresh restores the repository classification when that link still exists.
 
+Run `bundle exec rake nvd:sync_repository_links` after the SCANOSS import to link existing PostgreSQL advisories to `https://github.com/postgres/postgres`. The daily job refreshes those links at 04:45. It uses NVD configurations where PostgreSQL is marked vulnerable and retains their version bounds and platform conditions. Repository lookups include the reviewed upstream URL while package version lookups continue to use package advisory ranges.
+
 ### Downstream patches
 
 The daily jobs in `app.json` import the patches that Debian trixie, Ubuntu noble and Homebrew core apply on top of upstream source. Debian and Ubuntu patches come from the quilt series in each source package, including the security and updates pockets. Homebrew patches come from each formula's default `patch` declarations.

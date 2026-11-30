@@ -6,6 +6,7 @@ class Advisory < ApplicationRecord
   belongs_to :source
 
   has_many :related_packages, dependent: :delete_all
+  has_many :nvd_repository_links
   has_many :related_package_records, through: :related_packages, source: :package
 
   validates :uuid, presence: true, uniqueness: true
@@ -46,9 +47,13 @@ class Advisory < ApplicationRecord
   }
   scope :severity, ->(severity) { where(severity: severity) }
   scope :repository_url, ->(url) {
-    exact = where(repository_url: url)
     key = git_repository_key(url)
-    key ? exact.or(where('advisories.affected_repository_urls @> ARRAY[?]::varchar[]', key)) : exact
+    next where(repository_url: url) unless key
+
+    direct = unscoped.where(repository_url: url)
+      .or(unscoped.where('advisories.affected_repository_urls @> ARRAY[?]::varchar[]', key)).select(:id)
+    nvd = NvdRepositoryLink.joins(:advisory).where(repository_url: key, advisories: {withdrawn_at: nil}).select(:advisory_id)
+    where("advisories.id IN (#{direct.to_sql} UNION ALL #{nvd.to_sql})")
   }
   scope :source_kind, ->(source_kind) { joins(:source).where(sources: { kind: source_kind }) }
   scope :created_after, ->(created_at) { where('advisories.created_at > ?', created_at) }
@@ -79,6 +84,12 @@ class Advisory < ApplicationRecord
 
   def withdrawn?
     withdrawn_at.present?
+  end
+
+  def all_affected_repository_urls
+    urls = Array(affected_repository_urls)
+    return urls if withdrawn?
+    urls | nvd_repository_links.map(&:repository_url).uniq.sort
   end
 
   def self.sorted_for_listing(sort, direction)

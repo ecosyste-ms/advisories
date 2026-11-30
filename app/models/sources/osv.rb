@@ -39,18 +39,36 @@ module Sources
 
     def sync_export(export)
       index = modified_index(export)
-      return 0 if index.empty?
-      remove_missing_git_repositories(index) if export == 'GIT'
+      if index.empty?
+        Rails.logger.warn 'Skipping empty OSV GIT index' if export == 'GIT'
+        return 0
+      end
+      reconciled, complete = export == 'GIT' ? reconcile_missing_git_records(index) : [0, true]
       since = source.metadata.dig('osv_synced', export)&.then { |time| Time.iso8601(time) }
       pending = since ? index.take_while { |modified, _| modified > since } : index
-      return 0 if pending.empty?
+      return reconciled if pending.empty?
 
       records = if since && pending.size <= INCREMENTAL_LIMIT
         pending.reverse_each.lazy.map { |_, id| fetch_record(export, id) }
       else
         each_archive_record(export)
       end
-      known = source.advisories.pluck(:uuid, :id, :updated_at, Arel.sql('affected_repository_urls IS NOT NULL'))
+      count = import_records(records) + reconciled
+      # Bulk inserts skip the counter cache.
+      source.update_column(:advisories_count, source.advisories.count)
+      if complete
+        synced = source.metadata.fetch('osv_synced', {}).merge(export => index.first.first.iso8601(9))
+        source.update!(metadata: source.metadata.merge('osv_synced' => synced))
+      end
+      Rails.logger.info "Synced #{count} OSV advisories for #{export}"
+      count
+    rescue IOError, JSON::ParserError, ArgumentError => e
+      Rails.logger.error "OSV sync for #{export} stopped: #{e.class}: #{e.message}"
+      0
+    end
+
+    def import_records(records, scope: source.advisories)
+      known = scope.pluck(:uuid, :id, :updated_at, Arel.sql('affected_repository_urls IS NOT NULL'))
         .to_h { |uuid, id, updated_at, has_repos| [uuid, [id, updated_at, has_repos]] }
       count = 0
       enqueued = Set.new
@@ -63,15 +81,7 @@ module Sources
         enqueue_follow_up(saved, enqueued)
         count += saved.size
       end
-      # Bulk inserts skip the counter cache.
-      source.update_column(:advisories_count, source.advisories.count)
-      synced = source.metadata.fetch('osv_synced', {}).merge(export => index.first.first.iso8601(9))
-      source.update!(metadata: source.metadata.merge('osv_synced' => synced))
-      Rails.logger.info "Synced #{count} OSV advisories for #{export}"
       count
-    rescue IOError, JSON::ParserError, ArgumentError => e
-      Rails.logger.error "OSV sync for #{export} stopped: #{e.class}: #{e.message}"
-      0
     end
 
     # Newest first, as published.
@@ -87,16 +97,35 @@ module Sources
     end
 
     # Removing the last GIT range also removes the ID from this export's change index.
-    def remove_missing_git_repositories(index)
-      linked = source.advisories.where.not(affected_repository_urls: nil)
+    def reconcile_missing_git_records(index)
+      linked = source.advisories.where.not(affected_repository_urls: nil).pluck(:uuid)
       present = index.map { |_, id| advisory_uuid(id) }
-      missing = linked.where('updated_at <= ?', index.first.first).pluck(:uuid) - present
-      missing.each_slice(BATCH_SIZE) do |ids|
-        linked.where(uuid: ids).update_all(
-          "affected_repository_urls = NULL, repository_url = NULL, " \
-          "withdrawn_at = CASE WHEN packages = '[]'::jsonb THEN COALESCE(withdrawn_at, CURRENT_TIMESTAMP) ELSE withdrawn_at END"
-        )
+      missing = linked - present
+      return [0, true] if missing.empty?
+      if missing.size > [1, linked.size * 0.05].max
+        Rails.logger.warn "Skipping OSV GIT removals: #{missing.size} of #{linked.size} linked advisories missing from index"
+        return [0, false]
       end
+
+      records = missing.lazy.filter_map { |uuid| fetch_missing_record(uuid) }
+      candidates = source.advisories.where(uuid: missing)
+      count = import_records(records, scope: candidates)
+      # A partial index can omit new revisions older than its newest entry.
+      [count, !candidates.where.not(affected_repository_urls: nil).exists?]
+    end
+
+    def fetch_missing_record(uuid)
+      id = uuid.sub(/\AOSV-(?=EEF-|CPANSA-)/, '')
+      url = "https://api.osv.dev/v1/vulns/#{URI.encode_uri_component(id)}"
+      record = JSON.parse(@http.get(url, limit: RECORD_LIMIT), symbolize_names: true)
+      unless record.is_a?(Hash) && record[:id] == id && record[:modified].is_a?(String) &&
+          (record[:affected].is_a?(Array) || record[:withdrawn].present?)
+        raise IOError, "Incomplete OSV record for #{id}"
+      end
+      record
+    rescue IOError, JSON::ParserError => e
+      Rails.logger.warn "Could not confirm OSV GIT change for #{id}: #{e.message}"
+      nil
     end
 
     def each_archive_record(export)
@@ -128,7 +157,7 @@ module Sources
     end
 
     # Inserts new advisories in one statement and updates changed ones.
-    # Returns [uuid, package keys, whether it names a repository] for each advisory written.
+    # Returns the UUID, package keys and whether to enqueue a related-package sync.
     def save_batch(batch, known)
       batch = batch.reject do |advisory|
         next unless (stored = known[advisory[:uuid]])
@@ -168,8 +197,7 @@ module Sources
       source.advisories.where(uuid: uuids).find_each(&:cache_affected_versions!)
     end
 
-    # A stored advisory that no longer names a tracked package is marked withdrawn,
-    # at OSV's withdrawal time when it gives one. Always returns nil.
+    # Withdraw records that no longer name a tracked package or Git repository.
     def retire(osv, known)
       id, stored_at = known[advisory_uuid(osv[:id])]
       modified = Time.iso8601(osv[:modified])

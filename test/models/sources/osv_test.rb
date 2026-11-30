@@ -171,9 +171,56 @@ class OsvSourceTest < ActiveSupport::TestCase
     remaining = changed.merge(id: 'GIT-other', modified: '2026-11-21T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: second }] }])
     publish('GIT', [remaining])
     stub_request(:get, "#{BASE}/GIT/#{remaining[:id]}.json").to_return(body: remaining.to_json)
+    canonical = stub_request(:get, "https://api.osv.dev/v1/vulns/#{git[:id]}")
+    canonical.to_return(body: changed.to_json)
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+
+    publish('GIT', [remaining, changed])
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+    assert_requested canonical, times: 1
+
+    publish('GIT', [remaining])
+    canonical.to_return(status: 404)
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+
+    removal = changed.merge(modified: '2026-11-22T00:00:00Z', affected: [])
+    canonical.to_return(body: removal.to_json)
     @osv.sync_advisories
     assert_empty Advisory.repository_url(third)
     assert_predicate advisory.reload, :withdrawn?
+    assert_equal Time.iso8601(removal[:modified]), advisory.updated_at
+
+    restored = changed.merge(modified: '2026-11-23T00:00:00Z')
+    publish('GIT', [restored, remaining])
+    stub_request(:get, "#{BASE}/GIT/#{git[:id]}.json").to_return(body: restored.to_json)
+    @osv.sync_advisories
+    assert_equal [advisory], Advisory.repository_url(third)
+    assert_not advisory.reload.withdrawn?
+  end
+
+  test 'a large gap in the Git index leaves linked advisories intact' do
+    records = 3.times.map do |i|
+      record("GIT-#{i}", '2026-11-19T10:30:06Z', affected: [{ ranges: [{ type: 'GIT', repo: "https://gitlab.com/group/repo#{i}" }] }])
+    end
+    publish('GIT', records)
+    @osv.sync_advisories
+    watermark = @source.reload.metadata.dig('osv_synced', 'GIT')
+    latest = records.first.merge(modified: '2026-11-21T10:30:06Z')
+    publish('GIT', [latest])
+    stub_request(:get, "#{BASE}/GIT/#{latest[:id]}.json").to_return(body: latest.to_json)
+    @osv.sync_advisories
+    assert_equal watermark, @source.reload.metadata.dig('osv_synced', 'GIT')
+    omitted = records.last.merge(modified: '2026-11-20T10:30:06Z', summary: 'Revised while absent')
+    publish('GIT', [latest, records.second, omitted])
+    stub_request(:get, "#{BASE}/GIT/#{omitted[:id]}.json").to_return(body: omitted.to_json)
+    @osv.sync_advisories
+
+    assert_equal omitted[:summary], @source.advisories.find_by!(uuid: omitted[:id]).title
+    assert_equal 3, @source.advisories.not_withdrawn.where.not(affected_repository_urls: nil).count
+    assert_not_requested :get, %r{https://api\.osv\.dev/}
   end
 
   test 'an OSV mirror of an EEF record keeps the native advisory addressable' do

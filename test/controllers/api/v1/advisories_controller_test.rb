@@ -82,11 +82,49 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
       get lookup_api_v1_advisories_url, params: { repository_url: repo }, as: :json
       assert_response :success
       assert_equal [id], response.parsed_body.pluck('uuid')
+      assert_equal repos, response.parsed_body.sole['affected_repository_urls']
     end
     get lookup_api_v1_advisories_url, params: { repository_url: 'https://github.com/nginx/other' }, as: :json
     assert_empty response.parsed_body
     get osv_vuln_url(id), as: :json
     assert_equal original.uuid, response.parsed_body['id']
+  end
+
+  test 'repository lookup normalizes supported repository roots and preserves nested paths' do
+    repos = %w[https://gitlab.com/group/project https://codeberg.org/group/project https://bitbucket.org/group/project]
+    nested = 'https://gitlab.com/Group/Subgroup/Nested.git'
+    advisory = create(:advisory, affected_repository_urls: repos + [nested])
+    repos.each do |repo|
+      get lookup_api_v1_advisories_url, params: { repository_url: repo.sub('group', 'Group') + '.git' }, as: :json
+      assert_response :success
+      assert_equal [advisory.uuid], response.parsed_body.pluck('uuid')
+    end
+    [repos.first + '/tree/main', nested.downcase].each do |path|
+      get lookup_api_v1_advisories_url, params: { repository_url: path }, as: :json
+      assert_empty response.parsed_body
+    end
+    get lookup_api_v1_advisories_url, params: { repository_url: nested }, as: :json
+    assert_equal [advisory.uuid], response.parsed_body.pluck('uuid')
+  end
+
+  test 'updated_after includes a confirmed Git removal' do
+    source = create(:source, kind: 'osv')
+    id = 'EEF-TEST'
+    before = 2.days.ago.utc.change(usec: 0)
+    advisory = create(:advisory, source: source, uuid: "OSV-#{id}", packages: [], updated_at: before,
+      affected_repository_urls: ['https://github.com/erlang/otp'])
+    source.update!(metadata: { 'osv_synced' => { 'GIT' => before.iso8601 } })
+    %w[Debian Ubuntu opam].each { |export| stub_request(:get, "#{Sources::Osv::BASE_URL}/#{export}/modified_id.csv").to_return(body: '') }
+    stub_request(:get, "#{Sources::Osv::BASE_URL}/GIT/modified_id.csv").to_return(body: "#{before.iso8601},GIT-other\n")
+    stub_request(:get, "https://api.osv.dev/v1/vulns/#{id}").to_return(body: {id: id, modified: 1.day.ago.iso8601, affected: []}.to_json)
+
+    source.sync_advisories
+    get api_v1_advisories_url, params: { updated_after: before.iso8601 }, as: :json
+    assert_response :success
+    row = response.parsed_body.find { |item| item['uuid'] == advisory.uuid }
+    assert row
+    assert row['withdrawn_at']
+    assert_equal [], row['affected_repository_urls']
   end
 
   test "should get index" do

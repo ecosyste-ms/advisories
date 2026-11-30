@@ -69,7 +69,7 @@ class Advisory < ApplicationRecord
 
   def self.git_repository_key(url)
     return unless url.is_a?(String) && url.present?
-    return url unless url.match?(%r{\A(?:https?|git)://(?:www\.)?github\.com/[^/?#]+/[^/?#]+/?\z}i)
+    return url unless url.match?(%r{\A(?:https?|git)://[^/?#]+/[^/?#]+/[^/?#]+/?\z}i)
 
     PatchIndex::Repository.normalize(url) || url
   end

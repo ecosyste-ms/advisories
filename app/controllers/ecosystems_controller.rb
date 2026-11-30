@@ -72,7 +72,11 @@ class EcosystemsController < ApplicationController
     scope = scope.sorted_for_listing(params[:sort], params[:order])
 
     @pagy, @advisories = pagy(scope.includes(:source))
-    load_related_packages_for_page unless @match == 'direct'
+    if request.format.atom?
+      render "advisories/feed"
+    elsif @match != 'direct'
+      load_related_packages_for_page
+    end
   end
 
   def packages
@@ -93,15 +97,23 @@ class EcosystemsController < ApplicationController
   def package
     @ecosystem = params[:ecosystem_id]
     @package_name = params[:package_name]
+    # The wildcard route includes the extension in the package name.
+    if request.format.atom? && params[:format].blank? && !request.accepts.include?(Mime[:atom])
+      request.format = :html
+      self.formats = [:html]
+    end
     @registry = Registry.find_by_ecosystem(@ecosystem)
     @package = Package.find_by_identity(@ecosystem, @package_name)
     @patches_tab = params[:tab] == 'patches'
     if @patches_tab
+      return head :not_acceptable if request.format.atom?
+
       load_package_patches
     else
       load_package_advisories
     end
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
+    render "advisories/feed" if request.format.atom?
   rescue Advisory::InvalidVersionFilter => error
     render plain: error.message, status: :bad_request
   end

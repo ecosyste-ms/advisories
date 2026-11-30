@@ -1,3 +1,4 @@
+<% content_for :head, auto_discovery_link_tag(:atom, advisory_listing_url(format: :atom), title: advisory_feed_title) %>
 <% @meta_description = "Browse all Security Advisories #{params[:severity].try(:humanize)} #{params[:ecosystem]} #{params[:package_name]} #{params[:repository_url]} #{params[:source]}" %>
 
 <div class="container">

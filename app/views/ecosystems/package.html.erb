@@ -1,3 +1,4 @@
+<% content_for :head, auto_discovery_link_tag(:atom, advisory_listing_url(format: :atom), title: advisory_feed_title) unless @patches_tab %>
 <% @meta_title = "#{@package_name} #{@patches_tab ? 'Patches' : 'Security Advisories'} - #{@ecosystem.humanize}" %>
 <% if @package&.description.present? %>
   <% @meta_description = "Security advisories for #{@package_name} (#{@ecosystem}): #{@package.description.truncate(120)}" %>

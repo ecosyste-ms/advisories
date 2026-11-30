@@ -3,20 +3,21 @@ class AdvisoriesController < ApplicationController
 
   def index
     # Redirect to new ecosystem and package routes
+    feed_format = :atom if request.format.atom?
     package_name = params[:package_name] || params[:name]
 
     if params[:ecosystem].present? && package_name.present?
-      redirect_to ecosystem_package_path(params[:ecosystem], package_name, version: params[:version]), status: :moved_permanently
+      redirect_to ecosystem_package_path(params[:ecosystem], package_name, version: params[:version], format: feed_format), status: :moved_permanently
       return
     elsif params[:ecosystem].present?
-      redirect_to ecosystem_path(params[:ecosystem]), status: :moved_permanently
+      redirect_to ecosystem_path(params[:ecosystem], format: feed_format), status: :moved_permanently
       return
     elsif package_name.present?
       # Look up package by name only
       packages = Package.named(package_name).select('DISTINCT ecosystem').limit(2).to_a
       if packages.length == 1
         package = Package.find_by_identity(packages.first.ecosystem, package_name)
-        redirect_to ecosystem_package_path(package.ecosystem, package.name, version: params[:version]), status: :moved_permanently
+        redirect_to ecosystem_package_path(package.ecosystem, package.name, version: params[:version], format: feed_format), status: :moved_permanently
         return
       end
     end
@@ -55,6 +56,7 @@ class AdvisoriesController < ApplicationController
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
 
     @pagy, @advisories = pagy(scope.includes(:source))
+    render "advisories/feed" if request.format.atom?
   end
 
   def recent_advisories_data

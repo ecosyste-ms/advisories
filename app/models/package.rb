@@ -225,7 +225,7 @@ class Package < ApplicationRecord
 
   def sort_versions_with_originals(versions)
     if (scheme = SCHEMES[ecosystem])
-      return versions.select { |v| Vers.clean(v, scheme) }.sort { |a, b| Vers.compare_with_scheme(a, b, scheme) }
+      return build_version_map(versions, ecosystem).sort { |(_, a), (_, b)| Vers.compare_with_scheme(a, b, scheme) }.map(&:first)
     end
 
     version_map = {}

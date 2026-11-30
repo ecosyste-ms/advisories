@@ -185,6 +185,7 @@ class Package < ApplicationRecord
 
     original_fixed = version_map.keys - affected_originals
     # A hyphen marks a pre-release in a registry version, and the revision in a distribution one.
+    original_fixed = original_fixed.reject { |v| Vers.prerelease?(v, 'pub') } if ecosystem == 'julia'
     original_fixed = original_fixed.reject { |v| v.include?('-') } unless SCHEMES.key?(ecosystem)
 
     sort_versions_with_originals original_fixed
@@ -224,7 +225,7 @@ class Package < ApplicationRecord
 
   def sort_versions_with_originals(versions)
     if (scheme = SCHEMES[ecosystem])
-      return versions.select { |v| Vers.clean(v, scheme) }.sort { |a, b| Vers.compare_with_scheme(a, b, scheme) }
+      return build_version_map(versions, ecosystem).sort { |(_, a), (_, b)| Vers.compare_with_scheme(a, b, scheme) }.map(&:first)
     end
 
     version_map = {}

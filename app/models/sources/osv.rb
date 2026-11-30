@@ -6,10 +6,13 @@ module Sources
     # A distribution's export covers every release. Only packages in the listed
     # OSV ecosystem are kept, stored under the ecosystem it maps to.
     EXPORTS = {
+      'CRAN' => { 'CRAN' => 'cran' },
       'Debian' => { 'Debian:13' => 'debian' },
       'Alpine' => { "Alpine:v#{Registry::ALPINE_RELEASE}" => 'alpine' },
       'Ubuntu' => { 'Ubuntu:24.04:LTS' => 'ubuntu' },
+      'Julia' => { 'Julia' => 'julia' },
       'opam' => { 'opam' => 'opam' },
+      'Hackage' => { 'Hackage' => 'hackage' },
       'GIT' => {}
     }.freeze
     PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze
@@ -323,14 +326,16 @@ module Sources
         versions = (entry[:ranges] || []).flat_map { |range| version_ranges(range) }
         next if versions.empty?
 
-        package = packages[[ecosystem, name]] ||= { ecosystem: ecosystem, package_name: name, versions: [] }
+        uuid = ecosystem == 'julia' ? PurlParser.parse(entry.dig(:package, :purl))&.dig(:uuid) : nil
+        package = packages[[ecosystem, name, uuid]] ||= { ecosystem: ecosystem, package_name: name, versions: [] }
+        package[:uuid] = uuid if uuid
         package[:versions] |= versions
       end.values
     end
 
     # The per-version lists are ignored: the ranges say the same thing in a fraction of the size.
     def version_ranges(range)
-      return [] unless range[:type] == 'ECOSYSTEM'
+      return [] unless %w[ECOSYSTEM SEMVER].include?(range[:type])
 
       introduced = nil
       ranges = []

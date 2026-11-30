@@ -93,9 +93,13 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       end
 
       scope = if parsed_purl[:version].present?
-        Advisory.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version])
+        Advisory.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version], package_uuid: parsed_purl[:uuid])
       else
         Advisory.for_package_or_cpe_match(parsed_purl[:ecosystem], parsed_purl[:package_name])
+      end
+      if parsed_purl[:uuid] && parsed_purl[:version].blank?
+        identity = parsed_purl.slice(:ecosystem, :package_name, :uuid)
+        scope = scope.where('packages @> ?::jsonb', [identity].to_json)
       end
       @purl = purl
     elsif repository_url.present?

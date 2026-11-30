@@ -72,6 +72,12 @@ The first run downloads the full Debian and Ubuntu archives, about 900 MB togeth
 
 The same source imports OSV's opam advisories, which the OCaml security team publishes. opam versions are compared with Debian ordering, which is the algorithm opam uses, and an advisory takes its repository from the git range OSV records for it.
 
+Julia advisories include upstream CVE identifiers and fixes for binary packages such as `Gettext_jll`. Version lookups distinguish rebuilds such as `0.20.1+0` and `0.20.1+1`.
+
+Hackage advisories use Haskell package versions. A version lookup compares every numeric component, including the fourth component in releases such as `0.2.21.1`.
+
+CRAN advisories keep R package versions as published. Version lookups treat dots and hyphens as numeric component separators, so `0.1-8` and `0.1.8` match the same range.
+
 Alpine package lookups cover source packages in Alpine 3.23. The importer reads that release from Alpine’s OSV export and compares package revisions using apk ordering. Use `ecosystem=alpine` or a PURL such as `pkg:apk/alpine/rsyslog`.
 
 ### CPE mappings

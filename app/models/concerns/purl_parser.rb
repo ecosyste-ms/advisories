@@ -6,10 +6,12 @@ class PurlParser
     'pypi' => 'pypi', 
     'cran' => 'cran',
     'gem' => 'rubygems',
+    'hackage' => 'hackage',
     'maven' => 'maven',
     'nuget' => 'nuget',
     'golang' => 'go',
     'go' => 'go',
+    'julia' => 'julia',
     'cargo' => 'cargo',
     'opam' => 'opam'
   }.freeze
@@ -27,13 +29,15 @@ class PurlParser
       separator = ecosystem == 'maven' ? ':' : '/'
       package_name = distribution ? parsed.name : [parsed.namespace.presence, parsed.name].compact.join(separator)
 
-      {
+      result = {
         ecosystem: ecosystem,
         package_name: package_name,
         namespace: parsed.namespace,
         version: parsed.version,
         original_purl: purl_string
       }
+      result[:uuid] = parsed.qualifiers['uuid'].downcase if ecosystem == 'julia' && parsed.qualifiers&.key?('uuid')
+      result
     rescue => e
       Rails.logger.warn "Failed to parse PURL '#{purl_string}': #{e.message}"
       nil

@@ -1,5 +1,5 @@
 class Api::V1::AdvisoriesController < Api::V1::ApplicationController
-  rescue_from Advisory::InvalidVersionFilter do |error|
+  rescue_from Advisory::InvalidVersionFilter, CpeMapping::InvalidName do |error|
     render json: { error: error.message }, status: :bad_request
   end
 
@@ -79,8 +79,8 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     purl = params[:purl]
     repository_url = params[:repository_url]
 
-    if purl.blank? && repository_url.blank?
-      render json: { error: 'purl or repository_url parameter is required' }, status: :bad_request
+    if purl.blank? && repository_url.blank? && params[:cpe].nil?
+      render json: { error: 'purl, repository_url or cpe parameter is required' }, status: :bad_request
       return
     end
 
@@ -97,8 +97,10 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
         scope = scope.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version])
       end
       @purl = purl
-    else
+    elsif repository_url.present?
       scope = Advisory.repository_url(repository_url)
+    else
+      scope = CpeMapping.advisories_for(params[:cpe])
     end
 
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour

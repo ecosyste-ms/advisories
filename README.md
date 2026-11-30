@@ -8,6 +8,13 @@ This project is part of [Ecosyste.ms](https://ecosyste.ms): Tools and open datas
 
 Documentation for the REST API is available here: [https://advisories.ecosyste.ms/docs](https://advisories.ecosyste.ms/docs)
 
+To look up advisories for a product version, pass its CPE to `GET /api/v1/advisories/lookup`. This example looks up Argo Workflows 4.0.6 in the Go ecosystem.
+
+```sh
+curl --get https://advisories.ecosyste.ms/api/v1/advisories/lookup \
+  --data-urlencode 'cpe=cpe:2.3:a:argoproj:argo_workflows:4.0.6:*:*:*:*:go:*:*'
+```
+
 The default rate limit for the API is 5000/req per hour based on your IP address, get in contact if you need to increase your rate limit.
 
 ## OSV API

@@ -1,6 +1,10 @@
 {
   "cron": [
     {
+      "command": "bundle exec rake cpe_mappings:sync",
+      "schedule": "30 2 * * *"
+    },
+    {
       "command": "bundle exec rake advisories:sync",
       "schedule": "0 * * * *"
     },

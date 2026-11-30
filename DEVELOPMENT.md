@@ -72,6 +72,12 @@ The first run downloads the full Debian and Ubuntu archives, about 900 MB togeth
 
 The same source imports OSV's opam advisories, which the OCaml security team publishes. opam versions are compared with Debian ordering, which is the algorithm opam uses, and an advisory takes its repository from the git range OSV records for it.
 
+### CPE mappings
+
+After running the database migration, run `bundle exec rake cpe_mappings:sync` to populate the lookup table. The task downloads the SCANOSS `purl2cpe.db.zip` snapshot and stores the distinct PURLs for each CPE product in PostgreSQL. At lookup time the API checks the requested version against advisory ranges.
+
+The daily job in `app.json` runs the same task. If an import fails, lookups continue to use the previous mappings.
+
 ### Downstream patches
 
 The daily jobs in `app.json` import the patches that Debian trixie, Ubuntu noble and Homebrew core apply on top of upstream source. Debian and Ubuntu patches come from the quilt series in each source package, including the security and updates pockets. Homebrew patches come from each formula's default `patch` declarations.

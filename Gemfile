@@ -13,6 +13,7 @@ gem "secure_headers"
 gem "sprockets-rails"
 gem "ffi", require: false
 gem "pg"
+gem "sqlite3", require: false
 gem "puma", "~> 8.0"
 gem "puma_worker_killer"
 gem "jbuilder"

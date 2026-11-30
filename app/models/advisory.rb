@@ -480,9 +480,11 @@ class Advisory < ApplicationRecord
   MATCH_KIND_ORDER = %w[repo_fork likely_fork repackage cpe].freeze
 
   def self.for_package_or_cpe_match(ecosystem, name)
+    direct = for_package(ecosystem, name).select(:id)
     packages = Package.for_identities([[ecosystem, name]])
-    links = RelatedPackage.where(match_kind: 'cpe', package_id: packages.select(:id))
-    for_package(ecosystem, name).or(not_withdrawn.where(id: links.select(:advisory_id)))
+    linked = RelatedPackage.joins(:advisory).merge(not_withdrawn)
+      .where(match_kind: 'cpe', package_id: packages.select(:id)).select(:advisory_id)
+    where("advisories.id IN (#{direct.to_sql} UNION ALL #{linked.to_sql})")
   end
 
   def classified_related_packages

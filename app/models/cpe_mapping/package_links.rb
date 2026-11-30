@@ -3,6 +3,9 @@ class CpeMapping::PackageLinks
     @repositories = {}
     @package_ids = {}
     @connection = EcosystemsFaradayClient.build
+    @connection.options.open_timeout = 10
+    @connection.options.timeout = 30
+    @registry_requests = 0
   end
 
   def sync
@@ -21,6 +24,7 @@ class CpeMapping::PackageLinks
         reconcile(advisory, candidates) if candidates.any? || existing.include?(advisory.id)
       end
     end
+    Rails.logger.info "CPE package linking checked #{@repositories.size} distinct packages and made #{@registry_requests} registry lookups"
   end
 
   def direct_packages(batch)
@@ -41,7 +45,8 @@ class CpeMapping::PackageLinks
 
     (advisory.osv_cpe_repositories || {}).each do |product, repositories|
       purls = mappings.fetch(product, [])
-      matching = repositories & purls.filter_map { |purl| CpeMapping.repository_from_purl(purl) }
+      observed = repositories.filter_map { |url| CpeMapping.repository_key(url) }
+      matching = observed & purls.filter_map { |purl| CpeMapping.repository_from_purl(purl) }
       next if matching.empty?
       purls.each do |purl|
         next if purl.include?('?') || purl.include?('#')
@@ -63,7 +68,7 @@ class CpeMapping::PackageLinks
         id = Package.find_by_identity(*key)&.id
         keep << id if id
       elsif repositories.include?(repo)
-        verified << (@package_ids[key] ||= Package.find_or_create_by_identity(*key).id)
+        verified << (@package_ids[key] ||= synced_package_id(key))
       end
     end
 
@@ -84,21 +89,35 @@ class CpeMapping::PackageLinks
     end
   end
 
+  def synced_package_id(key)
+    package = Package.find_or_create_by_identity(*key)
+    package.sync_async unless package.last_synced_at && package.last_synced_at > 1.day.ago
+    package.id
+  end
+
   def published_repository(key)
     package = Package.find_by_identity(*key) || Package.new(ecosystem: key.first, name: key.last)
     if package.last_synced_at && package.last_synced_at > 1.day.ago
-      return Advisory.git_repository_key(package.repository_url)
+      return CpeMapping.repository_key(package.repository_url)
     end
     return :unavailable unless package.registry
 
-    response = @connection.get("/api/v1#{package.escaped_registry_package_path}")
-    return if response.status == 404 || response.status == 410
+    path = "/api/v1#{package.escaped_registry_package_path}"
+    missing_key = ['cpe-missing-package', path]
+    return if Rails.cache.read(missing_key)
+
+    @registry_requests += 1
+    response = @connection.get(path)
+    if response.status == 404 || response.status == 410
+      Rails.cache.write(missing_key, true, expires_in: 2.days)
+      return
+    end
     unless response.success? && response.body.is_a?(Hash) && response.body['name'].present?
       Rails.logger.warn "Could not verify repository for #{key.join('/')}: HTTP #{response.status}"
       return :unavailable
     end
     return unless Package.identity_key(response.body['ecosystem'].to_s, response.body['name']) == key
-    Advisory.git_repository_key(response.body['repository_url'])
+    CpeMapping.repository_key(response.body['repository_url'])
   rescue Faraday::Error => error
     Rails.logger.warn "Could not verify repository for #{key.join('/')}: #{error.message}"
     :unavailable

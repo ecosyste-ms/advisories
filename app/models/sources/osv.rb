@@ -48,12 +48,14 @@ module Sources
       complete = true
       if export == 'GIT'
         linked = source.advisories.where.not(affected_repository_urls: nil)
-          .pluck(:uuid, Arel.sql('CASE WHEN osv_cpe_repositories IS NOT NULL THEN updated_at END')).to_h
+          .pluck(:uuid, :updated_at, Arel.sql('osv_cpe_repositories IS NULL'))
+          .to_h { |uuid, updated_at, needs_backfill| [uuid, [updated_at, needs_backfill]] }
         reconciled, complete = reconcile_missing_git_records(index, linked.keys)
         # An entry can return to the index with a revision older than the checkpoint.
         pending = index.select do |modified, id|
-          stored = linked[advisory_uuid(id)]
-          stored.nil? || stored < modified.floor(6)
+          stored, needs_backfill = linked[advisory_uuid(id)]
+          revision = modified.floor(6)
+          stored.nil? || stored < revision || (needs_backfill && stored == revision)
         end
       else
         pending = since ? index.take_while { |modified, _| modified > since } : index
@@ -276,7 +278,8 @@ module Sources
       return if ranges.empty?
 
       ranges.each_with_object({}) do |range, products|
-        details = range[:database_specific] || {}
+        details = range[:database_specific]
+        next unless details.is_a?(Hash)
         names = Array(details[:extracted_events]).filter_map { |event| event[:cpe] if event.is_a?(Hash) }
         names << details[:cpe] if details[:cpe]
         names.each do |name|

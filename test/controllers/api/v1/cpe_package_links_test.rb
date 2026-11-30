@@ -17,7 +17,8 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     @modified = '2025-06-18T16:15:28Z'
     stub_request(:get, "#{base}/GIT/modified_id.csv").to_return(body: "#{@modified},#{ID}\n")
     @range = { type: 'GIT', repo: REPO, database_specific: { extracted_events: [{ cpe: "#{PRODUCT}:*:*:*:*:*:rust:*:*" }] } }
-    @metadata = stub_request(:get, METADATA).to_return(body: {name: 'quiche', ecosystem: 'cargo', repository_url: REPO}.to_json,
+    @metadata = stub_request(:get, METADATA).to_return(body: {name: 'quiche', ecosystem: 'cargo', repository_url: REPO,
+      latest_release_number: '0.24.3', registry_url: 'https://crates.io/crates/quiche'}.to_json,
       headers: {'Content-Type' => 'application/json'})
   end
 
@@ -40,7 +41,9 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     assert_equal({ PRODUCT => [REPO] }, advisory.osv_cpe_repositories)
     assert_equal ['quiche', 'cpe', 'pkg:cargo/quiche'], refresh.sole.values_at('name', 'match_kind', 'purl')
     assert_empty advisory.reload.packages
-    assert_requested @metadata, times: 1
+    assert_equal '0.24.3', Package.find_by_identity('cargo', 'quiche').latest_release_number
+    assert_equal 'https://crates.io/crates/quiche', refresh.sole['registry_url']
+    assert_requested @metadata, times: 2
     get ecosystem_package_path('cargo', 'quiche')
     assert_response :success
     assert_select "a[href=?]", advisory_path(advisory)
@@ -50,6 +53,7 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
 
     advisory.sync_related_packages
+    travel 2.days
     @metadata.to_return(status: 503)
     assert_equal ['quiche'], refresh.pluck('name')
     duplicate = create(:advisory, identifiers: ['GHSA-2v9p-3p3h-w56j'], packages: [{ecosystem: 'cargo', package_name: 'quiche'}])
@@ -68,6 +72,7 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     advisory = import([@range])
     create(:related_package, advisory: advisory, match_kind: 'repackage')
     assert_includes refresh.pluck('match_kind'), 'cpe'
+    travel 2.days
     @metadata.to_return(body: {name: 'quiche', ecosystem: 'cargo', repository_url: 'https://github.com/other/project'}.to_json,
       headers: {'Content-Type' => 'application/json'})
     assert_equal ['repackage'], refresh.pluck('match_kind')
@@ -83,6 +88,75 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     assert_equal ['quiche'], refresh.pluck('name')
   end
 
+  test 'an older OSV revision is not downloaded to backfill a newer local record' do
+    advisory = import([@range])
+    advisory.update_columns(osv_cpe_repositories: nil, updated_at: Time.iso8601(@modified) + 1.second)
+    2.times { @source.sync_advisories }
+    assert_requested :get, "#{Sources::Osv::BASE_URL}/GIT/#{ID}.json", times: 1
+    assert_nil advisory.reload.osv_cpe_repositories
+  end
+
+  test 'a range-level CPE matches the same GitLab subgroup in OSV and registry URLs' do
+    CpeMapping.find(PRODUCT).update!(purls: ['pkg:gitlab/group/libs/quiche', 'pkg:cargo/quiche'])
+    stub_request(:get, METADATA).to_return(body: {name: 'quiche', ecosystem: 'cargo', repository_url: 'https://gitlab.com/GROUP/Libs/Quiche/'}.to_json,
+      headers: {'Content-Type' => 'application/json'})
+    import([@range.merge(repo: 'https://gitlab.com/Group/Libs/Quiche.git', database_specific: {cpe: "#{PRODUCT}:*:*:*:*:*:*:*:*"})])
+    assert_equal ['quiche'], refresh.pluck('name')
+    assert_equal ['quiche'], refresh.pluck('name')
+  end
+
+  test 'the lookup excludes a withdrawn CPE link before the next refresh' do
+    advisory = import([@range])
+    assert_equal ['quiche'], refresh.pluck('name')
+    advisory.update_column(:withdrawn_at, Time.current)
+    get lookup_api_v1_advisories_url, params: {purl: 'pkg:cargo/quiche'}, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+  end
+
+  test 'confirmed missing packages and registry identity mismatches remove stale links' do
+    advisory = import([@range])
+    pkg = create(:package, ecosystem: 'cargo', name: 'quiche')
+    [404, 410, 200].each do |status|
+      create(:related_package, advisory: advisory, package: pkg, match_kind: 'cpe', repo_package_count: nil)
+      stub_request(:get, METADATA).to_return(status: status, body: {ecosystem: 'cargo', name: 'other', repository_url: REPO}.to_json,
+        headers: {'Content-Type' => 'application/json'})
+      assert_empty refresh
+    end
+  end
+
+  test 'the advisory page revalidates when a CPE match is added or removed' do
+    advisory = import([@range])
+    get advisory_url(advisory)
+    original = response.headers.fetch('ETag')
+    refresh
+    get advisory_url(advisory), headers: {'If-None-Match' => original}
+    assert_response :success
+    assert_select 'td', '0.24.3'
+    linked = response.headers.fetch('ETag')
+    get advisory_url(advisory), headers: {'If-None-Match' => linked}
+    assert_response :not_modified
+    CpeMapping.find(PRODUCT).update!(purls: [])
+    refresh
+    get advisory_url(advisory), headers: {'If-None-Match' => linked}
+    assert_response :success
+    assert_select 'td', {text: '0.24.3', count: 0}
+  end
+
+  test 'registry outages retry and confirmed missing packages expire from the shared cache' do
+    import([@range])
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    metadata = stub_request(:get, METADATA).to_return(status: 503).then.to_return(status: 404)
+    assert_empty refresh
+    assert_empty refresh
+    travel 1.day
+    assert_empty refresh
+    assert_requested metadata, times: 2
+    travel 2.days
+    assert_empty refresh
+    assert_requested metadata, times: 3
+  end
+
   test 'a package matched by both sources keeps its repository link after losing the CPE match' do
     advisory = import([@range])
     pkg = create(:package, ecosystem: 'cargo', name: 'quiche')
@@ -91,5 +165,16 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     CpeMapping.find(PRODUCT).update!(purls: [])
     assert_equal ['unknown'], refresh.pluck('match_kind')
     assert_equal 3, link.reload.repo_package_count
+  end
+
+  test 'losing both the repository listing and CPE mapping removes an overlapping link' do
+    advisory = import([@range])
+    pkg = create(:package, ecosystem: 'cargo', name: 'quiche')
+    link = create(:related_package, advisory: advisory, package: pkg, match_kind: 'unknown', repo_package_count: 3)
+    assert_equal ['cpe'], refresh.pluck('match_kind')
+    advisory.sync_related_packages
+    assert_nil link.reload.repo_package_count
+    CpeMapping.find(PRODUCT).update!(purls: [])
+    assert_empty refresh
   end
 end

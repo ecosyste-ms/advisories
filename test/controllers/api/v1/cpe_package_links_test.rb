@@ -13,7 +13,7 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     create(:registry, ecosystem: 'cargo', name: 'crates.io')
     CpeMapping.upsert({ product_cpe: PRODUCT, purls: ['pkg:github/cloudflare/quiche', 'pkg:cargo/quiche'] }, unique_by: :product_cpe)
     base = Sources::Osv::BASE_URL
-    %w[Debian Ubuntu opam].each { |export| stub_request(:get, "#{base}/#{export}/modified_id.csv").to_return(body: '') }
+    Sources::Osv::EXPORTS.each_key { |export| stub_request(:get, "#{base}/#{export}/modified_id.csv").to_return(body: '') }
     @modified = '2025-06-18T16:15:28Z'
     stub_request(:get, "#{base}/GIT/modified_id.csv").to_return(body: "#{@modified},#{ID}\n")
     @range = { type: 'GIT', repo: REPO, database_specific: { extracted_events: [{ cpe: "#{PRODUCT}:*:*:*:*:*:rust:*:*" }] } }

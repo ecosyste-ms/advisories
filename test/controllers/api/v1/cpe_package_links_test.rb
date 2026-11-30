@@ -114,6 +114,44 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test 'an active CPE match wins over a withdrawn direct match for the same CVE' do
+    advisory = import([@range])
+    other = create(:advisory, identifiers: [ID], withdrawn_at: Time.current,
+      packages: [{ecosystem: 'cargo', package_name: 'quiche'}])
+    assert_equal ['quiche'], refresh.pluck('name')
+    get lookup_api_v1_advisories_url, params: {purl: 'pkg:cargo/quiche'}, as: :json
+    assert_response :success
+    assert_equal [ID], response.parsed_body.pluck('uuid')
+
+    advisory.update_column(:withdrawn_at, Time.current)
+    get lookup_api_v1_advisories_url, params: {purl: 'pkg:cargo/quiche'}, as: :json
+    assert_response :success
+    assert_equal [other.uuid], response.parsed_body.pluck('uuid')
+  end
+
+  test 'a failed snapshot download still links packages with the previous mappings' do
+    import([@range])
+    stub_request(:get, CpeMapping::Importer::ARCHIVE_URL).to_return(status: 404)
+    assert_raises(PatchIndex::Http::Error) { Rake::Task['cpe_mappings:sync'].execute }
+    get related_packages_api_v1_advisory_url(ID), as: :json
+    assert_response :success
+    assert_equal ['quiche'], response.parsed_body.pluck('name')
+
+    CpeMapping.delete_all
+    assert_raises(PatchIndex::Http::Error) { Rake::Task['cpe_mappings:sync'].execute }
+    assert_equal 1, RelatedPackage.where(match_kind: 'cpe').count
+  end
+
+  test 'a manual task reports when another session owns the CPE lock' do
+    PG.connect(CpeMapping.connection.raw_connection.conninfo_hash.compact_blank) do |connection|
+      connection.exec("SELECT pg_advisory_lock(hashtext('cpe_mappings:sync'))")
+      %w[cpe_mappings:link_packages cpe_mappings:sync].each do |task|
+        assert_output('', /another CPE sync holds the lock/) { Rake::Task[task].execute }
+      end
+    end
+    assert_not_requested :get, CpeMapping::Importer::ARCHIVE_URL
+  end
+
   test 'confirmed missing packages and registry identity mismatches remove stale links' do
     advisory = import([@range])
     pkg = create(:package, ecosystem: 'cargo', name: 'quiche')
@@ -157,14 +195,20 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     assert_requested metadata, times: 3
   end
 
-  test 'a package matched by both sources keeps its repository link after losing the CPE match' do
+  test 'a CPE match takes precedence over a fork match until the CPE mapping is removed' do
     advisory = import([@range])
-    pkg = create(:package, ecosystem: 'cargo', name: 'quiche')
-    link = create(:related_package, advisory: advisory, package: pkg, match_kind: 'unknown', name_match: false, repo_package_count: 3)
+    listing = [{ecosystem: 'cargo', name: 'quiche', repo_metadata: {fork: true}}]
+    stub_request(:get, 'https://packages.ecosyste.ms/api/v1/packages/lookup').with(query: {repository_url: REPO})
+      .to_return(body: listing.to_json, headers: {'Content-Type' => 'application/json'})
+    advisory.sync_related_packages
+    link = advisory.related_packages.sole
+    assert_equal 'repo_fork', link.match_kind
     assert_equal ['cpe'], refresh.pluck('match_kind')
+    advisory.sync_related_packages
+    assert_equal 'cpe', link.reload.match_kind
     CpeMapping.find(PRODUCT).update!(purls: [])
-    assert_equal ['unknown'], refresh.pluck('match_kind')
-    assert_equal 3, link.reload.repo_package_count
+    assert_equal ['repo_fork'], refresh.pluck('match_kind')
+    assert_equal 1, link.reload.repo_package_count
   end
 
   test 'losing both the repository listing and CPE mapping removes an overlapping link' do

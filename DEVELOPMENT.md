@@ -76,9 +76,11 @@ The same source imports OSV's opam advisories, which the OCaml security team pub
 
 After running the database migration, run `bundle exec rake cpe_mappings:sync` to populate the lookup table. The task downloads the SCANOSS `purl2cpe.db.zip` snapshot and stores the distinct PURLs for each CPE product in PostgreSQL. At lookup time the API checks the requested version against advisory ranges.
 
-The daily job in `app.json` runs the same task. If an import fails, lookups continue to use the previous mappings.
+The daily job in `app.json` runs the same task. If an import fails and a previous snapshot exists, the task refreshes package links using that snapshot and reports the import error.
 
 The OSV sync keeps the CPE product and repository from each Git range. After importing the SCANOSS snapshot, the daily job checks those pairs against package metadata and refreshes Related packages. You can rerun that step with `bundle exec rake cpe_mappings:link_packages`. A match appears on the package page and in unversioned PURL lookups. Looking up a specific version still requires a package advisory range.
+
+When a package also matches by repository, Related packages shows `cpe` as its classification. If the CPE match goes away, the next refresh restores the repository classification when that link still exists.
 
 ### Downstream patches
 

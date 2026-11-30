@@ -5,7 +5,12 @@ class CpeMapping::Importer
 
   def self.sync
     with_sync_lock do
-      count = refresh
+      begin
+        count = refresh
+      rescue StandardError
+        yield if block_given? && CpeMapping.exists?
+        raise
+      end
       yield if block_given?
       count
     end
@@ -14,7 +19,10 @@ class CpeMapping::Importer
   def self.with_sync_lock
     CpeMapping.connection_pool.with_connection do |db|
       locked = db.uncached { db.select_value("SELECT pg_try_advisory_lock(hashtext('cpe_mappings:sync'))") }
-      next 0 unless locked
+      unless locked
+        warn 'Skipping CPE task because another CPE sync holds the lock.'
+        next 0
+      end
       begin
         yield
       ensure

@@ -15,7 +15,7 @@ curl --get https://advisories.ecosyste.ms/api/v1/advisories/lookup \
   --data-urlencode 'cpe=cpe:2.3:a:argoproj:argo_workflows:4.0.6:*:*:*:*:go:*:*'
 ```
 
-Repository lookups include existing advisories when NVD lists an affected product and Repology and SCANOSS identify its upstream repository. This product uses data from the NVD but is not endorsed or certified by the NVD.
+Repository lookups include existing advisories when NVD or an Anchore correction lists an affected product and Repology and SCANOSS identify its upstream repository. This product uses data from the NVD but is not endorsed or certified by the NVD.
 
 The default rate limit for the API is 5000/req per hour based on your IP address, get in contact if you need to increase your rate limit.
 

@@ -10,6 +10,7 @@ module Sources
       'Ubuntu' => { 'Ubuntu:24.04:LTS' => 'ubuntu' },
       'Julia' => { 'Julia' => 'julia' },
       'opam' => { 'opam' => 'opam' },
+      'Hackage' => { 'Hackage' => 'hackage' },
       'GIT' => {}
     }.freeze
     PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze

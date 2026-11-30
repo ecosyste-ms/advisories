@@ -74,6 +74,8 @@ The same source imports OSV's opam advisories, which the OCaml security team pub
 
 Julia advisories include upstream CVE identifiers and fixes for binary packages such as `Gettext_jll`. Version lookups distinguish rebuilds such as `0.20.1+0` and `0.20.1+1`.
 
+Hackage advisories use Haskell package versions. A version lookup compares every numeric component, including the fourth component in releases such as `0.2.21.1`.
+
 ### CPE mappings
 
 After running the database migration, run `bundle exec rake cpe_mappings:sync` to populate the lookup table. The task downloads the SCANOSS `purl2cpe.db.zip` snapshot and stores the distinct PURLs for each CPE product in PostgreSQL. At lookup time the API checks the requested version against advisory ranges.

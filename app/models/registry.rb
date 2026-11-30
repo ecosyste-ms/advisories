@@ -1,4 +1,6 @@
 class Registry < ApplicationRecord
+  ALPINE_RELEASE = '3.23'.freeze
+
   def self.sync_all
     conn = EcosystemsFaradayClient.build
     
@@ -24,6 +26,7 @@ class Registry < ApplicationRecord
   end
 
   def self.find_by_ecosystem(ecosystem)
+    return find_by(name: "alpine-v#{ALPINE_RELEASE}") if ecosystem == 'alpine'
     Registry.where(ecosystem: ecosystem, default: true).first || Registry.where(ecosystem: ecosystem).first || Registry.where(purl_type: ecosystem).first
   end
 

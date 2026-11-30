@@ -61,7 +61,7 @@ paths:
       parameters:
         - name: ecosystem
           in: query
-          description: "Ecosystem to filter by"
+          description: "Ecosystem to filter by. Alpine covers source packages from the 3.23 release."
           required: false
           schema:
             type: string
@@ -176,7 +176,7 @@ paths:
       parameters:
         - name: purl
           in: query
-          description: "Package URL in the form pkg:type/namespace/name@version. The namespace and version are optional. An unversioned PURL also finds OSV advisories linked through a CPE and a matching published repository. A versioned PURL requires a matching affected package range."
+          description: "Package URL in the form pkg:type/namespace/name@version. The namespace and version are optional. An unversioned PURL also finds OSV advisories linked through a CPE and a matching published repository. A versioned PURL requires a matching affected package range. Alpine APK lookups cover the 3.23 release. A distro qualifier for another Alpine release returns HTTP 400."
           required: false
           schema:
             type: string

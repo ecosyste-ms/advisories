@@ -78,6 +78,8 @@ Hackage advisories use Haskell package versions. A version lookup compares every
 
 CRAN advisories keep R package versions as published. Version lookups treat dots and hyphens as numeric component separators, so `0.1-8` and `0.1.8` match the same range.
 
+Alpine package lookups cover source packages in Alpine 3.23. The importer reads that release from Alpine’s OSV export and compares package revisions using apk ordering. Use `ecosystem=alpine` or a PURL such as `pkg:apk/alpine/rsyslog`.
+
 ### CPE mappings
 
 After running the database migration, run `bundle exec rake cpe_mappings:sync` to populate the lookup table. The task downloads the SCANOSS `purl2cpe.db.zip` snapshot and stores the distinct PURLs for each CPE product in PostgreSQL. At lookup time the API checks the requested version against advisory ranges.

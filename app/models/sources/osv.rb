@@ -8,6 +8,7 @@ module Sources
     EXPORTS = {
       'CRAN' => { 'CRAN' => 'cran' },
       'Debian' => { 'Debian:13' => 'debian' },
+      'Alpine' => { "Alpine:v#{Registry::ALPINE_RELEASE}" => 'alpine' },
       'Ubuntu' => { 'Ubuntu:24.04:LTS' => 'ubuntu' },
       'Julia' => { 'Julia' => 'julia' },
       'opam' => { 'opam' => 'opam' },

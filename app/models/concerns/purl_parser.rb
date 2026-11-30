@@ -23,8 +23,16 @@ class PurlParser
 
     begin
       parsed = Purl.parse(purl_string)
-      distribution = parsed.namespace&.downcase if parsed.type&.downcase == 'deb'
-      ecosystem = DEB_DISTRIBUTIONS.include?(distribution) ? distribution : map_ecosystem(parsed.type)
+      distribution = case parsed.type
+      when 'deb'
+        parsed.namespace.downcase if DEB_DISTRIBUTIONS.include?(parsed.namespace&.downcase)
+      when 'apk'
+        return unless parsed.namespace == 'alpine'
+        release = parsed.qualifiers&.fetch('distro', nil)
+        return if release && !release.match?(/\A(?:alpine-)?v?#{Regexp.escape(Registry::ALPINE_RELEASE)}(?:\.\d+)?\z/)
+        'alpine'
+      end
+      ecosystem = distribution || map_ecosystem(parsed.type)
       return nil if ecosystem.nil?
       separator = ecosystem == 'maven' ? ':' : '/'
       package_name = distribution ? parsed.name : [parsed.namespace.presence, parsed.name].compact.join(separator)
@@ -49,7 +57,10 @@ class PurlParser
   end
 
   def self.generate_purl(ecosystem:, package_name:, version: nil, namespace: nil)
-    if DEB_DISTRIBUTIONS.include?(ecosystem&.downcase)
+    if ecosystem == 'alpine'
+      purl_type = 'apk'
+      namespace = ecosystem
+    elsif DEB_DISTRIBUTIONS.include?(ecosystem&.downcase)
       purl_type = 'deb'
       namespace = ecosystem.downcase
     else

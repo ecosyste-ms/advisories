@@ -2,7 +2,7 @@ module VersionNormalization
   extend ActiveSupport::Concern
 
   # Ubuntu versions follow Debian ordering, and opam orders versions with the same algorithm.
-  SCHEMES = { 'debian' => 'deb', 'ubuntu' => 'deb', 'opam' => 'deb', 'julia' => 'pub', 'hackage' => 'deb', 'cran' => 'intdot' }.freeze
+  SCHEMES = { 'debian' => 'deb', 'ubuntu' => 'deb', 'opam' => 'deb', 'julia' => 'pub', 'hackage' => 'deb', 'cran' => 'intdot', 'alpine' => 'apk' }.freeze
 
   def version_scheme(ecosystem)
     SCHEMES[ecosystem&.downcase] || PurlParser.reverse_map_ecosystem(ecosystem) || ecosystem&.downcase

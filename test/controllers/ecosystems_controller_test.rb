@@ -101,6 +101,23 @@ class EcosystemsControllerTest < ActionDispatch::IntegrationTest
       assert_select "p.small a[href=?]", ecosystem_package_path("conda", "tensorflow")
     end
 
+    should "name the first five related packages without loading package records" do
+      %w[zlib absl keras jax flax onnx].each do |name|
+        package = FactoryBot.create(:package, ecosystem: "conda", name: name)
+        FactoryBot.create(:related_package, package: package, advisory: @advisory, match_kind: "repackage")
+      end
+      queries = []
+      subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, payload| queries << payload[:sql] }
+      get ecosystem_url("conda"), params: { match: "potential" }
+      ActiveSupport::Notifications.unsubscribe(subscriber)
+
+      assert_response :success
+      assert_equal %w[absl flax jax keras onnx], css_select(".position-relative p.small a").map(&:text)
+      assert_select ".position-relative p.small", /and 2 more/
+      assert_select "span.badge", /Repackage/
+      assert_empty queries.grep(/version_numbers|repo_metadata/)
+    end
+
     should "show related package names in the package filter" do
       get ecosystem_url("conda")
       assert_select ".listing-filters a.list-group-item", /tensorflow/

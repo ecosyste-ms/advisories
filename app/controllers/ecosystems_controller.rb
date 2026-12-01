@@ -142,7 +142,7 @@ class EcosystemsController < ApplicationController
     potential_ids = advisory_ids.reject { |id| @direct_advisory_ids.include?(id) }
     @related_packages_by_advisory = RelatedPackage.joins(:package)
       .where(packages: { ecosystem: @ecosystem.downcase }, advisory_id: potential_ids)
-      .includes(:package)
+      .select('related_packages.advisory_id, related_packages.match_kind, packages.name AS package_name')
       .order('packages.name')
       .group_by(&:advisory_id)
   end

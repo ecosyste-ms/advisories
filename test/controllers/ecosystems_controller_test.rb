@@ -54,10 +54,11 @@ class EcosystemsControllerTest < ActionDispatch::IntegrationTest
     package_with_related = FactoryBot.create(:package, ecosystem: "pypi", name: "numpy", advisories_count: 0)
     package_without_related = FactoryBot.create(:package, ecosystem: "pypi", name: "pandas", advisories_count: 0)
     FactoryBot.create(:related_package, package: package_with_related, advisory: @advisory)
+    FactoryBot.create(:related_package, package: package_with_related, advisory: FactoryBot.create(:advisory))
 
     get ecosystem_packages_url("pypi"), params: { related: "true" }
     assert_response :success
-    assert_select "a.list-group-item", /numpy/
+    assert_select "a.list-group-item", { text: /numpy/, count: 1 }
     assert_select "a.list-group-item", { text: /pandas/, count: 0 }
   end
 

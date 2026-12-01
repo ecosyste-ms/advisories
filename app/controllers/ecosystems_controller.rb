@@ -94,7 +94,7 @@ class EcosystemsController < ApplicationController
     scope = Package.ecosystem(@ecosystem)
 
     if params[:related].present?
-      scope = scope.joins(:related_packages).distinct
+      scope = scope.where(id: RelatedPackage.select(:package_id))
     end
 
     scope = scope.order(advisories_count: :desc)

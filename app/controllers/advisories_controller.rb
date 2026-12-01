@@ -59,11 +59,12 @@ class AdvisoriesController < ApplicationController
     scope = scope.created_after(params[:created_after]) if params[:created_after].present?
     scope = scope.updated_after(params[:updated_after]) if params[:updated_after].present?
 
+    count = Rails.cache.fetch(scope_cache_key("advisories_count", scope), expires_in: 1.hour) { scope.count }
     scope = scope.sorted_for_listing(params[:sort], params[:order])
 
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
 
-    @pagy, @advisories = pagy(scope.includes(:source))
+    @pagy, @advisories = pagy(scope.includes(:source), count: count)
     render "advisories/feed" if request.format.atom?
   end
 

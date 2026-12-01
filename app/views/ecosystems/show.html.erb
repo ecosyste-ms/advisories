@@ -66,7 +66,7 @@
             <%= render 'ecosystems/related_badge', related_packages: related %>
             <p class="small text-muted mb-1">
               Potentially affects
-              <%= safe_join(related.first(5).map { |rp| link_to rp.package.name, ecosystem_package_path(@ecosystem, rp.package.name) }, ', ') %><% if related.size > 5 %> and <%= related.size - 5 %> more<% end %>
+              <%= safe_join(related.first(5).map { |rp| link_to rp.package_name, ecosystem_package_path(@ecosystem, rp.package_name) }, ', ') %><% if related.size > 5 %> and <%= related.size - 5 %> more<% end %>
               through a shared source repository
             </p>
             <%= render advisory %>

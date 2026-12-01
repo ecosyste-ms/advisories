@@ -75,6 +75,8 @@ class Api::V1::CondaPypiLookupTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
     get lookup_api_v1_advisories_url, params: { purl: 'pkg:conda/pytorch@1.10.0' }, as: :json
     assert_response :bad_request
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:conda/pytorch@1.10.0?channel=main' }, as: :json
+    assert_response :bad_request
     feed('pytorch', [fixed], total: 3)
     assert_raises(IOError) { @task.execute }
     assert_includes lookup(purl), @vuln.uuid

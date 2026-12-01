@@ -9,10 +9,14 @@ class CondaPypiMapping < ApplicationRecord
     end
     channel = qualifiers['channel']
     raise Advisory::InvalidVersionFilter, 'A Conda channel is required' if channel.blank?
+    unless CHANNELS.include?(channel)
+      raise Advisory::InvalidVersionFilter, "Conda lookup supports the #{CHANNELS.to_sentence} channels"
+    end
     mappings = where(channel: channel, name: purl.name)
     mappings = mappings.where(version: purl.version) if purl.version
     mappings = mappings.where('builds IS NULL OR ? = ANY(builds)', qualifiers['build']) if qualifiers['build']
-    names = mappings.distinct.pluck(:pypi_name)
+    versions = mappings.distinct.pluck(:pypi_name, :pypi_version).group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
+    names = versions.keys
     return Advisory.none if names.empty?
     # PyPI treats runs of dots, hyphens and underscores as equivalent.
     candidates = Advisory.not_withdrawn.ecosystem('pypi').where(<<~SQL, names)
@@ -21,7 +25,6 @@ class CondaPypiMapping < ApplicationRecord
     SQL
     return candidates unless purl.version || qualifiers['build']
 
-    versions = mappings.distinct.pluck(:pypi_name, :pypi_version).group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
     ids = []
     candidates.select(:id, :packages).find_each do |advisory|
       affected = advisory.packages.any? do |package|

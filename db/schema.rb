@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -110,6 +110,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100001) do
     t.string "version_numbers", default: [], array: true
     t.integer "versions_count"
     t.string "versions_etag"
+    t.index "ecosystem, lower((name)::text)", name: "index_packages_on_ecosystem_and_lower_name"
     t.index ["advisories_count"], name: "index_packages_on_advisories_count"
     t.index ["ecosystem", "name"], name: "index_packages_on_ecosystem_and_name", unique: true
     t.index ["owner"], name: "index_packages_on_owner"

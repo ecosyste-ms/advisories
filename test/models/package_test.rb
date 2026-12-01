@@ -253,6 +253,16 @@ class PackageTest < ActiveSupport::TestCase
     end
   end
 
+  test "releases without three parts appear in an advisory's cached version lists" do
+    create(:package, ecosystem: 'pypi', name: 'widget', version_numbers: %w[2.1 0.9 1.0.0 2 1.0], last_synced_at: Time.current)
+    advisory = create(:advisory, packages: [{ ecosystem: 'pypi', package_name: 'widget',
+      versions: [{ vulnerable_version_range: '< 2' }] }])
+    advisory.cache_affected_versions!
+    package = advisory.reload.packages.first
+    assert_equal %w[0.9 1.0 1.0.0], package['affected_versions'].sort
+    assert_equal %w[2 2.1], package['unaffected_versions']
+  end
+
   context "#affected_versions" do
     should "preserve original version strings for Go packages with v prefix" do
       registry = create(:registry, name: "go.dev", ecosystem: "go")

@@ -26,6 +26,25 @@ class EcosystemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "max-age=3600, public, stale-while-revalidate=3600", response.headers["Cache-Control"]
   end
 
+  test "ecosystem page reuses cached package and severity counts" do
+    FactoryBot.create(:registry, name: "pypi.org", ecosystem: "pypi", default: true)
+    FactoryBot.create(:package, ecosystem: "pypi", name: "pandas")
+    packages = Package.ecosystem("pypi").count
+    @advisory.update_column(:severity, "high")
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+
+    get ecosystem_url("pypi")
+    assert_select "a", text: "#{packages} packages"
+    assert_equal [["high", 1]], assigns(:severities)
+
+    FactoryBot.create(:package, ecosystem: "pypi", name: "numpy")
+    FactoryBot.create(:advisory, source: @source, severity: "high", packages: @advisory.packages)
+    get ecosystem_url("pypi")
+    assert_select "a", text: "#{packages} packages"
+    assert_equal [["high", 1]], assigns(:severities)
+    assert_equal 2, assigns(:advisories).size
+  end
+
   test "should get package advisories page" do
     get ecosystem_package_url("pypi", "tensorflow")
     assert_response :success

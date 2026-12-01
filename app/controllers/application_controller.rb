@@ -6,4 +6,9 @@ class ApplicationController < ActionController::Base
   def default_url_options(options = {})
     Rails.env.production? ? { :protocol => "https" }.merge(options) : options
   end
+
+  # String#hash is seeded per process, so it cannot key a shared cache.
+  def scope_cache_key(prefix, scope)
+    "#{prefix}_#{Digest::SHA256.hexdigest(scope.to_sql)}"
+  end
 end

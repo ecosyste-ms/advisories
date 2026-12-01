@@ -18,8 +18,11 @@ class Advisory < ApplicationRecord
       .or(where("packages @> ?::jsonb", [{package_name: package_name.downcase}].to_json))
       .or(where("EXISTS (SELECT 1 FROM jsonb_array_elements(packages) AS p WHERE LOWER(p->>'package_name') = LOWER(?))", package_name))
   }
+  # Must match the expression in index_advisories_on_lower_package_names.
+  LOWER_PACKAGE_NAMES = "(lower(jsonb_path_query_array(packages, '$[*].package_name')::text)::jsonb)".freeze
+
   scope :for_package, ->(ecosystem, package_name) {
-    ecosystem(ecosystem).where(
+    ecosystem(ecosystem).where("#{LOWER_PACKAGE_NAMES} @> lower(jsonb_build_array(?::text)::text)::jsonb", package_name).where(
       "EXISTS (SELECT 1 FROM jsonb_array_elements(packages) AS p " \
       "WHERE p->>'ecosystem' = ? AND LOWER(p->>'package_name') = LOWER(?))",
       ecosystem.downcase, package_name

@@ -20,6 +20,22 @@ class AdvisoryPackageMatchingTest < ActionDispatch::IntegrationTest
     assert_equal [@advisory.uuid], response.parsed_body.pluck("uuid")
   end
 
+  test "API matches stored mixed-case names whatever the case of the query" do
+    mixed = create(:advisory, source: @advisory.source, packages: [
+      { "ecosystem" => "nuget", "package_name" => "Newtonsoft.Json", "versions" => [] }
+    ])
+
+    %w[newtonsoft.json Newtonsoft.Json NEWTONSOFT.JSON].each do |name|
+      get api_v1_advisories_url, params: { ecosystem: "nuget", package_name: name }, as: :json
+      assert_response :success
+      assert_equal [mixed.uuid], response.parsed_body.pluck("uuid")
+    end
+
+    get api_v1_advisories_url, params: { ecosystem: "nuget", package_name: "newtonsoft" }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+  end
+
   test "API preserves ecosystem-only and name-only filters" do
     [{ ecosystem: "rubygems" }, { package_name: "JQUERY" }].each do |filters|
       get api_v1_advisories_url, params: filters, as: :json

@@ -56,6 +56,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100001) do
     t.index ["uuid"], name: "index_advisories_on_uuid", unique: true
   end
 
+  create_table "conda_pypi_mappings", id: false, force: :cascade do |t|
+    t.string "channel", null: false
+    t.string "name", null: false
+    t.string "version", null: false
+    t.string "pypi_name", null: false
+    t.string "pypi_version", null: false
+    t.string "builds", array: true
+    t.index ["channel", "name", "version", "pypi_name", "pypi_version"], name: "index_conda_pypi_on_release", unique: true
+  end
+
   create_table "cpe_mappings", primary_key: "product_cpe", id: :text, force: :cascade do |t|
     t.text "purls", null: false, array: true
   end

@@ -345,15 +345,27 @@ class Advisory < ApplicationRecord
     RelatedPackagesSyncWorker.perform_async(id) if repository_url.present?
   end
 
+  def repository_package_listing
+    conn = EcosystemsFaradayClient.build
+    query = { repository_url: repository_url, sort: 'created_at', order: 'asc', page: 1 }
+    listing = []
+    loop do
+      response = conn.get('/api/v1/packages/lookup', query)
+      return unless response.success? && response.body.is_a?(Array)
+
+      response.body.each do |package|
+        listing << package.slice('name', 'ecosystem').merge('fork' => package.dig('repo_metadata', 'fork'))
+      end
+      return listing unless response.headers['link'].to_s.match?(/;\s*rel="next"/i)
+
+      query[:page] += 1
+    end
+  end
+
   def sync_related_packages
     return if repository_url.blank?
-
-    conn = EcosystemsFaradayClient.build
-    resp = conn.get("/api/v1/packages/lookup", { repository_url: repository_url })
-    return unless resp.success?
-
-    api_packages = resp.body
-    return unless api_packages.is_a?(Array)
+    api_packages = repository_package_listing
+    return if api_packages.nil?
 
     existing_pairs = packages.map { |p| [p['ecosystem'].downcase, p['package_name'].downcase.sub(%r{/v\d+\z}, '')] }.to_set
     advisory_package_names = packages.map { |p| p['package_name'] }
@@ -381,7 +393,7 @@ class Advisory < ApplicationRecord
       next unless pkg
 
       name_match = RelatedPackage.compute_name_match(name, advisory_package_names, package_ecosystem: ecosystem)
-      is_fork = api_pkg.dig('repo_metadata', 'fork') == true
+      is_fork = api_pkg['fork'] == true
       match_kind = RelatedPackage.compute_match_kind(
         name_match: name_match, repo_fork: is_fork,
         package_ecosystem: ecosystem, advisory_ecosystems: advisory_ecosystems

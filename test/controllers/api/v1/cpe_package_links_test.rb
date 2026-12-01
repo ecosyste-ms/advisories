@@ -198,7 +198,7 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
   test 'a CPE match takes precedence over a fork match until the CPE mapping is removed' do
     advisory = import([@range])
     listing = [{ecosystem: 'cargo', name: 'quiche', repo_metadata: {fork: true}}]
-    stub_request(:get, 'https://packages.ecosyste.ms/api/v1/packages/lookup').with(query: {repository_url: REPO})
+    stub_request(:get, 'https://packages.ecosyste.ms/api/v1/packages/lookup').with(query: {repository_url: REPO, sort: 'created_at', order: 'asc', page: '1'})
       .to_return(body: listing.to_json, headers: {'Content-Type' => 'application/json'})
     advisory.sync_related_packages
     link = advisory.related_packages.sole

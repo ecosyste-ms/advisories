@@ -277,14 +277,9 @@ class Package < ApplicationRecord
       return build_version_map(versions, ecosystem).sort { |(_, a), (_, b)| Vers.compare_with_scheme(a, b, scheme) }.map(&:first)
     end
 
-    version_map = {}
-    versions.each do |v|
-      cleaned = Vers.clean(v)
-      version_map[cleaned] = v if cleaned
-    end
-
-    sorted_cleaned = sort_versions(version_map.keys)
-    sorted_cleaned.map {|v| version_map[v] }
+    cleaned = build_version_map(versions, ecosystem)
+    rank = sort_versions(cleaned.values.uniq).each_with_index.to_h
+    cleaned.keys.sort_by { |original| rank[cleaned[original]] }
   end
 
   def update_advisories_count

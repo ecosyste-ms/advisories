@@ -9,7 +9,7 @@ module VersionNormalization
   end
 
   def build_version_map(versions, ecosystem = nil)
-    scheme = SCHEMES[ecosystem&.downcase]
+    scheme = version_scheme(ecosystem)
     versions.filter_map do |original|
       number = ecosystem.to_s.casecmp?('cran') ? original.to_s.tr('-', '.') : original
       cleaned = scheme ? Vers.clean(number, scheme) : Vers.clean(number)

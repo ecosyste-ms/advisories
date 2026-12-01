@@ -15,7 +15,7 @@ class GenericPurlLookup
     end
     explicit_repository = repository_url(qualifiers.fetch('vcs_url')) if qualifiers.key?('vcs_url')
     project = [purl.namespace, purl.name].compact.join('/')
-    generated = JSON.parse(CpeMapping::Repology.path.read).select { |_key, row| row.fetch('project') == project }
+    generated = CpeMapping::Repology.generated.select { |_key, row| row.fetch('project') == project }
     mappings = CpeMapping::Repology.confirmed_repositories(generated)
     if explicit_repository
       repository = explicit_repository
@@ -32,7 +32,8 @@ class GenericPurlLookup
     end
 
     # A Repology project can group sibling products in the same repository.
-    products = mappings.keys.select { |product| product.scan(CpeMapping::LITERAL).last == purl.name }
+    products = mappings.keys
+    products = products.select { |product| product.scan(CpeMapping::LITERAL).last == purl.name } if products.many?
     ids = []
     NvdRepositoryLink.where(product_cpe: products, repository_url: repository).find_each do |link|
       ids << link.advisory_id if link.configurations.any? { |config| matches?(config, link.product_cpe, version) }
@@ -98,9 +99,10 @@ class GenericPurlLookup
     criteria = match.fetch('criteria')
     return false unless criteria.downcase.start_with?(prefix)
     release, *restrictions = criteria[prefix.size..].split(':', -1)
-    return false unless restrictions == Array.new(7, '*') && (release == '*' || release == version)
+    literal = release.gsub(/\\(.)/, '\\1')
+    return false unless restrictions == Array.new(7, '*') && (release == '*' || literal == version)
     bounds = match.slice(*BOUNDS.keys)
-    return release == version if bounds.empty?
+    return literal == version if bounds.empty?
     return false unless NUMERIC_RELEASE.match?(version) && bounds.values.all? { |v| NUMERIC_RELEASE.match?(v) }
     number = Gem::Version.new(version)
     bounds.all? { |field, bound| number.public_send(BOUNDS.fetch(field), Gem::Version.new(bound)) }

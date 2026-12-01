@@ -57,12 +57,25 @@ class Api::V1::GenericPurlLookupTest < ActionDispatch::IntegrationTest
       { cpeMatch: [criteria(product)] },
       { cpeMatch: [criteria('cpe:2.3:o:example:os').merge(vulnerable: false)] }
     ] }
-    exact = { nodes: [{ cpeMatch: [criteria(product, version: '2.2rc1')] }] }
+    exact = { nodes: [{ cpeMatch: [criteria(product, version: '2.2rc1'), criteria(product, version: '1.0\\~rc1')] }] }
     stub_feed([{ cve: { id: id, configurations: [config, exact, { nodes: [{ cpeMatch: [criteria(sibling)] }] }] } }])
     assert_output("Synced 2 NVD repository links\n") { Rake::Task['nvd:sync_repository_links'].execute }
     assert_equal [id], lookup('pkg:generic/curl@2.2rc1')
+    assert_equal [id], lookup('pkg:generic/curl@1.0~rc1')
     assert_empty lookup('pkg:generic/curl@2.2')
     assert_equal [id], lookup('pkg:generic/curl')
+  end
+
+  test 'a project named differently from its only product matches that product by release' do
+    product = 'cpe:2.3:a:apache:http_server'
+    CpeMapping.create!(product_cpe: product, purls: ['pkg:github/apache/httpd'])
+    id = 'CVE-2024-38476'
+    create(:advisory, uuid: id)
+    criterion = criteria(product, versionStartIncluding: '2.4.0', versionEndExcluding: '2.4.60')
+    stub_feed([{ cve: { id: id, configurations: [{ nodes: [{ cpeMatch: [criterion] }] }] } }])
+    assert_output("Synced 1 NVD repository links\n") { Rake::Task['nvd:sync_repository_links'].execute }
+    assert_equal [id], lookup('pkg:generic/apache@2.4.59')
+    assert_empty lookup('pkg:generic/apache@2.4.60')
   end
 
   test 'registry ranges require the mapped package, matching published repository and release' do

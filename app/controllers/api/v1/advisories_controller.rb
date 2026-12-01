@@ -44,7 +44,7 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     scope = scope.order(columns.each_with_index.to_h { |column, index| [column, directions[index] || 'desc'] })
 
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
-    @pagy, @advisories = pagy(scope.includes(:source, :nvd_repository_links))
+    @pagy, @advisories = pagy(scope.includes(:source, :nvd_repository_urls))
   end
 
   def show
@@ -138,6 +138,6 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       ORDER BY cve, (withdrawn_at IS NULL) DESC, jsonb_array_length(packages) DESC, id DESC
     SQL
 
-    Advisory.where(id: no_cve_ids + deduped_ids).includes(:source, :nvd_repository_links)
+    Advisory.where(id: no_cve_ids + deduped_ids).includes(:source, :nvd_repository_urls)
   end
 end

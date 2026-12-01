@@ -13,7 +13,14 @@ class CpeMapping::Repology
     purls.filter_map { |purl| CpeMapping.repository_from_purl(purl.delete_suffix('/')) }.to_set
   end
 
-  def self.confirmed_repositories(generated = JSON.parse(path.read))
+  def self.generated
+    file = path
+    stamp = [file.to_s, file.mtime, file.size]
+    @generated = [stamp, JSON.parse(file.read)] unless @generated&.first == stamp
+    @generated.last
+  end
+
+  def self.confirmed_repositories(generated = self.generated)
     CpeMapping.where(product_cpe: generated.keys).pluck(:product_cpe, :purls).filter_map do |product, purls|
       url = generated.fetch(product).fetch('repository_url')
       [product, url] if repository_urls(purls).include?(url)

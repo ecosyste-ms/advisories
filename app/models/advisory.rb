@@ -7,6 +7,7 @@ class Advisory < ApplicationRecord
 
   has_many :related_packages, dependent: :delete_all
   has_many :nvd_repository_links
+  has_many :nvd_repository_urls, -> { select(:id, :advisory_id, :repository_url) }, class_name: 'NvdRepositoryLink'
   has_many :related_package_records, through: :related_packages, source: :package
 
   validates :uuid, presence: true, uniqueness: true
@@ -89,7 +90,7 @@ class Advisory < ApplicationRecord
   def all_affected_repository_urls
     urls = Array(affected_repository_urls)
     return urls if withdrawn?
-    urls | nvd_repository_links.map(&:repository_url).uniq.sort
+    urls | nvd_repository_urls.map(&:repository_url).uniq.sort
   end
 
   def self.sorted_for_listing(sort, direction)

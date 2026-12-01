@@ -3,6 +3,9 @@ class ApplicationController < ActionController::Base
   before_action { request.session_options[:skip] = true }
   include Pagy::Backend
 
+  # Listing pages show this many rows of each facet.
+  FACET_LIMIT = 200
+
   def default_url_options(options = {})
     Rails.env.production? ? { :protocol => "https" }.merge(options) : options
   end

@@ -12,6 +12,20 @@ class AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "max-age=3600, public, stale-while-revalidate=3600", response.headers["Cache-Control"]
   end
 
+  test "index reuses cached severity counts and lists new advisories" do
+    @advisory.update_column(:severity, "high")
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+
+    get advisories_url
+    assert_equal [["high", 1]], assigns(:severities)
+
+    FactoryBot.create(:advisory, source: @source, severity: "high")
+    get advisories_url
+    assert_equal [["high", 1]], assigns(:severities)
+    assert_equal 2, assigns(:advisories).size
+    assert_equal 2, assigns(:pagy).count
+  end
+
   test "should handle valid sort parameters" do
     get advisories_url, params: { sort: "epss_percentage", order: "desc" }
     assert_response :success

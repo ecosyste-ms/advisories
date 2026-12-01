@@ -62,6 +62,31 @@ class Api::V1::NvdRepositoryLookupTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test 'Anchore replaces the NVD range and records its origin until the correction disappears' do
+    nvd = { nodes: [{ cpeMatch: [@match.merge(versionEndExcluding: '12.22')] }] }
+    override = { nodes: [{ cpeMatch: [@match] }] }
+    stub_feed([entry(CVE, [nvd])])
+    stub_anchore(CVE => { configurations: [override] })
+    sync(1)
+    assert_equal 'anchore', @advisory.nvd_repository_links.sole.configurations.sole['source']
+    lookup_version = lambda do |version|
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:generic/postgresql@#{version}" }, as: :json
+      assert_response :success
+      response.parsed_body.pluck('uuid')
+    end
+    assert_equal [@advisory.uuid], lookup_version.call('12.20')
+    assert_empty lookup_version.call('12.21')
+    stub_request(:get, NvdRepositoryLink::AnchoreOverrides::URL).to_return(status: 500)
+    assert_raises(PatchIndex::Http::Error) { Rake::Task['nvd:sync_repository_links'].execute }
+    assert_empty lookup_version.call('12.21')
+    stub_anchore(CVE => { references: [] })
+    sync(1)
+    assert_equal [@advisory.uuid], lookup_version.call('12.21')
+    stub_anchore(CVE => { configurations: [] })
+    sync(0)
+    assert_empty lookup
+  end
+
   test 'an incomplete refresh retains links and a complete correction removes only NVD evidence' do
     osv_repo = 'https://github.com/example/downstream'
     @advisory.update_column(:affected_repository_urls, [osv_repo])

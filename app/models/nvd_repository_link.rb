@@ -40,9 +40,12 @@ class NvdRepositoryLink < ApplicationRecord
         by_year[year][id] << advisory.id if year <= current_year
       end
     end
+    return if by_year.empty?
+    overrides = AnchoreOverrides.load(http, by_year.values.flat_map(&:keys).to_set)
     by_year.each do |year, advisories|
       YearlyFeed.each(year, http) do |id, configurations|
         next unless (advisory_ids = advisories.fetch(id, nil))
+        configurations = JSON.parse(overrides.delete(id)) if overrides.key?(id)
         products = Hash.new { |h, product| h[product] = [] }
         configurations.each do |config|
           next if config['negate']

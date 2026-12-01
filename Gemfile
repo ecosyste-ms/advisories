@@ -37,7 +37,7 @@ gem "chartkick"
 gem "groupdate"
 gem 'jquery-rails'
 gem 'faraday-typhoeus'
-gem 'purl'
+gem "purl", github: "andrew/purl", branch: "main"
 gem 'octokit'
 gem "nokogiri"
 gem 'commonmarker'

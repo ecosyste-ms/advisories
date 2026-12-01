@@ -36,6 +36,42 @@ class AdvisoryPackageMatchingTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test "PyPI names match across dots, hyphens, underscores and case" do
+    Package.insert_all!([{ ecosystem: "pypi", name: "plone.restapi", created_at: Time.current, updated_at: Time.current }])
+    record = Package.find_by!(name: "plone.restapi")
+    stored = { "ecosystem" => "pypi", "package_name" => "Plone.RestAPI", "versions" => [{ "vulnerable_version_range" => "< 2.0.0" }] }
+    pypi = create(:advisory, source: @advisory.source, packages: [stored])
+    create(:advisory, source: @advisory.source, packages: [stored.merge("ecosystem" => "npm")])
+    assert_equal 1, Package.where(ecosystem: "pypi").count
+
+    %w[plone.restapi plone-restapi Plone_RestAPI plone._-restapi].each do |name|
+      get api_v1_advisories_url, params: { ecosystem: "pypi", package_name: name }, as: :json
+      assert_equal [pypi.uuid], response.parsed_body.pluck("uuid")
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:pypi/#{name}@1.5.0" }, as: :json
+      assert_equal [pypi.uuid], response.parsed_body.pluck("uuid")
+      assert_equal record, Package.find_by_identity("pypi", name)
+    end
+    get lookup_api_v1_advisories_url, params: { purl: "pkg:pypi/plone.restapi@2.0.0" }, as: :json
+    assert_empty response.parsed_body
+
+    get api_v1_advisories_url, params: { ecosystem: "npm", package_name: "plone-restapi" }, as: :json
+    assert_empty response.parsed_body
+    assert_nil Package.find_by_identity("npm", "plone-restapi")
+  end
+
+  test "a literal plus in a PURL version is read as a plus" do
+    deb = create(:advisory, source: @advisory.source, packages: [
+      { "ecosystem" => "debian", "package_name" => "libwidget", "versions" => [{ "vulnerable_version_range" => "< 1.2-3+deb12u2" }] }
+    ])
+
+    get lookup_api_v1_advisories_url, params: { purl: "pkg:deb/debian/libwidget@1.2-3+deb12u1" }, as: :json
+    assert_response :success
+    assert_equal [deb.uuid], response.parsed_body.pluck("uuid")
+    get lookup_api_v1_advisories_url, params: { purl: "pkg:deb/debian/libwidget@1.2-3+deb12u2" }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+  end
+
   test "API preserves ecosystem-only and name-only filters" do
     [{ ecosystem: "rubygems" }, { package_name: "JQUERY" }].each do |filters|
       get api_v1_advisories_url, params: filters, as: :json

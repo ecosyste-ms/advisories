@@ -13,6 +13,54 @@ class PackageTest < ActiveSupport::TestCase
     assert_nil Package.find_by_identity('maven', 'org.example:widget')
   end
 
+  def stub_pypi_package(requested, name)
+    create(:registry, name: 'pypi.org', ecosystem: 'pypi', purl_type: 'pypi') unless Registry.exists?(name: 'pypi.org')
+    url = "https://packages.ecosyste.ms/api/v1/registries/pypi.org/packages/#{requested}"
+    headers = { 'Content-Type' => 'application/json' }
+    stub_request(:get, url).to_return(body: { name: name, dependent_repos_count: 7 }.to_json, headers: headers)
+    stub_request(:get, "#{url}/version_numbers").to_return(body: ['1.0.0'].to_json, headers: headers)
+  end
+
+  test "sync stores the registry's PyPI name unless another row already has that identity" do
+    package = create(:package, ecosystem: 'pypi', name: 'Zope_Interface')
+    assert_equal 'zope_interface', package.name
+    stub_pypi_package('zope_interface', 'zope.interface')
+    package.sync
+    assert_equal ['zope.interface', 7], package.reload.values_at(:name, :dependent_repos_count)
+    assert_equal package, Package.find_by_identity('pypi', 'zope-interface')
+
+    Package.insert_all!([{ ecosystem: 'pypi', name: 'zope-interface', created_at: Time.current, updated_at: Time.current }])
+    stub_pypi_package('zope.interface', 'Zope-Interface')
+    package.update_columns(dependent_repos_count: 0, last_synced_at: nil)
+    package.sync
+    assert_equal ['zope.interface', 7], package.reload.values_at(:name, :dependent_repos_count)
+  end
+
+  test "merging PyPI duplicates keeps the synced row and its links" do
+    older = create(:package, ecosystem: 'pypi', name: 'jupyter_server')
+    Package.insert_all!([{ ecosystem: 'pypi', name: 'jupyter-server', last_synced_at: Time.current, created_at: Time.current, updated_at: Time.current }])
+    synced = Package.find_by!(name: 'jupyter-server')
+    other = create(:package, ecosystem: 'pypi', name: 'requests')
+    shared, moved = create(:advisory), create(:advisory)
+    [[shared, older], [shared, synced], [moved, older], [moved, other]].each do |advisory, package|
+      create(:related_package, advisory: advisory, package: package)
+    end
+    RelatedPackage.find_by!(advisory: shared, package: older).update_columns(match_kind: 'cpe')
+    direct = create(:advisory, packages: [{ ecosystem: 'pypi', package_name: 'jupyter_server',
+      versions: [{ vulnerable_version_range: '< 2' }] }])
+    stub_pypi_package('jupyter-server', 'jupyter-server')
+
+    merged = []
+    assert_equal 1, Package.merge_pypi_duplicates { |keeper, others| merged << [keeper.name, others.map(&:name)] }
+    assert_equal [['jupyter-server', ['jupyter_server']]], merged
+    assert_equal %w[jupyter-server requests], Package.where(ecosystem: 'pypi').order(:name).pluck(:name)
+    assert_equal [moved.id, shared.id].sort, RelatedPackage.where(package_id: synced.id).pluck(:advisory_id).sort
+    assert_equal 1, RelatedPackage.where(package_id: other.id).count
+    assert_equal 'cpe', RelatedPackage.find_by!(advisory: shared, package: synced).match_kind
+    assert_equal ['1.0.0'], direct.reload.packages.first['affected_versions']
+    assert_equal 0, Package.merge_pypi_duplicates
+  end
+
   test "rejects new case variants of legacy names and permits metadata updates before cleanup" do
     package = create(:package, ecosystem: 'nuget', name: 'widget')
     package.update_columns(name: 'Widget')

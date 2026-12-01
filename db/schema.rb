@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_130001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -43,6 +43,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.string "affected_repository_urls", array: true
     t.jsonb "osv_cpe_repositories"
     t.index "((lower((jsonb_path_query_array(packages, '$[*].\"package_name\"'::jsonpath))::text))::jsonb) jsonb_path_ops", name: "index_advisories_on_lower_package_names", using: :gin
+    t.index "((regexp_replace(lower((jsonb_path_query_array(packages, '$[*].\"package_name\"'::jsonpath))::text), '[-_.]+'::text, '-'::text, 'g'::text))::jsonb) jsonb_path_ops", name: "index_advisories_on_folded_package_names", using: :gin
     t.index "lower((repository_url)::text)", name: "index_advisories_on_lower_repository_url"
     t.index ["affected_repository_urls"], name: "index_advisories_on_affected_repository_urls", where: "(affected_repository_urls IS NOT NULL)", using: :gin
     t.index ["created_at"], name: "index_advisories_on_created_at"
@@ -111,6 +112,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.integer "versions_count"
     t.string "versions_etag"
     t.index "ecosystem, lower((name)::text)", name: "index_packages_on_ecosystem_and_lower_name"
+    t.index "ecosystem, regexp_replace(lower((name)::text), '[-_.]+'::text, '-'::text, 'g'::text)", name: "index_packages_on_ecosystem_and_folded_name"
     t.index ["advisories_count"], name: "index_packages_on_advisories_count"
     t.index ["ecosystem", "name"], name: "index_packages_on_ecosystem_and_name", unique: true
     t.index ["owner"], name: "index_packages_on_owner"

@@ -36,6 +36,14 @@ namespace :packages do
     end
   end
 
+  desc 'merge PyPI package rows whose names differ only by dots, hyphens, underscores or case'
+  task merge_pypi_duplicates: :environment do
+    count = Package.merge_pypi_duplicates do |keeper, others|
+      puts "#{keeper.name} <- #{others.map(&:name).join(', ')}"
+    end
+    puts "Merged #{count} PyPI packages"
+  end
+
   desc 'clean up sidekiq unique jobs'
   task clean_up_sidekiq_unique_jobs: :environment do
     SidekiqUniqueJobs::Digests.new.delete_by_pattern("*")

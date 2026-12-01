@@ -3,47 +3,52 @@ class AdvisoriesController < ApplicationController
 
   def index
     # Redirect to new ecosystem and package routes
+    feed_format = :atom if request.format.atom?
     package_name = params[:package_name] || params[:name]
 
     if params[:ecosystem].present? && package_name.present?
-      redirect_to ecosystem_package_path(params[:ecosystem], package_name, version: params[:version]), status: :moved_permanently
+      redirect_to ecosystem_package_path(params[:ecosystem], package_name, version: params[:version], format: feed_format), status: :moved_permanently
       return
     elsif params[:ecosystem].present?
-      redirect_to ecosystem_path(params[:ecosystem]), status: :moved_permanently
+      redirect_to ecosystem_path(params[:ecosystem], format: feed_format), status: :moved_permanently
       return
     elsif package_name.present?
       # Look up package by name only
       packages = Package.named(package_name).select('DISTINCT ecosystem').limit(2).to_a
       if packages.length == 1
         package = Package.find_by_identity(packages.first.ecosystem, package_name)
-        redirect_to ecosystem_package_path(package.ecosystem, package.name, version: params[:version]), status: :moved_permanently
+        redirect_to ecosystem_package_path(package.ecosystem, package.name, version: params[:version], format: feed_format), status: :moved_permanently
         return
       end
     end
 
     scope = Advisory.not_withdrawn
 
-    @sources = Rails.cache.fetch("advisories_sources", expires_in: 1.hour) do
-      Source.joins(:advisories).group(:id).order(:name).count.to_a.map { |id, count| [Source.find(id), count] }
+    unless feed_format
+      @sources = Rails.cache.fetch("advisories_sources", expires_in: 1.hour) do
+        Source.joins(:advisories).group(:id).order(:name).count.to_a.map { |id, count| [Source.find(id), count] }
+      end
     end
     scope = scope.source_kind(params[:source]) if params[:source].present?
 
-    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse
+    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse unless feed_format
     scope = scope.severity(params[:severity]) if params[:severity].present?
 
-    cache_key = "advisories_ecosystem_counts_#{scope.to_sql.hash}"
-    @ecosystems = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-      scope.ecosystem_counts
-    end
+    unless feed_format
+      cache_key = "advisories_ecosystem_counts_#{scope.to_sql.hash}"
+      @ecosystems = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+        scope.ecosystem_counts
+      end
 
-    cache_key = "advisories_package_counts_#{scope.to_sql.hash}"
-    @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-      scope.package_counts
-    end
+      cache_key = "advisories_package_counts_#{scope.to_sql.hash}"
+      @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+        scope.package_counts
+      end
 
-    cache_key = "advisories_repository_urls_#{scope.to_sql.hash}"
-    @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-      scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+      cache_key = "advisories_repository_urls_#{scope.to_sql.hash}"
+      @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+      end
     end
     scope = scope.repository_url(params[:repository_url]) if params[:repository_url].present?
 
@@ -55,6 +60,7 @@ class AdvisoriesController < ApplicationController
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
 
     @pagy, @advisories = pagy(scope.includes(:source))
+    render "advisories/feed" if request.format.atom?
   end
 
   def recent_advisories_data

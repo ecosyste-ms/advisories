@@ -35,12 +35,15 @@ class EcosystemsController < ApplicationController
     @ecosystem = params[:ecosystem_id]
     @registry = Registry.find_by_ecosystem(@ecosystem)
     @match = params[:match] if MATCH_FILTERS.include?(params[:match])
+    feed = request.format.atom?
 
-    @match_counts = Rails.cache.fetch("ecosystem_#{@ecosystem}_match_counts", expires_in: 1.hour) do
-      {
-        'direct' => Advisory.not_withdrawn.ecosystem(@ecosystem).count,
-        'potential' => Advisory.not_withdrawn.potentially_affecting_ecosystem(@ecosystem).count
-      }
+    unless feed
+      @match_counts = Rails.cache.fetch("ecosystem_#{@ecosystem}_match_counts", expires_in: 1.hour) do
+        {
+          'direct' => Advisory.not_withdrawn.ecosystem(@ecosystem).count,
+          'potential' => Advisory.not_withdrawn.potentially_affecting_ecosystem(@ecosystem).count
+        }
+      end
     end
 
     scope = case @match
@@ -49,20 +52,24 @@ class EcosystemsController < ApplicationController
             else Advisory.not_withdrawn.affecting_ecosystem(@ecosystem)
             end
 
-    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse
+    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse unless feed
     scope = scope.severity(params[:severity]) if params[:severity].present?
 
-    cache_key = "ecosystem_#{@ecosystem}_package_counts_#{scope.to_sql.hash}"
-    @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-      scope.ecosystem_package_counts(@ecosystem, include_related: @match != 'direct')
+    unless feed
+      cache_key = "ecosystem_#{@ecosystem}_package_counts_#{scope.to_sql.hash}"
+      @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+        scope.ecosystem_package_counts(@ecosystem, include_related: @match != 'direct')
+      end
     end
     if params[:package_name].present?
       scope = @match == 'direct' ? scope.for_package(@ecosystem, params[:package_name]) : scope.affecting_package(@ecosystem, params[:package_name])
     end
 
-    cache_key = "ecosystem_#{@ecosystem}_repository_urls_#{scope.to_sql.hash}"
-    @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-      scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+    unless feed
+      cache_key = "ecosystem_#{@ecosystem}_repository_urls_#{scope.to_sql.hash}"
+      @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+      end
     end
     scope = scope.repository_url(params[:repository_url]) if params[:repository_url].present?
 
@@ -72,7 +79,11 @@ class EcosystemsController < ApplicationController
     scope = scope.sorted_for_listing(params[:sort], params[:order])
 
     @pagy, @advisories = pagy(scope.includes(:source))
-    load_related_packages_for_page unless @match == 'direct'
+    if feed
+      render "advisories/feed"
+    elsif @match != 'direct'
+      load_related_packages_for_page
+    end
   end
 
   def packages
@@ -93,15 +104,23 @@ class EcosystemsController < ApplicationController
   def package
     @ecosystem = params[:ecosystem_id]
     @package_name = params[:package_name]
+    # The wildcard route includes the extension in the package name.
+    if request.format.atom? && params[:format].blank? && !request.accepts.include?(Mime[:atom])
+      request.format = :html
+      self.formats = [:html]
+    end
     @registry = Registry.find_by_ecosystem(@ecosystem)
     @package = Package.find_by_identity(@ecosystem, @package_name)
     @patches_tab = params[:tab] == 'patches'
     if @patches_tab
+      return head :not_acceptable if request.format.atom?
+
       load_package_patches
     else
       load_package_advisories
     end
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
+    render "advisories/feed" if request.format.atom?
   rescue Advisory::InvalidVersionFilter => error
     render plain: error.message, status: :bad_request
   end
@@ -143,12 +162,15 @@ class EcosystemsController < ApplicationController
       scope = direct_scope
     end
 
-    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse
+    feed = request.format.atom?
+    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse unless feed
     scope = scope.severity(params[:severity]) if params[:severity].present?
 
-    cache_key = "ecosystem_#{@ecosystem}_package_#{@package_name}_repository_urls_#{scope.to_sql.hash}"
-    @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-      scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+    unless feed
+      cache_key = "ecosystem_#{@ecosystem}_package_#{@package_name}_repository_urls_#{scope.to_sql.hash}"
+      @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
+        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+      end
     end
     scope = scope.repository_url(params[:repository_url]) if params[:repository_url].present?
 
@@ -159,7 +181,7 @@ class EcosystemsController < ApplicationController
 
     @pagy, @advisories = pagy(scope.includes(:source))
 
-    if @package
+    if @package && !feed
       @related_packages_by_advisory = RelatedPackage.where(package_id: package_matches.select(:id)).order(:id).index_by(&:advisory_id)
     end
   end

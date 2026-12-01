@@ -32,8 +32,8 @@ class GenericPurlLookup
     end
 
     # A Repology project can group sibling products in the same repository.
-    products = mappings.keys
-    products = products.select { |product| product.scan(CpeMapping::LITERAL).last == purl.name } if products.many?
+    by_name = mappings.keys.group_by { |product| product.scan(CpeMapping::LITERAL).last }
+    products = by_name.one? ? mappings.keys : by_name.fetch(purl.name, [])
     ids = []
     NvdRepositoryLink.where(product_cpe: products, repository_url: repository).find_each do |link|
       ids << link.advisory_id if link.configurations.any? { |config| matches?(config, link.product_cpe, version) }

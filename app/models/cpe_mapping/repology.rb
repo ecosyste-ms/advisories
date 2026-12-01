@@ -4,6 +4,8 @@ class CpeMapping::Repology
   TABLES = %w[links packages project_cpe manual_cpes].freeze
   RESTRICTIONS = %w[cpe_edition cpe_lang cpe_sw_edition cpe_target_sw cpe_target_hw cpe_other].freeze
   UPSTREAM_REPOSITORY = 2
+  # TinyXML-2 is a rewrite in its own repository, which Repology lists for both products.
+  EXCLUDED = %w[cpe:2.3:a:tinyxml_project:tinyxml].freeze
 
   def self.path
     Rails.root.join('config/repology_repositories.json')
@@ -112,7 +114,7 @@ class CpeMapping::Repology
 
   def candidates
     @projects.sort.filter_map do |product, projects|
-      next unless projects.size == 1
+      next unless projects.size == 1 && EXCLUDED.exclude?(product)
       project, unrestricted = projects.first
       next unless unrestricted
       shared = @repositories.fetch(product) & @upstream_ids[project].filter_map { |id| @urls[id] }.to_set

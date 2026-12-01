@@ -78,6 +78,18 @@ class Api::V1::GenericPurlLookupTest < ActionDispatch::IntegrationTest
     assert_empty lookup('pkg:generic/apache@2.4.60')
   end
 
+  test 'products that differ only by vendor all match the project by release' do
+    products = %w[cpe:2.3:a:kernel:linux-pam cpe:2.3:a:linux-pam:linux-pam]
+    products.each { |product| CpeMapping.create!(product_cpe: product, purls: ['pkg:github/linux-pam/linux-pam']) }
+    id = 'CVE-2024-22365'
+    create(:advisory, uuid: id)
+    criterion = criteria(products.first, versionEndExcluding: '1.6.0')
+    stub_feed([{ cve: { id: id, configurations: [{ nodes: [{ cpeMatch: [criterion] }] }] } }])
+    assert_output("Synced 1 NVD repository links\n") { Rake::Task['nvd:sync_repository_links'].execute }
+    assert_equal [id], lookup('pkg:generic/pam@1.5.3')
+    assert_empty lookup('pkg:generic/pam@1.6.0')
+  end
+
   test 'registry ranges require the mapped package, matching published repository and release' do
     mapping = CpeMapping.find('cpe:2.3:a:haxx:curl')
     mapping.update!(purls: mapping.purls + %w[pkg:npm/curl pkg:deb/debian/curl])

@@ -21,6 +21,7 @@ class Api::V1::RepologyRepositoryLinksTest < ActionDispatch::IntegrationTest
       CpeMapping.create!(product_cpe: "cpe:2.3:a:postgresql:#{name}",
         purls: %w[pkg:github/example/postgres/ pkg:gitlab/example/postgres])
     end
+    CpeMapping.create!(product_cpe: CpeMapping::Repology::EXCLUDED.first, purls: %w[pkg:github/example/postgres])
   end
 
   teardown do
@@ -37,12 +38,13 @@ class Api::V1::RepologyRepositoryLinksTest < ActionDispatch::IntegrationTest
     links = copy('links', %w[id url], [[1, 'https://github.com/Example/Postgres.git'], [2, MIRROR]])
     packages = copy('packages', %w[effname links], [
       ['postgresql', '[[2,1],[7,2]]'], ['ambiguous', '[[2,1],[2,2]]'],
-      ['projects', '[[2,1]]'], ['restricted', '[[2,1]]'], ['homepage', '[[0,1]]']
+      ['projects', '[[2,1]]'], ['restricted', '[[2,1]]'], ['homepage', '[[0,1]]'], ['tinyxml', '[[2,1]]']
     ])
     columns = %w[effname cpe_vendor cpe_product] + CpeMapping::Repology::RESTRICTIONS
     rows = %w[postgresql ambiguous projects restricted homepage].map do |name|
       [name, 'postgresql', name, nil, nil, nil, name == 'restricted' ? 'android' : nil, nil, nil]
     end
+    rows << ['tinyxml', 'tinyxml_project', 'tinyxml', *Array.new(6)]
     manual = copy('manual_cpes', columns, [['another-project', 'postgresql', 'projects', *Array.new(6, '*')]])
     links + packages + manual + copy('project_cpe', columns, rows) + "-- PostgreSQL database dump complete\n"
   end

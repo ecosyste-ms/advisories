@@ -4367,10 +4367,6 @@
     "project": "tinyxml",
     "repository_url": "https://github.com/leethomason/tinyxml2"
   },
-  "cpe:2.3:a:tinyxml_project:tinyxml": {
-    "project": "tinyxml",
-    "repository_url": "https://github.com/leethomason/tinyxml2"
-  },
   "cpe:2.3:a:tmux_project:tmux": {
     "project": "tmux",
     "repository_url": "https://github.com/tmux/tmux"

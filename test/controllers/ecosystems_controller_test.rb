@@ -42,6 +42,7 @@ class EcosystemsControllerTest < ActionDispatch::IntegrationTest
     get ecosystem_url("pypi")
     assert_select "a", text: "#{packages} packages"
     assert_equal [["high", 1]], assigns(:severities)
+    assert_equal 1, assigns(:pagy).count
     assert_equal 2, assigns(:advisories).size
   end
 

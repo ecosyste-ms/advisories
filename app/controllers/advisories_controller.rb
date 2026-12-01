@@ -31,7 +31,11 @@ class AdvisoriesController < ApplicationController
     end
     scope = scope.source_kind(params[:source]) if params[:source].present?
 
-    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse unless feed_format
+    unless feed_format
+      @severities = Rails.cache.fetch(scope_cache_key("advisories_severities", scope), expires_in: 1.hour) do
+        scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse
+      end
+    end
     scope = scope.severity(params[:severity]) if params[:severity].present?
 
     unless feed_format
@@ -42,12 +46,12 @@ class AdvisoriesController < ApplicationController
 
       cache_key = scope_cache_key("advisories_package_counts", scope)
       @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-        scope.package_counts
+        scope.package_counts.first(FACET_LIMIT)
       end
 
       cache_key = scope_cache_key("advisories_repository_urls", scope)
       @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse.first(FACET_LIMIT)
       end
     end
     scope = scope.repository_url(params[:repository_url]) if params[:repository_url].present?

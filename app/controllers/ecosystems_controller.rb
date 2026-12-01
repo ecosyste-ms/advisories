@@ -61,7 +61,7 @@ class EcosystemsController < ApplicationController
     unless feed
       cache_key = scope_cache_key("ecosystem_#{@ecosystem}_package_counts", scope)
       @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-        scope.ecosystem_package_counts(@ecosystem, include_related: @match != 'direct')
+        scope.ecosystem_package_counts(@ecosystem, include_related: @match != 'direct').first(FACET_LIMIT)
       end
     end
     if params[:package_name].present?
@@ -71,7 +71,7 @@ class EcosystemsController < ApplicationController
     unless feed
       cache_key = scope_cache_key("ecosystem_#{@ecosystem}_repository_urls", scope)
       @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
+        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse.first(FACET_LIMIT)
       end
     end
     scope = scope.repository_url(params[:repository_url]) if params[:repository_url].present?
@@ -79,9 +79,10 @@ class EcosystemsController < ApplicationController
     scope = scope.created_after(params[:created_after]) if params[:created_after].present?
     scope = scope.updated_after(params[:updated_after]) if params[:updated_after].present?
 
+    count = Rails.cache.fetch(scope_cache_key("ecosystem_#{@ecosystem}_count", scope), expires_in: 1.hour) { scope.count }
     scope = scope.sorted_for_listing(params[:sort], params[:order])
 
-    @pagy, @advisories = pagy(scope.includes(:source))
+    @pagy, @advisories = pagy(scope.includes(:source), count: count)
     if feed
       render "advisories/feed"
     elsif @match != 'direct'

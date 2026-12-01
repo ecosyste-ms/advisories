@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -45,6 +45,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_150000) do
     t.index "((regexp_replace(lower((jsonb_path_query_array(packages, '$[*].\"package_name\"'::jsonpath))::text), '[-_.]+'::text, '-'::text, 'g'::text))::jsonb) jsonb_path_ops", name: "index_advisories_on_folded_package_names", using: :gin
     t.index "lower((repository_url)::text)", name: "index_advisories_on_lower_repository_url"
     t.index ["affected_repository_urls"], name: "index_advisories_on_affected_repository_urls", where: "(affected_repository_urls IS NOT NULL)", using: :gin
+    t.index ["published_at"], name: "index_active_advisories_on_published_at_desc", order: "DESC NULLS LAST", where: "(withdrawn_at IS NULL)"
     t.index ["created_at"], name: "index_advisories_on_created_at"
     t.index ["identifiers"], name: "index_advisories_on_identifiers", using: :gin
     t.index ["packages"], name: "index_advisories_on_packages", using: :gin

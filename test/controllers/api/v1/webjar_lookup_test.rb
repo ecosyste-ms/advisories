@@ -54,5 +54,7 @@ class Api::V1::WebjarLookupTest < ActionDispatch::IntegrationTest
        pkg:maven/org.webjars.npm/unknown@1.0.0].each do |purl|
       assert_empty lookup(purl)
     end
+    assert_empty Webjar.advisories_for(ecosystem: 'maven', namespace: 'org.webjars.npm',
+      package_name: 'org.webjars.npm:lodash', version: '../../lodash/4.17.20')
   end
 end

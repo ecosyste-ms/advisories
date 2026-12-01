@@ -7,6 +7,7 @@ class Webjar
 
     artifact = purl[:package_name].delete_prefix('org.webjars.npm:')
     return Advisory.none unless artifact.match?(/\A[a-z0-9_-][a-z0-9_.-]*\z/i)
+    return Advisory.none unless purl[:version].to_s.match?(/\Av?\d[0-9A-Za-z.+_!-]*\z/)
 
     names = [artifact]
     scope, separator, name = artifact.partition('__')

@@ -264,6 +264,18 @@ class AdvisoryTest < ActiveSupport::TestCase
       assert_equal [@direct, @related, @both].map(&:id).sort, Advisory.affecting_ecosystem("conda").pluck(:id).sort
     end
 
+    should "return the same advisories when given the related ids" do
+      ids = Advisory.related_advisory_ids("conda").distinct.pluck(:advisory_id)
+      assert_equal [@related.id, @both.id].sort, ids.sort
+      assert_equal [@direct, @related, @both].map(&:id).sort, Advisory.affecting_ecosystem("Conda", related_ids: ids).pluck(:id).sort
+      assert_equal [@related.id], Advisory.potentially_affecting_ecosystem("conda", related_ids: ids).pluck(:id)
+      assert_equal [@direct, @both].map(&:id).sort, Advisory.affecting_ecosystem("conda", related_ids: []).pluck(:id).sort
+      assert_empty Advisory.potentially_affecting_ecosystem("conda", related_ids: [])
+      @related.update_column(:withdrawn_at, Time.current)
+      assert_equal [@direct, @both].map(&:id).sort, Advisory.not_withdrawn.affecting_ecosystem("conda", related_ids: ids).pluck(:id).sort
+      assert_equal [["requests", 1], ["urllib3", 1]], Advisory.not_withdrawn.affecting_ecosystem("conda", related_ids: ids).ecosystem_package_counts("conda")
+    end
+
     should "match the ecosystem case insensitively in affecting_ecosystem" do
       assert_equal 3, Advisory.affecting_ecosystem("Conda").count
     end

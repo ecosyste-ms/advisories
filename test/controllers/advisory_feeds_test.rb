@@ -12,7 +12,7 @@ class AdvisoryFeedsTest < ActionDispatch::IntegrationTest
     other = create(:advisory, packages: [{ ecosystem: "pypi", package_name: "other", versions: [] }])
 
     pages = {
-      advisories_path(severity: "high") => [advisory, other],
+      advisories_path(severity: "high", page: 1) => [advisory, other],
       ecosystem_path("npm", severity: "high", match: "direct") => [advisory],
       ecosystem_package_path("npm", name, severity: "high", version: "1.0") => [advisory]
     }
@@ -20,9 +20,11 @@ class AdvisoryFeedsTest < ActionDispatch::IntegrationTest
       get path
       assert_response :success
       link = css_select('head link[rel="alternate"][type="application/atom+xml"]').sole
+      refute_includes link["href"], "page="
       get link["href"]
       assert_response :success
       assert_equal "application/atom+xml", response.media_type
+      assert_nil assigns(:severities)
       feed = Nokogiri::XML(response.body) { |config| config.strict }
       entries = feed.xpath("/a:feed/a:entry", ATOM)
       assert_equal expected.map(&:title).sort, entries.map { |entry| entry.at_xpath("a:title", ATOM).text }.sort

@@ -1,5 +1,5 @@
 class Api::V1::AdvisoriesController < Api::V1::ApplicationController
-  rescue_from Advisory::InvalidVersionFilter, CpeMapping::InvalidName do |error|
+  rescue_from Advisory::InvalidVersionFilter, CpeMapping::InvalidName, GenericPurlLookup::InvalidPurl do |error|
     render json: { error: error.message }, status: :bad_request
   end
 
@@ -44,13 +44,18 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     scope = scope.order(columns.each_with_index.to_h { |column, index| [column, directions[index] || 'desc'] })
 
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
-    @pagy, @advisories = pagy(scope.includes(:source))
+    @pagy, @advisories = pagy(scope.includes(:source, :nvd_repository_urls))
   end
 
   def show
     @advisory = Advisory.find_by_uuid!(params[:id])
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
-    fresh_when @advisory
+    urls = @advisory.all_affected_repository_urls
+    if urls == Array(@advisory.affected_repository_urls)
+      fresh_when @advisory
+    else
+      fresh_when etag: [@advisory, urls]
+    end
   end
 
   def packages
@@ -84,7 +89,9 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       return
     end
 
-    if purl.present?
+    if purl.is_a?(String) && purl.match?(%r{\Apkg:generic/}i)
+      scope = GenericPurlLookup.lookup(purl)
+    elsif purl.present?
       parsed_purl = PurlParser.parse(purl)
 
       if parsed_purl.nil?
@@ -131,6 +138,6 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       ORDER BY cve, (withdrawn_at IS NULL) DESC, jsonb_array_length(packages) DESC, id DESC
     SQL
 
-    Advisory.where(id: no_cve_ids + deduped_ids).includes(:source)
+    Advisory.where(id: no_cve_ids + deduped_ids).includes(:source, :nvd_repository_urls)
   end
 end

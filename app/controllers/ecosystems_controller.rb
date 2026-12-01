@@ -34,21 +34,24 @@ class EcosystemsController < ApplicationController
     @registry = Registry.find_by_ecosystem(@ecosystem)
     @match = params[:match] if MATCH_FILTERS.include?(params[:match])
     feed = request.format.atom?
+    related_ids = Rails.cache.fetch("ecosystem_#{@ecosystem.downcase}_related_advisory_ids", expires_in: 1.hour) do
+      Advisory.related_advisory_ids(@ecosystem).distinct.pluck(:advisory_id)
+    end
 
     unless feed
       @package_count = cached_package_counts[@ecosystem] || 0
       @match_counts = Rails.cache.fetch("ecosystem_#{@ecosystem}_match_counts", expires_in: 1.hour) do
         {
           'direct' => Advisory.not_withdrawn.ecosystem(@ecosystem).count,
-          'potential' => Advisory.not_withdrawn.potentially_affecting_ecosystem(@ecosystem).count
+          'potential' => Advisory.not_withdrawn.potentially_affecting_ecosystem(@ecosystem, related_ids: related_ids).count
         }
       end
     end
 
     scope = case @match
             when 'direct' then Advisory.not_withdrawn.ecosystem(@ecosystem)
-            when 'potential' then Advisory.not_withdrawn.potentially_affecting_ecosystem(@ecosystem)
-            else Advisory.not_withdrawn.affecting_ecosystem(@ecosystem)
+            when 'potential' then Advisory.not_withdrawn.potentially_affecting_ecosystem(@ecosystem, related_ids: related_ids)
+            else Advisory.not_withdrawn.affecting_ecosystem(@ecosystem, related_ids: related_ids)
             end
 
     unless feed

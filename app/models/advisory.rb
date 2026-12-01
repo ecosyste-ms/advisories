@@ -37,13 +37,18 @@ class Advisory < ApplicationRecord
   }
   # Advisories that list a package in the ecosystem, plus advisories linked to
   # one of the ecosystem's packages through a shared source repository.
-  scope :affecting_ecosystem, ->(ecosystem) {
+  # A caller that already has the related advisory ids can pass them in place of the join.
+  scope :affecting_ecosystem, ->(ecosystem, related_ids: nil) {
+    if related_ids
+      next where("advisories.packages @> ?::jsonb OR advisories.id = ANY(?::bigint[])",
+        [{ecosystem: ecosystem.downcase}].to_json, "{#{related_ids.map(&:to_i).join(',')}}")
+    end
     direct = unscoped.ecosystem(ecosystem).select(:id)
     where("advisories.id IN (#{direct.to_sql} UNION #{Advisory.related_advisory_ids(ecosystem).to_sql})")
   }
   # Advisories linked to the ecosystem only through related packages.
-  scope :potentially_affecting_ecosystem, ->(ecosystem) {
-    where(id: Advisory.related_advisory_ids(ecosystem))
+  scope :potentially_affecting_ecosystem, ->(ecosystem, related_ids: nil) {
+    where(id: related_ids || Advisory.related_advisory_ids(ecosystem))
       .where.not("packages @> ?::jsonb", [{ecosystem: ecosystem.downcase}].to_json)
   }
   scope :affecting_package, ->(ecosystem, package_name) {

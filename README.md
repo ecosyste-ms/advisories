@@ -9,11 +9,9 @@ This project is part of [Ecosyste.ms](https://ecosyste.ms): Tools and open datas
 Documentation for the REST API is available here: [https://advisories.ecosyste.ms/docs](https://advisories.ecosyste.ms/docs)
 
 Supported vulnerability sources include:
-- Alpine (https://secdb.alpinelinux.org/)
 - Debian (https://security-tracker.debian.org/tracker/data/json & https://salsa.debian.org/security-tracker-team/security-tracker/raw/master/data/DSA/list)
 - GitHub Security Advisories (https://api.github.com/graphql)
 - Ubuntu (https://launchpad.net/ubuntu-cve-tracker)
-- Wolfi (https://packages.wolfi.dev/)
 
 To look up advisories for a product version, pass its CPE to `GET /api/v1/advisories/lookup`. This example looks up Argo Workflows 4.0.6 in the Go ecosystem.
 

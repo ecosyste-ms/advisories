@@ -35,17 +35,17 @@ class AdvisoriesController < ApplicationController
     scope = scope.severity(params[:severity]) if params[:severity].present?
 
     unless feed_format
-      cache_key = "advisories_ecosystem_counts_#{scope.to_sql.hash}"
+      cache_key = scope_cache_key("advisories_ecosystem_counts", scope)
       @ecosystems = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
         scope.ecosystem_counts
       end
 
-      cache_key = "advisories_package_counts_#{scope.to_sql.hash}"
+      cache_key = scope_cache_key("advisories_package_counts", scope)
       @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
         scope.package_counts
       end
 
-      cache_key = "advisories_repository_urls_#{scope.to_sql.hash}"
+      cache_key = scope_cache_key("advisories_repository_urls", scope)
       @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
         scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
       end

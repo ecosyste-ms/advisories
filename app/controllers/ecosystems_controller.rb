@@ -8,9 +8,7 @@ class EcosystemsController < ApplicationController
     advisory_counts = Rails.cache.fetch("ecosystems_advisory_counts", expires_in: 1.hour) do
       Advisory.not_withdrawn.ecosystem_counts.to_h
     end
-    package_counts = Rails.cache.fetch("ecosystems_package_counts", expires_in: 1.hour) do
-      Package.group(:ecosystem).count
-    end
+    package_counts = cached_package_counts
     related_advisory_counts = Rails.cache.fetch("ecosystems_related_advisory_counts", expires_in: 1.hour) do
       RelatedPackage.joins(:package).group("packages.ecosystem").count("DISTINCT advisory_id")
     end
@@ -38,6 +36,7 @@ class EcosystemsController < ApplicationController
     feed = request.format.atom?
 
     unless feed
+      @package_count = cached_package_counts[@ecosystem] || 0
       @match_counts = Rails.cache.fetch("ecosystem_#{@ecosystem}_match_counts", expires_in: 1.hour) do
         {
           'direct' => Advisory.not_withdrawn.ecosystem(@ecosystem).count,
@@ -52,11 +51,15 @@ class EcosystemsController < ApplicationController
             else Advisory.not_withdrawn.affecting_ecosystem(@ecosystem)
             end
 
-    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse unless feed
+    unless feed
+      @severities = Rails.cache.fetch(scope_cache_key("ecosystem_#{@ecosystem}_severities", scope), expires_in: 1.hour) do
+        scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse
+      end
+    end
     scope = scope.severity(params[:severity]) if params[:severity].present?
 
     unless feed
-      cache_key = "ecosystem_#{@ecosystem}_package_counts_#{scope.to_sql.hash}"
+      cache_key = scope_cache_key("ecosystem_#{@ecosystem}_package_counts", scope)
       @packages = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
         scope.ecosystem_package_counts(@ecosystem, include_related: @match != 'direct')
       end
@@ -66,7 +69,7 @@ class EcosystemsController < ApplicationController
     end
 
     unless feed
-      cache_key = "ecosystem_#{@ecosystem}_repository_urls_#{scope.to_sql.hash}"
+      cache_key = scope_cache_key("ecosystem_#{@ecosystem}_repository_urls", scope)
       @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
         scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
       end
@@ -125,6 +128,10 @@ class EcosystemsController < ApplicationController
     render plain: error.message, status: :bad_request
   end
 
+  def cached_package_counts
+    Rails.cache.fetch("ecosystems_package_counts", expires_in: 1.hour) { Package.group(:ecosystem).count }
+  end
+
   def load_related_packages_for_page
     advisory_ids = @advisories.map(&:id)
     @direct_advisory_ids = @advisories.select { |advisory| advisory.ecosystems.any? { |e| e.to_s.casecmp?(@ecosystem) } }.map(&:id).to_set
@@ -167,7 +174,7 @@ class EcosystemsController < ApplicationController
     scope = scope.severity(params[:severity]) if params[:severity].present?
 
     unless feed
-      cache_key = "ecosystem_#{@ecosystem}_package_#{@package_name}_repository_urls_#{scope.to_sql.hash}"
+      cache_key = scope_cache_key("ecosystem_#{@ecosystem}_package_#{@package_name}_repository_urls", scope)
       @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
         scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
       end

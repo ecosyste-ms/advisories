@@ -20,15 +20,20 @@ class Advisory < ApplicationRecord
       .or(where("packages @> ?::jsonb", [{package_name: package_name.downcase}].to_json))
       .or(where("EXISTS (SELECT 1 FROM jsonb_array_elements(packages) AS p WHERE LOWER(p->>'package_name') = LOWER(?))", package_name))
   }
-  # Must match the expression in index_advisories_on_lower_package_names.
-  LOWER_PACKAGE_NAMES = "(lower(jsonb_path_query_array(packages, '$[*].package_name')::text)::jsonb)".freeze
+  # Must match the expression in index_advisories_on_folded_package_names. Folding
+  # every name narrows the candidates; the per-package check applies each ecosystem's rules.
+  FOLDED_PACKAGE_NAMES = "(#{Package.fold_name_sql("jsonb_path_query_array(packages, '$[*].package_name')::text")}::jsonb)".freeze
 
   scope :for_package, ->(ecosystem, package_name) {
-    ecosystem(ecosystem).where("#{LOWER_PACKAGE_NAMES} @> lower(jsonb_build_array(?::text)::text)::jsonb", package_name).where(
-      "EXISTS (SELECT 1 FROM jsonb_array_elements(packages) AS p " \
-      "WHERE p->>'ecosystem' = ? AND LOWER(p->>'package_name') = LOWER(?))",
-      ecosystem.downcase, package_name
-    )
+    ecosystem = ecosystem.downcase
+    name = ecosystem == 'pypi' ? Package.fold_name_sql('%s') : 'lower(%s)'
+    ecosystem(ecosystem)
+      .where("#{FOLDED_PACKAGE_NAMES} @> #{Package.fold_name_sql('jsonb_build_array(?::text)::text')}::jsonb", package_name)
+      .where(
+        "EXISTS (SELECT 1 FROM jsonb_array_elements(packages) AS p " \
+        "WHERE p->>'ecosystem' = ? AND #{name % "p->>'package_name'"} = #{name % '?'})",
+        ecosystem, package_name
+      )
   }
   # Advisories that list a package in the ecosystem, plus advisories linked to
   # one of the ecosystem's packages through a shared source repository.
@@ -227,7 +232,8 @@ class Advisory < ApplicationRecord
   def affects_version?(ecosystem, package_name, version, package_uuid: nil)
     packages.any? do |package|
       next false if package_uuid && package['uuid'] != package_uuid
-      next false unless package['ecosystem'].to_s.casecmp?(ecosystem) && package['package_name'].to_s.casecmp?(package_name)
+      next false unless package['ecosystem'].to_s.casecmp?(ecosystem)
+      next false unless Package.fold_name(ecosystem, package['package_name']) == Package.fold_name(ecosystem, package_name)
 
       Array(package['versions']).any? do |entry|
         range = entry['vulnerable_version_range']

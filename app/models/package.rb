@@ -14,16 +14,28 @@ class Package < ApplicationRecord
   scope :ecosystem, ->(ecosystem) { where(ecosystem: ecosystem) }
   scope :critical, -> { where(critical: true) }
 
+  # PyPI treats runs of dots, hyphens and underscores as one hyphen (PEP 503).
+  def self.fold_name_sql(expression)
+    "regexp_replace(lower(#{expression}), '[-_.]+', '-', 'g')"
+  end
+
+  def self.fold_name(ecosystem, name)
+    name = name.to_s.downcase
+    ecosystem.to_s.casecmp?('pypi') ? name.gsub(/[-_.]+/, '-') : name
+  end
+
   def self.identity_key(ecosystem, name)
     ecosystem = ecosystem.downcase
-    [ecosystem, CASE_INSENSITIVE_ECOSYSTEMS.include?(ecosystem) ? name.downcase : name]
+    [ecosystem, CASE_INSENSITIVE_ECOSYSTEMS.include?(ecosystem) ? fold_name(ecosystem, name) : name]
   end
 
   def self.for_identities(keys)
     keys.map { |ecosystem, name| identity_key(ecosystem, name) }.uniq.group_by(&:first).reduce(none) do |scope, (ecosystem, pairs)|
       names = pairs.map(&:last)
       matches = where(ecosystem: ecosystem)
-      matches = if CASE_INSENSITIVE_ECOSYSTEMS.include?(ecosystem)
+      matches = if ecosystem == 'pypi'
+        matches.where("#{fold_name_sql('name')} IN (?)", names)
+      elsif CASE_INSENSITIVE_ECOSYSTEMS.include?(ecosystem)
         matches.where('LOWER(name) IN (?)', names)
       else
         matches.where(name: names)
@@ -70,7 +82,43 @@ class Package < ApplicationRecord
 
   def normalize_identity
     return if ecosystem.blank? || name.blank?
-    self.ecosystem, self.name = self.class.identity_key(ecosystem, name)
+    self.ecosystem = ecosystem.downcase
+    self.name = name.downcase if CASE_INSENSITIVE_ECOSYSTEMS.include?(ecosystem)
+  end
+
+  # Stores the registry's spelling when it names this package and no other row has that identity.
+  def adopt_registry_name(registry_name)
+    return unless registry_name.is_a?(String) && registry_name.present? && registry_name != name
+    key = self.class.identity_key(ecosystem, registry_name)
+    return unless key == self.class.identity_key(ecosystem, name)
+    return if self.class.for_identities([key]).where.not(id: id).exists?
+    self.name = registry_name
+  end
+
+  # Keeps one row for each group of PyPI names that fold to the same package.
+  def self.merge_pypi_duplicates
+    folded = fold_name_sql('name')
+    keys = where(ecosystem: 'pypi').group(Arel.sql(folded)).having('COUNT(*) > 1').pluck(Arel.sql(folded))
+    keys.each do |key|
+      rows = where(ecosystem: 'pypi').where("#{folded} = ?", key).order(:id).to_a
+      keeper = rows.find(&:last_synced_at) || rows.first
+      others = rows - [keeper]
+      transaction do
+        others.each do |other|
+          kept_advisories = RelatedPackage.where(package_id: keeper.id).select(:advisory_id)
+          RelatedPackage.where(package_id: other.id).where.not(advisory_id: kept_advisories).update_all(package_id: keeper.id)
+          cpe_advisories = RelatedPackage.where(package_id: other.id, match_kind: 'cpe').select(:advisory_id)
+          RelatedPackage.where(package_id: keeper.id, advisory_id: cpe_advisories).update_all(match_kind: 'cpe')
+          RelatedPackage.where(package_id: other.id).delete_all
+          other.delete
+        end
+      end
+      keeper.update_columns(package_etag: nil)
+      keeper.sync
+      Advisory.for_package(keeper.ecosystem, keeper.name).find_each(&:cache_affected_versions!)
+      yield keeper, others if block_given?
+    end
+    keys.size
   end
 
   def unique_identity
@@ -122,6 +170,7 @@ class Package < ApplicationRecord
     if package_response[:success] && !package_response[:not_modified]
       json = package_response[:body]
 
+      adopt_registry_name(json['name'])
       self.last_synced_at = Time.now
       self.dependent_packages_count = json['dependent_packages_count']
       self.dependent_repos_count = json['dependent_repos_count']

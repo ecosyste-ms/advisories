@@ -364,6 +364,25 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
       assert_equal 1, json_response.length
     end
 
+    should "look up purl types that were missing from the ecosystem mapping" do
+      {
+        "pkg:composer/symfony/http-kernel" => ["packagist", "symfony/http-kernel"],
+        "pkg:hex/phoenix" => ["hex", "phoenix"],
+        "pkg:pub/http" => ["pub", "http"],
+        "pkg:githubactions/actions/checkout" => ["actions", "actions/checkout"],
+        "pkg:swift/github.com/vapor/vapor" => ["swift", "github.com/vapor/vapor"]
+      }.each do |purl, (ecosystem, name)|
+        advisory = create(:advisory, source: @source,
+          packages: [{"ecosystem" => ecosystem, "package_name" => name, "versions" => []}])
+
+        get lookup_api_v1_advisories_url, params: { purl: purl }, as: :json
+
+        assert_response :success, purl
+        assert_equal [advisory.uuid], response.parsed_body.map { |a| a["uuid"] }, purl
+        assert_equal purl, response.parsed_body.first["packages"].first["purl"], purl
+      end
+    end
+
     should "return empty advisories for package with no advisories" do
       get lookup_api_v1_advisories_url, params: { purl: "pkg:npm/nonexistent" }, as: :json
       

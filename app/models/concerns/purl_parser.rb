@@ -73,7 +73,7 @@ class PurlParser
       )
     else
       if namespace.present?
-        separator = ecosystem == 'maven' ? ':' : '/'
+        separator = ecosystem.to_s.casecmp?('maven') ? ':' : '/'
         package_name = "#{namespace}#{separator}#{package_name}"
       end
       purl = Purl.from_ecosystem(ecosystem, package_name, version: version)

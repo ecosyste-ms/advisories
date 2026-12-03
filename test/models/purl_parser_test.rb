@@ -142,6 +142,11 @@ class PurlParserTest < ActiveSupport::TestCase
       assert_equal "pkg:maven/org.springframework/spring-core", purl
     end
 
+    should "join a maven namespace with a colon whatever the ecosystem case" do
+      purl = PurlParser.generate_purl(ecosystem: "MAVEN", package_name: "spring-core", namespace: "org.springframework")
+      assert_equal "pkg:maven/org.springframework/spring-core", purl
+    end
+
     should "return nil for unsupported ecosystem" do
       purl = PurlParser.generate_purl(ecosystem: "unsupported", package_name: "package")
       assert_nil purl

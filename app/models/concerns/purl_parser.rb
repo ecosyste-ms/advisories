@@ -13,7 +13,12 @@ class PurlParser
     'go' => 'go',
     'julia' => 'julia',
     'cargo' => 'cargo',
-    'opam' => 'opam'
+    'opam' => 'opam',
+    'composer' => 'packagist',
+    'hex' => 'hex',
+    'pub' => 'pub',
+    'githubactions' => 'actions',
+    'swift' => 'swift'
   }.freeze
   # A deb PURL names its distribution in the namespace, which is the ecosystem here.
   DEB_DISTRIBUTIONS = %w[debian ubuntu].freeze
@@ -59,31 +64,25 @@ class PurlParser
   end
 
   def self.generate_purl(ecosystem:, package_name:, version: nil, namespace: nil)
-    if ecosystem == 'alpine'
-      purl_type = 'apk'
-      namespace = ecosystem
-    elsif DEB_DISTRIBUTIONS.include?(ecosystem&.downcase)
-      purl_type = 'deb'
-      namespace = ecosystem.downcase
-    else
-      purl_type = reverse_map_ecosystem(ecosystem)
-    end
-    return nil if purl_type.nil?
-
-    begin
-      Purl::PackageURL.new(
-        type: purl_type,
+    if ecosystem == 'alpine' || DEB_DISTRIBUTIONS.include?(ecosystem&.downcase)
+      purl = Purl::PackageURL.new(
+        type: ecosystem == 'alpine' ? 'apk' : 'deb',
+        namespace: ecosystem.downcase,
         name: package_name,
-        version: version,
-        namespace: namespace
-      ).to_s
-    rescue => e
-      Rails.logger.warn "Failed to generate PURL for #{ecosystem}/#{package_name}: #{e.message}"
-      nil
+        version: version
+      )
+    else
+      if namespace.present?
+        separator = ecosystem == 'maven' ? ':' : '/'
+        package_name = "#{namespace}#{separator}#{package_name}"
+      end
+      purl = Purl.from_ecosystem(ecosystem, package_name, version: version)
     end
-  end
-
-  def self.reverse_map_ecosystem(ecosystem)
-    ECOSYSTEM_MAPPING.invert[ecosystem&.downcase]
+    purl.to_s
+  rescue Purl::InvalidTypeError
+    nil
+  rescue => e
+    Rails.logger.warn "Failed to generate PURL for #{ecosystem}/#{package_name}: #{e.message}"
+    nil
   end
 end

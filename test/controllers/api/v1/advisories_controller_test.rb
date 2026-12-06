@@ -373,6 +373,22 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
       assert_equal 0, json_response.length
     end
 
+    should "distinguish an evaluated clean version from an unknown package" do
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:npm/lodash@4.17.21" }, as: :json
+      assert_response :success
+      assert_empty response.parsed_body
+      assert_equal "evaluated", response.headers["X-Lookup-Coverage"]
+
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:deb/debian/postgresql-16@16.13-1.pgdg13+2" }, as: :json
+      assert_response :success
+      assert_empty response.parsed_body
+      assert_equal "none", response.headers["X-Lookup-Coverage"]
+
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:npm/lodash@4.17.21" }, headers: { "HTTP_ORIGIN" => "https://example.test" }, as: :json
+      assert_response :success
+      assert_includes response.headers["Access-Control-Expose-Headers"].to_s, "X-Lookup-Coverage"
+    end
+
     should "return bad request for missing parameters" do
       get lookup_api_v1_advisories_url, as: :json
 

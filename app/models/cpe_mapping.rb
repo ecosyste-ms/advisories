@@ -9,6 +9,10 @@ class CpeMapping < ApplicationRecord
     'ruby' => 'rubygems', 'rust' => 'cargo', 'java' => 'maven', 'debian' => 'debian', 'ubuntu' => 'ubuntu' }.freeze
 
   def self.advisories_for(name)
+    advisories_for_with_coverage(name).first
+  end
+
+  def self.advisories_for_with_coverage(name)
     match = NAME.match(name) if name.is_a?(String) && name.bytesize <= 2048
     raise InvalidName, 'Expected a CPE 2.3 formatted name with a vendor and product' unless match
 
@@ -27,9 +31,12 @@ class CpeMapping < ApplicationRecord
     _, _, part, product = match[1].downcase.split(':', 4)
     parts = part == '*' ? %w[a h o *] : [part, '*']
     keys = parts.map { |candidate| "cpe:2.3:#{candidate}:#{product}" }
-    where(product_cpe: keys).pluck(:purls).flatten.uniq.reduce(Advisory.none) do |scope, purl|
-      scope.or(advisories_for_purl(purl, version, ecosystem))
+    purls = where(product_cpe: keys).pluck(:purls).flatten.uniq
+    coverage = purls.any? ? 'evaluated' : 'none'
+    scope = purls.reduce(Advisory.none) do |advisories, purl|
+      advisories.or(advisories_for_purl(purl, version, ecosystem))
     end
+    [scope, coverage]
   end
 
   def self.repository_key(url)

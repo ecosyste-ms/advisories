@@ -89,10 +89,11 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       return
     end
 
+    lookup_coverage = nil
     if purl.is_a?(String) && purl.match?(%r{\Apkg:generic/}i)
-      scope = GenericPurlLookup.lookup(purl)
+      scope, lookup_coverage = GenericPurlLookup.lookup_with_coverage(purl)
     elsif purl.is_a?(String) && purl.match?(%r{\Apkg:conda/}i)
-      scope = CondaPypiMapping.advisories_for(purl)
+      scope, lookup_coverage = CondaPypiMapping.advisories_for_with_coverage(purl)
     elsif purl.present?
       parsed_purl = PurlParser.parse(purl)
 
@@ -102,10 +103,15 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       end
 
       scope = if parsed_purl[:version].present?
+        webjar_scope, webjar_coverage = Webjar.advisories_for_with_coverage(parsed_purl) { no_store }
+        direct_coverage = Advisory.for_package(parsed_purl[:ecosystem], parsed_purl[:package_name]).exists? ? 'evaluated' : 'none'
+        lookup_coverage = [direct_coverage, webjar_coverage].include?('evaluated') ? 'evaluated' : 'none'
         Advisory.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version], package_uuid: parsed_purl[:uuid])
-          .or(Webjar.advisories_for(parsed_purl) { no_store })
+          .or(webjar_scope)
       else
-        Advisory.for_package_or_cpe_match(parsed_purl[:ecosystem], parsed_purl[:package_name])
+        candidates = Advisory.for_package_or_cpe_match(parsed_purl[:ecosystem], parsed_purl[:package_name])
+        lookup_coverage = candidates.exists? ? 'evaluated' : 'none'
+        candidates
       end
       if parsed_purl[:uuid] && parsed_purl[:version].blank?
         identity = parsed_purl.slice(:ecosystem, :package_name, :uuid)
@@ -115,9 +121,10 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     elsif repository_url.present?
       scope = Advisory.repository_url(repository_url)
     else
-      scope = CpeMapping.advisories_for(params[:cpe])
+      scope, lookup_coverage = CpeMapping.advisories_for_with_coverage(params[:cpe])
     end
 
+    response.headers['X-Lookup-Coverage'] = lookup_coverage if lookup_coverage
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour unless response.cache_control[:no_store]
 
     @advisories = deduplicate_by_cve(scope)

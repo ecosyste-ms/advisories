@@ -104,18 +104,23 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
 
       scope = if parsed_purl[:version].present?
         webjar_scope, webjar_coverage = Webjar.advisories_for_with_coverage(parsed_purl) { no_store }
-        direct_coverage = Advisory.for_package(parsed_purl[:ecosystem], parsed_purl[:package_name]).exists? ? 'evaluated' : 'none'
+        direct_candidates = Advisory.for_package(parsed_purl[:ecosystem], parsed_purl[:package_name])
+        if parsed_purl[:uuid]
+          identity = parsed_purl.slice(:ecosystem, :package_name, :uuid)
+          direct_candidates = direct_candidates.where('packages @> ?::jsonb', [identity].to_json)
+        end
+        direct_coverage = direct_candidates.exists? ? 'evaluated' : 'none'
         lookup_coverage = [direct_coverage, webjar_coverage].include?('evaluated') ? 'evaluated' : 'none'
         Advisory.affecting_version(parsed_purl[:ecosystem], parsed_purl[:package_name], parsed_purl[:version], package_uuid: parsed_purl[:uuid])
           .or(webjar_scope)
       else
         candidates = Advisory.for_package_or_cpe_match(parsed_purl[:ecosystem], parsed_purl[:package_name])
+        if parsed_purl[:uuid]
+          identity = parsed_purl.slice(:ecosystem, :package_name, :uuid)
+          candidates = candidates.where('packages @> ?::jsonb', [identity].to_json)
+        end
         lookup_coverage = candidates.exists? ? 'evaluated' : 'none'
         candidates
-      end
-      if parsed_purl[:uuid] && parsed_purl[:version].blank?
-        identity = parsed_purl.slice(:ecosystem, :package_name, :uuid)
-        scope = scope.where('packages @> ?::jsonb', [identity].to_json)
       end
       @purl = purl
     elsif repository_url.present?

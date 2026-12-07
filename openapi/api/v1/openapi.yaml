@@ -200,10 +200,10 @@ paths:
           example: "cpe:2.3:a:argoproj:argo_workflows:4.0.6:*:*:*:*:go:*:*"
       responses:
         200:
-          description: "Matching advisories. An empty array means the lookup found no matches. For package, product and CPE lookups, X-Lookup-Coverage distinguishes an evaluated empty result from one where no advisory or product-mapping data exists."
+          description: "Matching advisories. An empty array means the lookup found no matches. For package, product and CPE lookups, X-Lookup-Coverage distinguishes an evaluated empty result from one where lookup data is absent or unresolved."
           headers:
             X-Lookup-Coverage:
-              description: "`evaluated` when the lookup had advisory or product-mapping data to evaluate; `none` when both sets are empty and an empty result is unknown rather than clean. Repository URL lookups omit this header."
+              description: "`evaluated` when the lookup had advisory or product-mapping data to evaluate; `none` when both sets are empty or required fallback data could not be resolved, so an empty result is unknown rather than clean. Repository URL lookups omit this header."
               schema:
                 type: string
                 enum: [evaluated, none]

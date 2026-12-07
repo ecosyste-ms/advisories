@@ -19,8 +19,9 @@ class CondaPypiMapping < ApplicationRecord
     mappings = where(channel: channel, name: purl.name)
     mappings = mappings.where(version: purl.version) if purl.version
     mappings = mappings.where('builds IS NULL OR ? = ANY(builds)', qualifiers['build']) if qualifiers['build']
-    coverage = mappings.exists? ? 'evaluated' : 'none'
-    versions = mappings.distinct.pluck(:pypi_name, :pypi_version).group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
+    pairs = mappings.distinct.pluck(:pypi_name, :pypi_version)
+    coverage = pairs.empty? ? 'none' : 'evaluated'
+    versions = pairs.group_by(&:first).transform_values { |rows| rows.map(&:last) }
     names = versions.keys
     return [Advisory.none, coverage] if names.empty?
     # PyPI treats runs of dots, hyphens and underscores as equivalent.

@@ -1,6 +1,14 @@
 module ApplicationHelper
   include Pagy::Frontend
 
+  MARKDOWN_RENDERER = Commonmarker.new(
+    options: {
+      extension: { table: true, autolink: true, strikethrough: true, tasklist: true, shortcodes: true, header_ids: "" },
+      render: { hardbreaks: true, github_pre_lang: true, escaped_char_spans: true }
+    },
+    plugins: { syntax_highlighter: { theme: "base16-ocean.dark" } }
+  )
+
   def advisory_listing_url(format: nil)
     url_for(request.path_parameters.merge(format: format, only_path: false, params: request.query_parameters.except('format', 'page')))
   end
@@ -25,7 +33,7 @@ module ApplicationHelper
   end
 
   def render_markdown(str)
-    Commonmarker.to_html(str || '')
+    MARKDOWN_RENDERER.to_html(str || '')
   end
 
   def meta_title

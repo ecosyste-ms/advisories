@@ -6,6 +6,37 @@ class AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     @advisory = FactoryBot.create(:advisory, source: @source, epss_percentage: 0.5, epss_percentile: 75.0)
   end
 
+  test "advisory descriptions preserve GitHub Markdown" do
+    markdown = <<~MARKDOWN
+      ### Package status
+
+      | Package | Guide |
+      | --- | --- |
+      | ~~old-name~~ | https://example.org/guide |
+
+      - [x] Published
+
+      First line
+      second line
+
+      ```ruby
+      puts "ready"
+      ```
+    MARKDOWN
+    @advisory.update!(description: markdown)
+    get advisory_url(@advisory)
+
+    assert_response :success
+    assert_select 'h3#package-status a[href="#package-status"]'
+    assert_select 'table td del', text: 'old-name'
+    assert_select 'table td a[href="https://example.org/guide"]', text: 'https://example.org/guide'
+    assert_select 'li input[type="checkbox"][checked]'
+    assert_select 'p', text: /First line/ do
+      assert_select 'br'
+    end
+    assert_select 'pre[lang="ruby"] code span'
+  end
+
   test "should get index" do
     get advisories_url
     assert_response :success

@@ -274,6 +274,37 @@ class AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "description links keep their targets when downstream sections appear" do
+    @advisory.update!(description: <<~MARKDOWN)
+      [See patches](#downstream-patches)
+
+      ### Downstream Patches
+      ### Downstream Releases
+      ### Workaround
+    MARKDOWN
+
+    get advisory_url(@advisory)
+    assert_response :success
+    %w[downstream-patches downstream-releases workaround].each do |id|
+      assert_select ".page-content h3[id='#{id}'] a[href='##{id}']"
+    end
+    old_etag = response.headers.fetch('ETag')
+
+    release = create(:patch_release, upstream_ecosystem: 'npm', upstream_package_name: 'test-package')
+    create(:patch_occurrence, patch_release: release, advisory_ids: [@advisory.uuid])
+    get advisory_url(@advisory), headers: { 'If-None-Match' => old_etag }
+    assert_response :success
+    %w[downstream-patches downstream-releases].each do |id|
+      assert_select "[id='#{id}']", count: 1
+      assert_select ".page-content h3[id='description:#{id}'] a[href='#description:#{id}']"
+    end
+    assert_select ".page-content a[href='#description:downstream-patches']", text: 'See patches'
+    assert_select ".page-content h3#workaround a[href='#workaround']"
+
+    get advisory_url(@advisory), headers: { 'If-None-Match' => response.headers.fetch('ETag') }
+    assert_response :not_modified
+  end
+
   test "should show an advisory without a description" do
     advisory = FactoryBot.create(:advisory, description: nil)
 

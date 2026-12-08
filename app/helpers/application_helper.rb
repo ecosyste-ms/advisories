@@ -32,8 +32,21 @@ module ApplicationHelper
     end
   end
 
-  def render_markdown(str)
-    MARKDOWN_RENDERER.to_html(str || '')
+  def render_markdown(str, reserved_ids:)
+    html = MARKDOWN_RENDERER.to_html(str || '')
+    conflicts = reserved_ids.select { |id| html.include?(%(id="#{id}")) }
+    return html if conflicts.empty?
+
+    fragment = Nokogiri::HTML5.fragment(html, max_tree_depth: -1)
+    conflicts.each do |id|
+      heading = fragment.at_css(%([id="#{id}"]))
+      next unless heading
+
+      # Commonmarker omits colons from generated heading IDs.
+      heading['id'] = "description:#{id}"
+      fragment.css(%(a[href="##{id}"])).each { |link| link['href'] = "##{heading['id']}" }
+    end
+    fragment.to_html
   end
 
   def meta_title

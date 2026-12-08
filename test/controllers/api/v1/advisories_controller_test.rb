@@ -389,6 +389,41 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
       assert_includes response.headers["Access-Control-Expose-Headers"].to_s, "X-Lookup-Coverage"
     end
 
+    should "scope Julia lookup coverage to the requested uuid with case-folded package names" do
+      uuid = "78b55507-aeef-58d4-861c-77aaff3498b1"
+      julia = create(:advisory, source: @source, packages: [{
+        "ecosystem" => "julia",
+        "package_name" => "Gettext_jll",
+        "uuid" => uuid,
+        "versions" => [{ "vulnerable_version_range" => "< 0.21.0" }]
+      }])
+
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:julia/gettext_jll@0.20.1?uuid=#{uuid}" }, as: :json
+      assert_response :success
+      assert_equal [julia.uuid], response.parsed_body.pluck("uuid")
+      assert_equal "evaluated", response.headers["X-Lookup-Coverage"]
+
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:julia/gettext_jll@0.21.0?uuid=#{uuid}" }, as: :json
+      assert_response :success
+      assert_empty response.parsed_body
+      assert_equal "evaluated", response.headers["X-Lookup-Coverage"]
+
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:julia/gettext_jll@0.20.1?uuid=00000000-0000-0000-0000-000000000000" }, as: :json
+      assert_response :success
+      assert_empty response.parsed_body
+      assert_equal "none", response.headers["X-Lookup-Coverage"]
+
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:julia/gettext_jll?uuid=#{uuid}" }, as: :json
+      assert_response :success
+      assert_equal [julia.uuid], response.parsed_body.pluck("uuid")
+      assert_equal "evaluated", response.headers["X-Lookup-Coverage"]
+
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:julia/gettext_jll?uuid=00000000-0000-0000-0000-000000000000" }, as: :json
+      assert_response :success
+      assert_empty response.parsed_body
+      assert_equal "none", response.headers["X-Lookup-Coverage"]
+    end
+
     should "return bad request for missing parameters" do
       get lookup_api_v1_advisories_url, as: :json
 

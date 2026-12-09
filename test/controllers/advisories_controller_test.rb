@@ -6,6 +6,37 @@ class AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     @advisory = FactoryBot.create(:advisory, source: @source, epss_percentage: 0.5, epss_percentile: 75.0)
   end
 
+  test "advisory descriptions preserve GitHub Markdown" do
+    markdown = <<~MARKDOWN
+      ### Package status
+
+      | Package | Guide |
+      | --- | --- |
+      | ~~old-name~~ | https://example.org/guide |
+
+      - [x] Published
+
+      First line
+      second line
+
+      ```ruby
+      puts "ready"
+      ```
+    MARKDOWN
+    @advisory.update!(description: markdown)
+    get advisory_url(@advisory)
+
+    assert_response :success
+    assert_select 'h3#package-status a[href="#package-status"]'
+    assert_select 'table td del', text: 'old-name'
+    assert_select 'table td a[href="https://example.org/guide"]', text: 'https://example.org/guide'
+    assert_select 'li input[type="checkbox"][checked]'
+    assert_select 'p', text: /First line/ do
+      assert_select 'br'
+    end
+    assert_select 'pre[lang="ruby"] code span'
+  end
+
   test "should get index" do
     get advisories_url
     assert_response :success
@@ -241,6 +272,37 @@ class AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     occurrence.update!(declaration: { "advisory_evidence" => { "CVE-2024-27308" => ["name"] } })
     get advisory_url(advisory), headers: { "If-None-Match" => etag }
     assert_response :success
+  end
+
+  test "description links keep their targets when downstream sections appear" do
+    @advisory.update!(description: <<~MARKDOWN)
+      [See patches](#downstream-patches)
+
+      ### Downstream Patches
+      ### Downstream Releases
+      ### Workaround
+    MARKDOWN
+
+    get advisory_url(@advisory)
+    assert_response :success
+    %w[downstream-patches downstream-releases workaround].each do |id|
+      assert_select ".page-content h3[id='#{id}'] a[href='##{id}']"
+    end
+    old_etag = response.headers.fetch('ETag')
+
+    release = create(:patch_release, upstream_ecosystem: 'npm', upstream_package_name: 'test-package')
+    create(:patch_occurrence, patch_release: release, advisory_ids: [@advisory.uuid])
+    get advisory_url(@advisory), headers: { 'If-None-Match' => old_etag }
+    assert_response :success
+    %w[downstream-patches downstream-releases].each do |id|
+      assert_select "[id='#{id}']", count: 1
+      assert_select ".page-content h3[id='description:#{id}'] a[href='#description:#{id}']"
+    end
+    assert_select ".page-content a[href='#description:downstream-patches']", text: 'See patches'
+    assert_select ".page-content h3#workaround a[href='#workaround']"
+
+    get advisory_url(@advisory), headers: { 'If-None-Match' => response.headers.fetch('ETag') }
+    assert_response :not_modified
   end
 
   test "should show an advisory without a description" do

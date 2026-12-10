@@ -35,6 +35,16 @@ class Advisory < ApplicationRecord
         ecosystem, package_name
       )
   }
+  scope :with_package_uuid, ->(ecosystem, package_name, uuid) {
+    ecosystem = ecosystem.downcase
+    name = ecosystem == 'pypi' ? Package.fold_name_sql('%s') : 'lower(%s)'
+    where(
+      "EXISTS (SELECT 1 FROM jsonb_array_elements(packages) AS p " \
+      "WHERE p->>'ecosystem' = ? AND #{name % "p->>'package_name'"} = #{name % '?'} AND p->>'uuid' = ?)",
+      ecosystem, package_name, uuid
+    )
+  }
+
   # Advisories that list a package in the ecosystem, plus advisories linked to
   # one of the ecosystem's packages through a shared source repository.
   # A caller that already has the related advisory ids can pass them in place of the join.
@@ -218,6 +228,10 @@ class Advisory < ApplicationRecord
   end
 
   def self.affecting_version(ecosystem, package_name, version, package_uuid: nil)
+    affecting_version_with_coverage(ecosystem, package_name, version, package_uuid: package_uuid).first
+  end
+
+  def self.affecting_version_with_coverage(ecosystem, package_name, version, package_uuid: nil)
     unless ecosystem.is_a?(String) && ecosystem.present? && package_name.is_a?(String) && package_name.present?
       raise InvalidVersionFilter, 'ecosystem and package_name are required when filtering by version'
     end
@@ -228,23 +242,36 @@ class Advisory < ApplicationRecord
     end
 
     matching_ids = []
+    evaluated = false
     for_package(ecosystem, package_name).select(:id, :packages).find_each do |advisory|
+      evaluated ||= advisory.includes_package_identity?(ecosystem, package_name, package_uuid: package_uuid)
       matching_ids << advisory.id if advisory.affects_version?(ecosystem, package_name, version, package_uuid: package_uuid)
     end
-    where(id: matching_ids)
+    [where(id: matching_ids), evaluated ? 'evaluated' : 'none']
+  end
+
+  def includes_package_identity?(ecosystem, package_name, package_uuid: nil)
+    packages.any? do |package|
+      package_identity_matches?(package, ecosystem, package_name, package_uuid)
+    end
   end
 
   def affects_version?(ecosystem, package_name, version, package_uuid: nil)
     packages.any? do |package|
-      next false if package_uuid && package['uuid'] != package_uuid
-      next false unless package['ecosystem'].to_s.casecmp?(ecosystem)
-      next false unless Package.fold_name(ecosystem, package['package_name']) == Package.fold_name(ecosystem, package_name)
+      next false unless package_identity_matches?(package, ecosystem, package_name, package_uuid)
 
       Array(package['versions']).any? do |entry|
         range = entry['vulnerable_version_range']
         range.present? && version_satisfies_range?(version.sub(/\Av/, ''), range, ecosystem)
       end
     end
+  end
+
+  def package_identity_matches?(package, ecosystem, package_name, package_uuid)
+    return false if package_uuid && package['uuid'] != package_uuid
+    return false unless package['ecosystem'].to_s.casecmp?(ecosystem)
+
+    Package.fold_name(ecosystem, package['package_name']) == Package.fold_name(ecosystem, package_name)
   end
 
   def version_numbers(package)

@@ -369,6 +369,12 @@ class Advisory < ApplicationRecord
   end
 
   def repository_package_listing
+    Rails.cache.fetch(['repository_packages', repository_url], expires_in: 6.hours, skip_nil: true) do
+      fetch_repository_packages
+    end
+  end
+
+  def fetch_repository_packages
     conn = EcosystemsFaradayClient.build
     query = { repository_url: repository_url, sort: 'created_at', order: 'asc', page: 1 }
     listing = []

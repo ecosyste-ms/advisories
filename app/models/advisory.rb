@@ -76,7 +76,7 @@ class Advisory < ApplicationRecord
   before_save :set_repository_url
   before_save :set_blast_radius
   after_commit :enqueue_package_sync
-  after_commit :enqueue_related_packages_sync
+  after_commit :enqueue_related_packages_sync, on: [:create, :update]
 
   def to_s
     uuid
@@ -364,12 +364,22 @@ class Advisory < ApplicationRecord
     end
   end
 
+  def related_package_inputs(url = repository_url, entries = packages)
+    return if url.blank?
+
+    [url, entries.to_set { |entry| [entry['ecosystem'].downcase, entry['package_name']] }]
+  end
+
   def enqueue_related_packages_sync
-    RelatedPackagesSyncWorker.perform_async(id) if repository_url.present?
+    return if repository_url.blank?
+    return unless saved_change_to_repository_url? || saved_change_to_packages?
+    return if related_package_inputs == related_package_inputs(repository_url_before_last_save, packages_before_last_save)
+
+    RelatedPackagesSyncWorker.perform_async(id)
   end
 
   def repository_package_listing
-    Rails.cache.fetch(['repository_packages', repository_url], expires_in: 6.hours, skip_nil: true) do
+    Rails.cache.fetch(['repository_packages', repository_url], expires_in: 6.hours) do
       fetch_repository_packages
     end
   end
@@ -380,7 +390,9 @@ class Advisory < ApplicationRecord
     listing = []
     loop do
       response = conn.get('/api/v1/packages/lookup', query)
-      return unless response.success? && response.body.is_a?(Array)
+      unless response.success? && response.body.is_a?(Array)
+        raise IOError, "Package lookup failed for #{repository_url} on page #{query[:page]} (HTTP #{response.status})"
+      end
 
       response.body.each do |package|
         listing << package.slice('name', 'ecosystem').merge('fork' => package.dig('repo_metadata', 'fork'))
@@ -394,7 +406,6 @@ class Advisory < ApplicationRecord
   def sync_related_packages
     return if repository_url.blank?
     api_packages = repository_package_listing
-    return if api_packages.nil?
 
     existing_pairs = packages.map { |p| [p['ecosystem'].downcase, p['package_name'].downcase.sub(%r{/v\d+\z}, '')] }.to_set
     advisory_package_names = packages.map { |p| p['package_name'] }
@@ -455,6 +466,7 @@ class Advisory < ApplicationRecord
   end
 
   def sync_packages
+    RelatedPackagesSyncWorker.perform_async(id) if repository_url.present? && packages.any?
     packages.each do |package|
       PackageSyncWorker.perform_async(package['ecosystem'], package['package_name'])
     end

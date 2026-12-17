@@ -183,6 +183,7 @@ module Sources
         stored_at > modified || (stored_at == modified && (has_repos || advisory[:affected_repository_urls].nil?))
       end
       fresh, changed = batch.partition { |advisory| known[advisory[:uuid]].nil? }
+      unchanged_inputs = Set.new
       now = Time.current
       if fresh.any?
         # Package records arrive later, from the package sync, which fills these in.
@@ -195,12 +196,15 @@ module Sources
       end
       changed.each do |advisory|
         record = Advisory.find(known.fetch(advisory[:uuid]).first)
+        previous = record.related_package_inputs
+        retrying = record.updated_at == Time.at(0)
         record.update_columns(advisory.except(:uuid))
+        unchanged_inputs << record.uuid if !retrying && previous == record.related_package_inputs
         record.cache_affected_versions!
       end
       batch.map do |advisory|
         keys = advisory[:packages].map { |package| package.values_at(:ecosystem, :package_name) }
-        [advisory[:uuid], keys, keys.any? && advisory[:repository_url].present?]
+        [advisory[:uuid], keys, keys.any? && advisory[:repository_url].present? && !unchanged_inputs.include?(advisory[:uuid])]
       end
     end
 

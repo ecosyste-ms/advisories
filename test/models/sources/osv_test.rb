@@ -74,6 +74,23 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_equal({ 'Debian' => '2026-10-26T18:02:13.076151954Z', 'Ubuntu' => '2026-11-20T06:00:00.000000000Z' }, @source.reload.metadata['osv_synced'])
   end
 
+  test 'OSV only refreshes related packages when the repository or package identity changes' do
+    entry = record('OSEC-2026-04', '2026-11-19T10:30:06Z', affected: [
+      affected('opam', 'ocaml', [{ introduced: '0' }]),
+      { ranges: [{ type: 'GIT', repo: 'https://github.com/ocaml/ocaml', events: [{ introduced: '0' }] }] }
+    ])
+    Sidekiq::Testing.fake! do
+      @osv.import_records([entry])
+      assert_no_difference 'RelatedPackagesSyncWorker.jobs.size' do
+        assert_equal 1, @osv.import_records([entry.merge(modified: '2026-11-20T00:00:00Z', summary: 'Updated')])
+      end
+      entry[:affected].first[:package][:name] = 'ocaml-base-compiler'
+      assert_difference 'RelatedPackagesSyncWorker.jobs.size', 1 do
+        @osv.import_records([entry.merge(modified: '2026-11-21T00:00:00Z')])
+      end
+    end
+  end
+
   test 'an opam advisory keeps its repository and compares versions the way opam orders them' do
     opam = record('OSEC-2026-04', '2026-11-19T10:30:06Z', summary: 'Buffer overflow in the parser', aliases: ['CVE-2026-0002'], affected: [
       affected('opam', 'ocaml', [{ introduced: '0' }, { fixed: '4.03.0' }, { introduced: '5.0.0~alpha1' }, { fixed: '5.0.1' }]),

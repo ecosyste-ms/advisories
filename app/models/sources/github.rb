@@ -17,7 +17,7 @@ module Sources
       cursor = 'null'
       total_synced = 0
       packages_to_sync = Set.new
-      changed_advisory_uuids = Set.new
+      previous_inputs = {}
       seen_advisory_uuids = Set.new
 
       loop do
@@ -45,7 +45,12 @@ module Sources
               packages_to_sync.add([pkg[:ecosystem], pkg[:package_name]])
             end
 
-            changed_advisory_uuids << advisory[:uuid]
+            uuid = advisory[:uuid]
+            # The final package list can span several GitHub pages.
+            previous_inputs[uuid] = existing&.related_package_inputs unless previous_inputs.key?(uuid)
+            if existing.nil? || existing.references != advisory[:references]
+              advisory[:repository_url] = Advisory.new(references: advisory[:references]).repository_urls.first
+            end
 
             # Prepare record for upsert
             records_to_upsert << advisory.merge(
@@ -88,17 +93,13 @@ module Sources
       end
 
       # Cache affected versions and related advisories for changed advisories
-      if changed_advisory_uuids.any?
-        Advisory.where(uuid: changed_advisory_uuids.to_a).find_each do |advisory|
+      if previous_inputs.any?
+        source.advisories.where(uuid: previous_inputs.keys).find_each do |advisory|
+          if advisory.repository_url.present? && previous_inputs.fetch(advisory.uuid) != advisory.related_package_inputs
+            RelatedPackagesSyncWorker.perform_async(advisory.id)
+          end
           advisory.cache_affected_versions!
           advisory.cache_related_advisories!
-        end
-      end
-
-      # Enqueue related packages sync for changed advisories
-      if changed_advisory_uuids.any?
-        Advisory.where(uuid: changed_advisory_uuids.to_a).where.not(repository_url: [nil, '']).pluck(:id).each do |advisory_id|
-          RelatedPackagesSyncWorker.perform_async(advisory_id)
         end
       end
 

@@ -88,7 +88,33 @@ class SourcesGithubTest < ActiveSupport::TestCase
     end
   end
 
+  test "related package jobs compare the complete set across pages and recover on daily sync" do
+    @brotli[:node][:advisory][:references] = [{ url: "https://github.com/google/brotli/issues/1" }]
+    @cargo[:node][:advisory] = @brotli[:node][:advisory]
+    Sidekiq::Testing.fake! do
+      stub_pages([@brotli], [@cargo])
+      assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+        @source.sync_advisories
+      end
+      @brotli[:node][:advisory][:epss][:percentage] = 0.1
+      stub_pages([@brotli], [@cargo])
+      assert_no_difference "RelatedPackagesSyncWorker.jobs.size" do
+        @source.sync_advisories
+      end
+
+      stub_pages([@brotli])
+      assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+        @source.sync_advisories
+      end
+      advisory = @source.advisories.find_by!(uuid: @uuid)
+      assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+        advisory.sync_packages
+      end
+    end
+  end
+
   def vulnerability(name, ecosystem, range, patched_version)
+
     {
       node: {
         advisory: {

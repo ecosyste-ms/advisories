@@ -47,7 +47,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
         stub_request(:get, endpoint).with(query: query.merge(page: '2')).to_return(
           { status: 503 }, { body: [{ name: second.name, ecosystem: 'npm' }].to_json, headers: headers })
 
-        RelatedPackagesSyncWorker.new.perform(advisory.id)
+        assert_raises(IOError) { RelatedPackagesSyncWorker.new.perform(advisory.id) }
         assert_equal 1, link.reload.repo_package_count
         assert_nil Package.find_by(name: '@babel/core')
         RelatedPackagesSyncWorker.new.perform(advisory.id)

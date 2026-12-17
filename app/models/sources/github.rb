@@ -75,7 +75,7 @@ module Sources
           # Update existing advisories
           existing_records.each do |record|
             existing = existing_advisories[record[:uuid]]
-            existing.update_columns(record.except(:source_id, :created_at, :uuid))
+            existing.update_from_import(record.except(:source_id, :created_at, :uuid))
           end
         end
 

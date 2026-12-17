@@ -113,8 +113,31 @@ class SourcesGithubTest < ActiveSupport::TestCase
     end
   end
 
-  def vulnerability(name, ecosystem, range, patched_version)
+  test "removing the repository clears only repository evidence without another lookup" do
+    Sidekiq::Testing.fake! do
+      @brotli[:node][:advisory][:references] = [{ url: "https://github.com/google/brotli/issues/1" }]
+      stub_pages([@brotli])
+      @source.sync_advisories
+      advisory = @source.advisories.find_by!(uuid: @uuid)
+      assert_predicate advisory.repository_url, :present?
+      create(:related_package, advisory: advisory, match_kind: "repackage")
+      cpe = create(:related_package, advisory: advisory, match_kind: "cpe",
+        name_match: true, repo_fork: true, repo_package_count: 2)
 
+      @brotli[:node][:advisory][:references] = []
+      stub_pages([@brotli])
+      assert_no_difference "RelatedPackagesSyncWorker.jobs.size" do
+        @source.sync_advisories
+        advisory.reload.sync_packages
+      end
+
+      assert_nil advisory.repository_url
+      assert_equal cpe, advisory.related_packages.sole
+      assert_equal ["cpe", false, nil, nil], cpe.reload.values_at(:match_kind, :name_match, :repo_fork, :repo_package_count)
+    end
+  end
+
+  def vulnerability(name, ecosystem, range, patched_version)
     {
       node: {
         advisory: {

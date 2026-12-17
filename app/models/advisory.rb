@@ -75,6 +75,7 @@ class Advisory < ApplicationRecord
 
   before_save :set_repository_url
   before_save :set_blast_radius
+  after_update :remove_stale_repository_packages, if: -> { saved_change_to_repository_url? && repository_url.blank? }
   after_commit :enqueue_package_sync
   after_commit :enqueue_related_packages_sync, on: [:create, :update]
 
@@ -364,6 +365,15 @@ class Advisory < ApplicationRecord
     end
   end
 
+  def update_from_import(attributes)
+    removing_repository = repository_url.present? && attributes.key?(:repository_url) && attributes[:repository_url].blank?
+    return update_columns(attributes) unless removing_repository
+
+    transaction do
+      remove_stale_repository_packages if update_columns(attributes)
+    end
+  end
+
   def related_package_inputs(url = repository_url, entries = packages)
     return if url.blank?
 
@@ -405,6 +415,7 @@ class Advisory < ApplicationRecord
 
   def sync_related_packages
     return if repository_url.blank?
+    lookup_url = repository_url
     api_packages = repository_package_listing
 
     existing_pairs = packages.map { |p| [p['ecosystem'].downcase, p['package_name'].downcase.sub(%r{/v\d+\z}, '')] }.to_set
@@ -452,17 +463,23 @@ class Advisory < ApplicationRecord
     end
 
     with_lock do
+      next unless repository_url == lookup_url
+
       cpe_ids = related_packages.where(match_kind: 'cpe').pluck(:package_id).to_set
       related_records.each { |row| row[:match_kind] = 'cpe' if cpe_ids.include?(row[:package_id]) }
       if related_records.any?
         RelatedPackage.upsert_all(related_records, unique_by: [:advisory_id, :package_id],
           update_only: [:name_match, :repo_fork, :match_kind, :repo_package_count])
       end
-      stale = related_packages.where.not(package_id: related_records.pluck(:package_id))
-      stale.where("match_kind IS DISTINCT FROM 'cpe'").delete_all
-      stale.where(match_kind: 'cpe').where.not(repo_package_count: nil)
-        .update_all(name_match: false, repo_fork: nil, repo_package_count: nil)
+      remove_stale_repository_packages(related_records.pluck(:package_id))
     end
+  end
+
+  def remove_stale_repository_packages(keep_ids = [])
+    stale = related_packages.where.not(package_id: keep_ids)
+    stale.where("match_kind IS DISTINCT FROM 'cpe'").delete_all
+    stale.where(match_kind: 'cpe').where.not(repo_package_count: nil)
+      .update_all(name_match: false, repo_fork: nil, repo_package_count: nil)
   end
 
   def sync_packages

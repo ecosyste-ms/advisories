@@ -198,7 +198,7 @@ module Sources
         record = Advisory.find(known.fetch(advisory[:uuid]).first)
         previous = record.related_package_inputs
         retrying = record.updated_at == Time.at(0)
-        record.update_columns(advisory.except(:uuid))
+        record.update_from_import(advisory.except(:uuid))
         unchanged_inputs << record.uuid if !retrying && previous == record.related_package_inputs
         record.cache_affected_versions!
       end
@@ -224,7 +224,7 @@ module Sources
       modified = Time.iso8601(osv[:modified])
       return unless id && stored_at < modified.floor(6)
 
-      Advisory.where(id: id).update_all(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
+      Advisory.find(id).update_from_import(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
         repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil)
       nil
     end

@@ -88,6 +88,12 @@ class OsvSourceTest < ActiveSupport::TestCase
       assert_difference 'RelatedPackagesSyncWorker.jobs.size', 1 do
         @osv.import_records([entry.merge(modified: '2026-11-21T00:00:00Z')])
       end
+
+      advisory = @source.advisories.find_by!(uuid: entry[:id])
+      link = create(:related_package, advisory: advisory)
+      @osv.import_records([entry.merge(modified: '2026-11-22T00:00:00Z', affected: entry[:affected].take(1))])
+      assert_nil advisory.reload.repository_url
+      refute RelatedPackage.exists?(link.id)
     end
   end
 
@@ -193,11 +199,13 @@ class OsvSourceTest < ActiveSupport::TestCase
     @osv.sync_advisories
     assert_equal [advisory], Advisory.repository_url(third)
 
+    link = create(:related_package, advisory: advisory)
     removal = changed.merge(modified: '2026-11-22T00:00:00Z', affected: [])
     canonical.to_return(body: removal.to_json)
     @osv.sync_advisories
     assert_empty Advisory.repository_url(third)
     assert_predicate advisory.reload, :withdrawn?
+    refute RelatedPackage.exists?(link.id)
     assert_equal Time.iso8601(removal[:modified]), advisory.updated_at
 
     restored = changed.merge(modified: '2026-11-23T00:00:00Z')

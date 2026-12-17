@@ -77,6 +77,22 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
       RelatedPackagesSyncWorker.new.perform(advisory.id)
     end
 
+    should "discard a lookup that finishes after the repository was removed" do
+      Sidekiq::Testing.fake! do
+        advisory = create(:advisory, references: ["https://github.com/google/brotli/issues/1"])
+        link = create(:related_package, advisory: advisory)
+        stub_request(:get, %r{https://packages\.ecosyste\.ms/api/v1/packages/lookup}).to_return do
+          advisory.update!(references: [])
+          { body: [{ ecosystem: "conda", name: "brotli" }].to_json, headers: { "Content-Type" => "application/json" } }
+        end
+
+        RelatedPackagesSyncWorker.new.perform(advisory.id)
+
+        refute RelatedPackage.exists?(link.id)
+        assert_empty advisory.related_packages.reload
+      end
+    end
+
     should "handle missing advisory gracefully" do
       assert_nothing_raised do
         RelatedPackagesSyncWorker.new.perform(-1)

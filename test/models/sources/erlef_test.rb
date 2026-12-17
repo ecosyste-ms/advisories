@@ -12,6 +12,23 @@ class ErlefSourceTest < ActiveSupport::TestCase
     WebMock.allow_net_connect!
   end
 
+  test "sync refreshes both sides when a shared CVE is added or removed" do
+    Sidekiq::Testing.fake! do
+      github = create(:advisory, identifiers: ["CVE-2025-48042"], source_kind: "github")
+      entry = sample_osv_advisory("EEF-CVE-2025-48042")
+      @erlef.stubs(:fetch_advisories).returns([entry])
+      @erlef.sync_advisories
+      erlef = @source.advisories.sole
+      assert_equal [erlef.uuid], github.reload.cached_related_advisories.pluck("uuid")
+      assert_equal [github.uuid], erlef.cached_related_advisories.pluck("uuid")
+
+      entry[:aliases] = []
+      @erlef.sync_advisories
+      assert_empty github.reload.cached_related_advisories
+      assert_empty erlef.reload.cached_related_advisories
+    end
+  end
+
   test "fetch_advisories retrieves all advisories from index" do
     index_response = [
       { "id" => "EEF-CVE-2025-0001", "modified" => "2025-01-01T00:00:00Z" },

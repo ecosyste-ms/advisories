@@ -33,6 +33,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
     end
 
     should "only reconcile links after receiving the last package page" do
+      Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
       Sidekiq::Testing.fake! do
         advisory = create(:advisory, references: ['https://github.com/babel/babel'])
         second = create(:package, ecosystem: 'npm', name: '@babel/code-frame')
@@ -52,6 +53,18 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
         RelatedPackagesSyncWorker.new.perform(advisory.id)
         assert_equal 2, link.reload.repo_package_count
         assert_equal %w[@babel/code-frame @babel/core], advisory.related_package_records.order(:name).pluck(:name)
+
+        other = create(:advisory, references: advisory.references,
+          packages: [{ "ecosystem" => "npm", "package_name" => "@babel/core", "versions" => [] }])
+        travel 5.hours do
+          RelatedPackagesSyncWorker.new.perform(other.id)
+        end
+        assert_equal [second.name], other.related_package_records.pluck(:name)
+        assert_requested :get, endpoint, query: query.merge(page: '1'), times: 2
+        travel 6.hours + 1.minute do
+          RelatedPackagesSyncWorker.new.perform(other.id)
+        end
+        assert_requested :get, endpoint, query: query.merge(page: '1'), times: 3
       end
     end
 

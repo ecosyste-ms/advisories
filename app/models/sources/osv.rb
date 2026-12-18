@@ -182,6 +182,7 @@ module Sources
         stored_at > modified || (stored_at == modified && (has_repos || advisory[:affected_repository_urls].nil?))
       end
       fresh, changed = batch.partition { |advisory| known[advisory[:uuid]].nil? }
+      unchanged_inputs = Set.new
       now = Time.current
       if fresh.any?
         # Package records arrive later, from the package sync, which fills these in.
@@ -195,13 +196,16 @@ module Sources
       previous_cves = source.advisories.where(uuid: changed.pluck(:uuid)).pluck(:identifiers).flatten.grep(/\ACVE-/)
       changed.each do |advisory|
         record = Advisory.find(known.fetch(advisory[:uuid]).first)
-        record.update_columns(advisory.except(:uuid))
+        previous = record.related_package_inputs
+        retrying = record.updated_at == Time.at(0)
+        record.update_from_import(advisory.except(:uuid))
+        unchanged_inputs << record.uuid if !retrying && previous == record.related_package_inputs
         record.cache_affected_versions!
       end
       refresh_related(batch.pluck(:uuid), previous_cves)
       batch.map do |advisory|
         keys = advisory[:packages].map { |package| package.values_at(:ecosystem, :package_name) }
-        [advisory[:uuid], keys, keys.any? && advisory[:repository_url].present?]
+        [advisory[:uuid], keys, keys.any? && advisory[:repository_url].present? && !unchanged_inputs.include?(advisory[:uuid])]
       end
     end
 
@@ -221,7 +225,7 @@ module Sources
       modified = Time.iso8601(osv[:modified])
       return unless id && stored_at < modified.floor(6)
 
-      Advisory.where(id: id).update_all(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
+      Advisory.find(id).update_from_import(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
         repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil)
       nil
     end

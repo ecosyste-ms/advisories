@@ -47,7 +47,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
         stub_request(:get, endpoint).with(query: query.merge(page: '2')).to_return(
           { status: 503 }, { body: [{ name: second.name, ecosystem: 'npm' }].to_json, headers: headers })
 
-        RelatedPackagesSyncWorker.new.perform(advisory.id)
+        assert_raises(IOError) { RelatedPackagesSyncWorker.new.perform(advisory.id) }
         assert_equal 1, link.reload.repo_package_count
         assert_nil Package.find_by(name: '@babel/core')
         RelatedPackagesSyncWorker.new.perform(advisory.id)
@@ -75,6 +75,22 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
       Advisory.stubs(:find_by).with(id: advisory.id).returns(advisory)
 
       RelatedPackagesSyncWorker.new.perform(advisory.id)
+    end
+
+    should "discard a lookup that finishes after the repository was removed" do
+      Sidekiq::Testing.fake! do
+        advisory = create(:advisory, references: ["https://github.com/google/brotli/issues/1"])
+        link = create(:related_package, advisory: advisory)
+        stub_request(:get, %r{https://packages\.ecosyste\.ms/api/v1/packages/lookup}).to_return do
+          advisory.update!(references: [])
+          { body: [{ ecosystem: "conda", name: "brotli" }].to_json, headers: { "Content-Type" => "application/json" } }
+        end
+
+        RelatedPackagesSyncWorker.new.perform(advisory.id)
+
+        refute RelatedPackage.exists?(link.id)
+        assert_empty advisory.related_packages.reload
+      end
     end
 
     should "handle missing advisory gracefully" do

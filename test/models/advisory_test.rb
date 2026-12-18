@@ -559,6 +559,39 @@ class AdvisoryTest < ActiveSupport::TestCase
   end
 
   context "#sync_related_packages" do
+    should "remove a related package when the declared PyPI spelling starts matching it" do
+      Sidekiq::Testing.fake! do
+        advisory = create(:advisory, references: ["https://github.com/example/widget"],
+          packages: [{ "ecosystem" => "pypi", "package_name" => "foo_bar", "versions" => [] }])
+        stub_request(:get, %r{https://packages\.ecosyste\.ms/api/v1/packages/lookup})
+          .to_return(body: [{ name: "foo-bar", ecosystem: "pypi" }].to_json,
+            headers: { "Content-Type" => "application/json" })
+        RelatedPackagesSyncWorker.new.perform(advisory.id)
+        assert_equal 1, advisory.related_packages.count
+        assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+          advisory.update!(packages: [advisory.packages.sole.merge("package_name" => "foo-bar")])
+        end
+        RelatedPackagesSyncWorker.new.perform(advisory.id)
+        assert_empty advisory.related_packages.reload
+      end
+    end
+
+    should "enqueue only for changes to the repository or package identities on save" do
+      Sidekiq::Testing.fake! do
+        advisory = create(:advisory, references: ["https://github.com/psf/requests/issues/1"])
+        assert_no_difference "RelatedPackagesSyncWorker.jobs.size" do
+          advisory.update!(title: "Updated description")
+          advisory.update!(packages: [advisory.packages.first.merge("versions" => [])])
+        end
+        assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+          advisory.update!(references: ["https://github.com/pallets/flask/issues/2"])
+        end
+        assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+          advisory.update!(packages: [{ "ecosystem" => "pypi", "package_name" => "flask", "versions" => [] }])
+        end
+      end
+    end
+
     should "create related package records from API response" do
       Sidekiq::Testing.fake! do
         advisory = create(:advisory,
@@ -695,7 +728,7 @@ class AdvisoryTest < ActiveSupport::TestCase
       end
     end
 
-    should "handle API failure gracefully" do
+    should "raise on failed lookups so Sidekiq can retry" do
       Sidekiq::Testing.fake! do
         advisory = create(:advisory, references: ["https://github.com/owner/repo/issues/1"])
 
@@ -703,7 +736,7 @@ class AdvisoryTest < ActiveSupport::TestCase
         stub_request(:get, %r{https://packages\.ecosyste\.ms/api/v1/packages/lookup})
           .to_return(status: 500, body: "Internal Server Error")
 
-        assert_nothing_raised do
+        assert_raises(IOError) do
           advisory.sync_related_packages
         end
         assert_equal 0, advisory.related_package_records.count

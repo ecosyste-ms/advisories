@@ -72,11 +72,40 @@ module Sources
         a = source.advisories.find_or_initialize_by(uuid: advisory[:uuid])
         a.assign_attributes(advisory)
         if a.changed?
+          previous_cves = a.identifiers_in_database.to_a.grep(/\ACVE-/)
           a.save!
           a.cache_affected_versions!
-          a.cache_related_advisories!
+          refresh_related([a.uuid], previous_cves)
         end
       end
+    end
+
+    def refresh_related(uuids, previous_cves)
+      changed = source.advisories.where(uuid: uuids)
+      cves = changed.pluck(:identifiers).flatten.grep(/\ACVE-/).to_set.merge(previous_cves)
+      return if cves.empty?
+
+      Advisory.transaction do
+        group = Advisory.where('identifiers && ARRAY[?]::varchar[]', cves.to_a)
+        rows = group.or(changed).order(:id).lock.pluck(:id, :uuid, :source_kind, :url, :identifiers, :cached_related_advisories)
+        write_related(rows, cves)
+      end
+    end
+
+    def write_related(rows, cves)
+      sharing = Hash.new { |hash, cve| hash[cve] = [] }
+      rows.each { |row| row[4].each { |identifier| sharing[identifier] << row if cves.include?(identifier) } }
+      updates = rows.filter_map do |row|
+        cve = row[4].find { |identifier| identifier.start_with?('CVE-') }
+        next if cve && !cves.include?(cve)
+        related = sharing[cve].reject { |other| other[0] == row[0] }.map { |other| { 'uuid' => other[1], 'source_kind' => other[2], 'url' => other[3] } }
+        [row[0], related] unless related == row[5]
+      end
+      return if updates.empty?
+
+      db = Advisory.connection
+      values = updates.map { |id, related| "(#{id.to_i}, #{db.quote(related.to_json)}::jsonb)" }.join(', ')
+      db.execute("UPDATE advisories SET cached_related_advisories = v.related FROM (VALUES #{values}) AS v(id, related) WHERE advisories.id = v.id")
     end
   end
 end

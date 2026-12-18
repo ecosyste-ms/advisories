@@ -96,7 +96,6 @@ module Sources
         saved = save_batch(batch, known)
         next if saved.empty?
         # Follow-up work runs with its batch, so a later failure cannot strand it.
-        refresh_related(saved.map(&:first))
         enqueue_follow_up(saved, enqueued)
         count += saved.size
       end
@@ -193,11 +192,13 @@ module Sources
         Advisory.insert_all(rows)
         cache_known_packages(fresh)
       end
+      previous_cves = source.advisories.where(uuid: changed.pluck(:uuid)).pluck(:identifiers).flatten.grep(/\ACVE-/)
       changed.each do |advisory|
         record = Advisory.find(known.fetch(advisory[:uuid]).first)
         record.update_columns(advisory.except(:uuid))
         record.cache_affected_versions!
       end
+      refresh_related(batch.pluck(:uuid), previous_cves)
       batch.map do |advisory|
         keys = advisory[:packages].map { |package| package.values_at(:ecosystem, :package_name) }
         [advisory[:uuid], keys, keys.any? && advisory[:repository_url].present?]
@@ -223,28 +224,6 @@ module Sources
       Advisory.where(id: id).update_all(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
         repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil)
       nil
-    end
-
-    # Rebuilds the related list of every advisory sharing a CVE with the ones just written, in one read and one write.
-    def refresh_related(uuids)
-      cves = source.advisories.where(uuid: uuids).pluck(:identifiers).flatten.grep(/\ACVE-/).to_set
-      return if cves.empty?
-
-      rows = Advisory.where('identifiers && ARRAY[?]::varchar[]', cves.to_a).order(:id)
-        .pluck(:id, :uuid, :source_kind, :url, :identifiers, :cached_related_advisories)
-      sharing = Hash.new { |hash, cve| hash[cve] = [] }
-      rows.each { |row| row[4].each { |identifier| sharing[identifier] << row if cves.include?(identifier) } }
-      updates = rows.filter_map do |row|
-        cve = row[4].find { |identifier| identifier.start_with?('CVE-') }
-        next unless cves.include?(cve)
-        related = sharing[cve].reject { |other| other[0] == row[0] }.map { |other| { 'uuid' => other[1], 'source_kind' => other[2], 'url' => other[3] } }
-        [row[0], related] unless related == row[5]
-      end
-      return if updates.empty?
-
-      db = Advisory.connection
-      values = updates.map { |id, related| "(#{id.to_i}, #{db.quote(related.to_json)}::jsonb)" }.join(', ')
-      db.execute("UPDATE advisories SET cached_related_advisories = v.related FROM (VALUES #{values}) AS v(id, related) WHERE advisories.id = v.id")
     end
 
     def map_advisory(osv)

@@ -211,6 +211,10 @@ class Package < ApplicationRecord
     update_advisories_count
   end
 
+  def advisory_statistics
+    slice('dependent_packages_count', 'dependent_repos_count', 'downloads', 'downloads_period') if last_synced_at
+  end
+
   def advisories
     Advisory.for_package(ecosystem, name)
   end

@@ -9,10 +9,15 @@ class PackageSyncWorker
     version_numbers_before = pkg.version_numbers
     pkg.sync if pkg.last_synced_at.nil? || pkg.last_synced_at < 1.day.ago
 
-    # Recompute cached affected versions if version_numbers changed
-    if pkg.version_numbers != version_numbers_before
-      Advisory.for_package(ecosystem, package_name).find_each do |advisory|
-        advisory.cache_affected_versions!
+    versions_changed = pkg.version_numbers != version_numbers_before
+    statistics = pkg.advisory_statistics
+    if versions_changed || statistics
+      key = Package.identity_key(pkg.ecosystem, pkg.name)
+      pkg.advisories.select(:id, :packages).find_each do |advisory|
+        stale = advisory.packages.any? do |entry|
+          Package.identity_key(entry['ecosystem'], entry['package_name']) == key && entry['statistics'] != statistics
+        end
+        advisory.with_lock { advisory.cache_affected_versions! } if versions_changed || stale
       end
     end
 

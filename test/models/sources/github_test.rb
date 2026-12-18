@@ -10,6 +10,25 @@ class SourcesGithubTest < ActiveSupport::TestCase
     @cargo = vulnerability("compu-brotli-sys", "RUST", "< 1.0.9", "1.0.9")
   end
 
+  test "cached versions and statistics do not turn a repeat import into an update" do
+    create(:package, ecosystem: "pypi", name: "brotli", last_synced_at: Time.current)
+    Sidekiq::Testing.fake! do
+      stub_pages([@brotli])
+      @source.sync_advisories
+      advisory = @source.advisories.find_by!(uuid: @uuid)
+      assert advisory.packages.sole.key?("statistics")
+      assert_no_difference "PackageSyncWorker.jobs.size" do
+        @source.sync_advisories
+      end
+      assert_equal advisory.updated_at, advisory.reload.updated_at
+
+      @brotli[:node][:vulnerableVersionRange] = "< 1.0.9"
+      stub_pages([@brotli])
+      @source.sync_advisories
+      assert_equal ["< 1.0.9"], ranges_for(advisory.reload, "brotli")
+    end
+  end
+
   test "sync retains packages and ranges across nonadjacent pages" do
     unrelated = vulnerability("another-package", "NPM", "< 2.0.0", "2.0.0")
     unrelated[:node][:advisory][:id] = "another-advisory"

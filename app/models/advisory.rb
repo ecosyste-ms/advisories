@@ -646,14 +646,8 @@ class Advisory < ApplicationRecord
         cached['unaffected_versions'] = []
       end
 
-      if pkg&.last_synced_at
-        cached['statistics'] = {
-          'dependent_packages_count' => pkg.dependent_packages_count,
-          'dependent_repos_count' => pkg.dependent_repos_count,
-          'downloads' => pkg.downloads,
-          'downloads_period' => pkg.downloads_period
-        }
-      end
+      statistics = pkg&.advisory_statistics
+      cached['statistics'] = statistics if statistics
 
       package.merge(cached)
     end

@@ -73,10 +73,13 @@ module Sources
           end
 
           # Update existing advisories
+          previous_cves = Set.new
           existing_records.each do |record|
             existing = existing_advisories[record[:uuid]]
+            previous_cves.merge(existing.identifiers.grep(/\ACVE-/))
             existing.update_from_import(record.except(:source_id, :created_at, :uuid))
           end
+          refresh_related(records_to_upsert.pluck(:uuid), previous_cves)
         end
 
         total_synced += mapped_advisories.count
@@ -99,7 +102,6 @@ module Sources
             RelatedPackagesSyncWorker.perform_async(advisory.id)
           end
           advisory.cache_affected_versions!
-          advisory.cache_related_advisories!
         end
       end
 
@@ -118,16 +120,11 @@ module Sources
     end
 
     def advisory_changed?(existing, new_attrs)
-      # Assign new attributes temporarily to leverage ActiveRecord's dirty tracking
-      # This avoids manually listing every field and handles type conversions properly
-      existing.assign_attributes(new_attrs.except(:source_id, :created_at, :uuid))
+      stored = existing.packages.map { |pkg| pkg.except('affected_versions', 'unaffected_versions', 'statistics') }
+      return true if stored != new_attrs[:packages].as_json
 
-      # Check if any attributes changed, excluding updated_at (timestamp that always changes)
-      # Note: repository_url and blast_radius are now set conditionally in their callbacks,
-      # so they won't show as changed unless they actually differ
-      changed = existing.changed? && (existing.changed - ['updated_at']).any?
-
-      # Restore original state without saving
+      existing.assign_attributes(new_attrs.except(:source_id, :created_at, :uuid, :updated_at, :packages))
+      changed = existing.changed?
       existing.restore_attributes
 
       changed

@@ -142,6 +142,11 @@ class PurlParserTest < ActiveSupport::TestCase
       assert_equal "pkg:maven/org.springframework/spring-core", purl
     end
 
+    should "join a maven namespace with a colon whatever the ecosystem case" do
+      purl = PurlParser.generate_purl(ecosystem: "MAVEN", package_name: "spring-core", namespace: "org.springframework")
+      assert_equal "pkg:maven/org.springframework/spring-core", purl
+    end
+
     should "return nil for unsupported ecosystem" do
       purl = PurlParser.generate_purl(ecosystem: "unsupported", package_name: "package")
       assert_nil purl
@@ -153,19 +158,54 @@ class PurlParserTest < ActiveSupport::TestCase
     end
   end
 
-  context ".reverse_map_ecosystem" do
-    should "reverse map ecosystems to PURL types" do
-      assert_equal "npm", PurlParser.reverse_map_ecosystem("npm")
-      assert_equal "pypi", PurlParser.reverse_map_ecosystem("pypi")
-      assert_equal "gem", PurlParser.reverse_map_ecosystem("rubygems")
-      assert_equal "maven", PurlParser.reverse_map_ecosystem("maven")
-      # Note: Both 'golang' and 'go' map to 'go' ecosystem, but reverse mapping returns the first match
-      assert_equal "go", PurlParser.reverse_map_ecosystem("go")
+  context "missing purl types" do
+    {
+      "pkg:composer/symfony/http-kernel@6.0.0" => ["packagist", "symfony/http-kernel"],
+      "pkg:hex/phoenix@1.7.0" => ["hex", "phoenix"],
+      "pkg:pub/http@1.1.0" => ["pub", "http"],
+      "pkg:githubactions/actions/checkout@v4" => ["actions", "actions/checkout"],
+      "pkg:swift/github.com/vapor/vapor@4.0.0" => ["swift", "github.com/vapor/vapor"]
+    }.each do |purl, (ecosystem, package_name)|
+      should "parse #{purl}" do
+        result = PurlParser.parse(purl)
+        assert_equal ecosystem, result[:ecosystem]
+        assert_equal package_name, result[:package_name]
+      end
+    end
+  end
+
+  context ".generate_purl for each ecosystem" do
+    {
+      ["go", "github.com/gorilla/mux"] => "pkg:golang/github.com/gorilla/mux",
+      ["npm", "@babel/core"] => "pkg:npm/%40babel/core",
+      ["maven", "org.apache.logging.log4j:log4j-core"] => "pkg:maven/org.apache.logging.log4j/log4j-core",
+      ["packagist", "symfony/http-kernel"] => "pkg:composer/symfony/http-kernel",
+      ["hex", "phoenix"] => "pkg:hex/phoenix",
+      ["pub", "http"] => "pkg:pub/http",
+      ["actions", "actions/checkout"] => "pkg:githubactions/actions/checkout",
+      ["swift", "github.com/vapor/vapor"] => "pkg:swift/github.com/vapor/vapor"
+    }.each do |(ecosystem, package_name), expected|
+      should "generate #{expected}" do
+        assert_equal expected, PurlParser.generate_purl(ecosystem: ecosystem, package_name: package_name)
+      end
     end
 
-    should "return nil for unsupported ecosystem" do
-      assert_nil PurlParser.reverse_map_ecosystem("unsupported")
-      assert_nil PurlParser.reverse_map_ecosystem(nil)
+    should "round trip through parse" do
+      %w[go:github.com/gorilla/mux npm:@babel/core maven:org.apache.logging.log4j:log4j-core packagist:symfony/http-kernel
+         hex:phoenix pub:http actions:actions/checkout swift:github.com/vapor/vapor rubygems:rails].each do |pair|
+        ecosystem, package_name = pair.split(":", 2)
+        result = PurlParser.parse(PurlParser.generate_purl(ecosystem: ecosystem, package_name: package_name))
+        assert_equal [ecosystem, package_name], [result[:ecosystem], result[:package_name]], pair
+      end
+    end
+
+    should "generate deb and apk purls with the distribution as namespace" do
+      assert_equal "pkg:deb/debian/openssl@3.0.0", PurlParser.generate_purl(ecosystem: "debian", package_name: "openssl", version: "3.0.0")
+      assert_equal "pkg:apk/alpine/openssl", PurlParser.generate_purl(ecosystem: "alpine", package_name: "openssl")
+    end
+
+    should "return nil for an ecosystem with no purl type" do
+      assert_nil PurlParser.generate_purl(ecosystem: "android", package_name: "x")
     end
   end
 end

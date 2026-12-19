@@ -5,7 +5,7 @@ module VersionNormalization
   SCHEMES = { 'debian' => 'deb', 'ubuntu' => 'deb', 'opam' => 'deb', 'julia' => 'pub', 'hackage' => 'deb', 'cran' => 'intdot', 'alpine' => 'apk' }.freeze
 
   def version_scheme(ecosystem)
-    SCHEMES[ecosystem&.downcase] || PurlParser.reverse_map_ecosystem(ecosystem) || ecosystem&.downcase
+    SCHEMES[ecosystem&.downcase] || ecosystem&.downcase
   end
 
   def build_version_map(versions, ecosystem = nil)

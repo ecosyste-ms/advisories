@@ -12,6 +12,7 @@ class SourceTest < ActiveSupport::TestCase
 
   def teardown
     WebMock.allow_net_connect!
+    super
   end
 
   test "sync_advisories processes pages without loading all into memory" do

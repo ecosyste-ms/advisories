@@ -1,31 +1,36 @@
 class Webjar
   MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/org/webjars/npm'
 
-  def self.advisories_for(purl)
-    return Advisory.none unless purl[:ecosystem] == 'maven' && purl[:namespace] == 'org.webjars.npm'
-    return Advisory.none unless purl[:subpath].blank? && [nil, {}, { 'type' => 'jar' }].include?(purl[:qualifiers])
+  def self.advisories_for(purl, &block)
+    advisories_for_with_coverage(purl, &block).first
+  end
+
+  def self.advisories_for_with_coverage(purl)
+    none = [Advisory.none, 'none']
+    return none unless purl[:ecosystem] == 'maven' && purl[:namespace] == 'org.webjars.npm'
+    return none unless purl[:subpath].blank? && [nil, {}, { 'type' => 'jar' }].include?(purl[:qualifiers])
 
     artifact = purl[:package_name].delete_prefix('org.webjars.npm:')
-    return Advisory.none unless artifact.match?(/\A[a-z0-9_-][a-z0-9_.-]*\z/i)
-    return Advisory.none unless purl[:version].to_s.match?(/\Av?\d[0-9A-Za-z.+_!-]*\z/)
+    return none unless artifact.match?(/\A[a-z0-9_-][a-z0-9_.-]*\z/i)
+    return none unless purl[:version].to_s.match?(/\Av?\d[0-9A-Za-z.+_!-]*\z/)
 
     names = [artifact]
     scope, separator, name = artifact.partition('__')
     names << "@#{scope}/#{name}" if separator.present?
-    return Advisory.none unless names.any? { |candidate| Advisory.for_package('npm', candidate).exists? }
+    return none unless names.any? { |candidate| Advisory.for_package('npm', candidate).exists? }
 
     release = Rails.cache.fetch(['webjar-npm', artifact, purl[:version]], expires_in: 1.day) do |_key, options|
       found = npm_release(artifact, purl[:version])
       options.expires_in = 5.minutes unless found
       found
     end
-    return Advisory.none unless release && names.include?(release.first)
+    return none unless release && names.include?(release.first)
 
-    Advisory.affecting_version('npm', *release)
+    [Advisory.affecting_version('npm', *release), 'evaluated']
   rescue IOError, Faraday::Error, JSON::ParserError, Advisory::InvalidVersionFilter => error
     Rails.logger.warn "WebJar lookup for #{artifact}@#{purl[:version]}: #{error.message}"
     yield if block_given?
-    Advisory.none
+    none
   end
 
   def self.npm_release(artifact, version)

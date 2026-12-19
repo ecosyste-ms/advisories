@@ -8,6 +8,11 @@ class GenericPurlLookup
   }.freeze
 
   def self.lookup(value)
+    lookup_with_coverage(value).first
+  end
+
+  def self.lookup_with_coverage(value)
+    coverage = 'none'
     purl = Purl.parse(value)
     qualifiers = purl.qualifiers || {}
     if purl.subpath || (qualifiers.keys - ['vcs_url']).any?
@@ -20,12 +25,18 @@ class GenericPurlLookup
     if explicit_repository
       repository = explicit_repository
       mappings.select! { |_product, url| url == repository }
+      coverage = 'evaluated' if mappings.any?
     else
       urls = mappings.values.uniq
-      return Advisory.none unless urls.one?
+      return [Advisory.none, coverage] unless urls.one?
       repository = urls.first
+      coverage = 'evaluated'
     end
-    return Advisory.repository_url(repository) unless purl.version
+    unless purl.version
+      advisories = Advisory.repository_url(repository)
+      coverage = 'evaluated' if coverage != 'evaluated' && advisories.exists?
+      return [advisories, coverage]
+    end
     version = purl.version
     unless version.bytesize <= Vers::Version::MAX_LENGTH && version.match?(/\A[[:alnum:]][[:alnum:].+_~-]*\z/)
       raise InvalidPurl, 'Expected a single upstream release version'
@@ -44,13 +55,15 @@ class GenericPurlLookup
     else
       registry_keys(products, project)
     end
-    Package.for_identities(keys).reduce(scope) do |result, package|
-      next result unless CpeMapping.repository_key(package.repository_url) == repository
-      next result unless package.version_numbers.is_a?(Array) && package.version_numbers.include?(version)
-      result.or(Advisory.not_withdrawn.affecting_version(package.ecosystem, package.name, version))
+    result = Package.for_identities(keys).reduce(scope) do |advisories, package|
+      next advisories unless CpeMapping.repository_key(package.repository_url) == repository
+      next advisories unless package.version_numbers.is_a?(Array) && package.version_numbers.include?(version)
+      coverage = 'evaluated' if Advisory.not_withdrawn.for_package(package.ecosystem, package.name).exists?
+      advisories.or(Advisory.not_withdrawn.affecting_version(package.ecosystem, package.name, version))
     rescue Advisory::InvalidVersionFilter
-      result
+      advisories
     end
+    [result, coverage]
   rescue Purl::Error => e
     raise InvalidPurl, e.message
   end

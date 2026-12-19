@@ -14,7 +14,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
           { ecosystem: 'npm', name: 'newwidget' }
         ]
         stub_request(:get, 'https://packages.ecosyste.ms/api/v1/packages/lookup')
-          .with(query: { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc', page: '1' })
+          .with(query: { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc', compact: 'true', page: '1' })
           .to_return(status: 200, body: response.to_json, headers: { 'Content-Type' => 'application/json' })
 
         assert_difference 'Package.count', 1 do
@@ -39,19 +39,22 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
         second = create(:package, ecosystem: 'npm', name: '@babel/code-frame')
         link = create(:related_package, advisory: advisory, package: second, repo_package_count: 1)
         endpoint = 'https://packages.ecosyste.ms/api/v1/packages/lookup'
-        query = { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc' }
+        query = { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc', compact: 'true' }
         headers = { 'Content-Type' => 'application/json' }
         stub_request(:get, endpoint).with(query: query.merge(page: '1')).to_return(
           body: [{ name: '@babel/core', ecosystem: 'npm' }].to_json,
           headers: headers.merge('Link' => %(<#{endpoint}?#{query.merge(page: 2).to_query}>; rel="next")))
         stub_request(:get, endpoint).with(query: query.merge(page: '2')).to_return(
-          { status: 503 }, { body: [{ name: second.name, ecosystem: 'npm' }].to_json, headers: headers })
+          { status: 503 },
+          { body: [{ name: second.name, ecosystem: 'npm', repo_metadata: { fork: true } }].to_json, headers: headers })
 
         assert_raises(IOError) { RelatedPackagesSyncWorker.new.perform(advisory.id) }
         assert_equal 1, link.reload.repo_package_count
         assert_nil Package.find_by(name: '@babel/core')
         RelatedPackagesSyncWorker.new.perform(advisory.id)
         assert_equal 2, link.reload.repo_package_count
+        assert link.repo_fork
+        assert_equal "repo_fork", link.match_kind
         assert_equal %w[@babel/code-frame @babel/core], advisory.related_package_records.order(:name).pluck(:name)
 
         other = create(:advisory, references: advisory.references,
@@ -60,6 +63,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
           RelatedPackagesSyncWorker.new.perform(other.id)
         end
         assert_equal [second.name], other.related_package_records.pluck(:name)
+        assert other.related_packages.sole.repo_fork
         assert_requested :get, endpoint, query: query.merge(page: '1'), times: 2
         travel 6.hours + 1.minute do
           RelatedPackagesSyncWorker.new.perform(other.id)
@@ -119,7 +123,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
           { "ecosystem" => "homebrew", "name" => "python-requests", "repo_metadata" => { "fork" => true } }
         ]
         stub_request(:get, "https://packages.ecosyste.ms/api/v1/packages/lookup")
-          .with(query: { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc', page: '1' })
+          .with(query: { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc', compact: 'true', page: '1' })
           .to_return(status: 200, body: response.to_json, headers: { "Content-Type" => "application/json" })
 
         assert_difference "Package.count", 1 do
@@ -137,7 +141,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
 
         response.each { |package| package["repo_metadata"] = { "fork" => false } }
         stub_request(:get, "https://packages.ecosyste.ms/api/v1/packages/lookup")
-          .with(query: { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc', page: '1' })
+          .with(query: { repository_url: advisory.repository_url, sort: 'created_at', order: 'asc', compact: 'true', page: '1' })
           .to_return(status: 200, body: response.to_json, headers: { "Content-Type" => "application/json" })
 
         assert_no_difference ["Package.count", "RelatedPackage.count"] do

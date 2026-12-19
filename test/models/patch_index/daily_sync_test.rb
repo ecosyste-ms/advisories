@@ -164,6 +164,17 @@ class PatchIndex::DailySyncTest < ActiveSupport::TestCase
     assert_requested request, times: 1
   end
 
+  test 'Homebrew accepts a full SHA-1 or SHA-256 tap commit and refuses an abbreviated one' do
+    homebrew = PatchIndex::Homebrew.new(@http)
+    ['1' * 40, '1' * 64].each do |head|
+      assert_equal "#{PatchIndex::Homebrew::RAW}/#{head}", homebrew.raw('tap_git_head' => head)
+    end
+    ['1' * 7, '1' * 63, '1' * 65, 'G' * 40, nil].each do |head|
+      error = assert_raises(IOError) { homebrew.raw('tap_git_head' => head) }
+      assert_equal 'missing tap commit', error.message
+    end
+  end
+
   test 'a database error is retried on the next run instead of being remembered' do
     data = packaging("fix.patch\n")
     apt_indexes('debian', { ['trixie', 'main'] => apt_record('1-1', data) })

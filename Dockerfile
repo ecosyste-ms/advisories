@@ -64,5 +64,10 @@ COPY . $APP_ROOT
 COPY --from=builder $APP_ROOT/tmp/cache/bootsnap* $APP_ROOT/tmp/cache/
 COPY --from=builder $APP_ROOT/public/assets $APP_ROOT/public/assets
 
+RUN adduser -D app \
+ && mkdir -p tmp/pids log public/sitemap \
+ && chown -R app tmp log public/sitemap db/schema.rb
+USER app
+
 # Startup
 CMD ["bin/docker-start"]

@@ -1,6 +1,14 @@
 module ApplicationHelper
   include Pagy::Frontend
 
+  MARKDOWN_RENDERER = Commonmarker.new(
+    options: {
+      extension: { table: true, autolink: true, strikethrough: true, tasklist: true, shortcodes: true, header_ids: "" },
+      render: { hardbreaks: true, github_pre_lang: true, escaped_char_spans: true }
+    },
+    plugins: { syntax_highlighter: { theme: "base16-ocean.dark" } }
+  )
+
   def advisory_listing_url(format: nil)
     url_for(request.path_parameters.merge(format: format, only_path: false, params: request.query_parameters.except('format', 'page')))
   end
@@ -24,8 +32,21 @@ module ApplicationHelper
     end
   end
 
-  def render_markdown(str)
-    Commonmarker.to_html(str || '')
+  def render_markdown(str, reserved_ids:)
+    html = MARKDOWN_RENDERER.to_html(str || '')
+    conflicts = reserved_ids.select { |id| html.include?(%(id="#{id}")) }
+    return html if conflicts.empty?
+
+    fragment = Nokogiri::HTML5.fragment(html, max_tree_depth: -1)
+    conflicts.each do |id|
+      heading = fragment.at_css(%([id="#{id}"]))
+      next unless heading
+
+      # Commonmarker omits colons from generated heading IDs.
+      heading['id'] = "description:#{id}"
+      fragment.css(%(a[href="##{id}"])).each { |link| link['href'] = "##{heading['id']}" }
+    end
+    fragment.to_html
   end
 
   def meta_title

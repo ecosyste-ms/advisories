@@ -4,6 +4,7 @@ module PatchIndex
     RAW = 'https://raw.githubusercontent.com/Homebrew/homebrew-core'
     INPUTS = %w[name homepage urls versions revision ruby_source_path ruby_source_checksum local_patch_checksums patches].freeze
     BUNDLE_LIMIT = 32.megabytes
+    TAP_COMMIT = /\A#{Document::GIT_OBJECT_ID}\z/
 
     def initialize(http)
       @http = http
@@ -29,7 +30,7 @@ module PatchIndex
 
     def raw(formula)
       head = formula.fetch('tap_git_head').to_s
-      raise IOError, 'missing tap commit' unless head.match?(/\A[0-9a-f]{40}\z/)
+      raise IOError, 'missing tap commit' unless head.match?(TAP_COMMIT)
       "#{RAW}/#{head}"
     end
 

@@ -10,6 +10,25 @@ class SourcesGithubTest < ActiveSupport::TestCase
     @cargo = vulnerability("compu-brotli-sys", "RUST", "< 1.0.9", "1.0.9")
   end
 
+  test "cached versions and statistics do not turn a repeat import into an update" do
+    create(:package, ecosystem: "pypi", name: "brotli", last_synced_at: Time.current)
+    Sidekiq::Testing.fake! do
+      stub_pages([@brotli])
+      @source.sync_advisories
+      advisory = @source.advisories.find_by!(uuid: @uuid)
+      assert advisory.packages.sole.key?("statistics")
+      assert_no_difference "PackageSyncWorker.jobs.size" do
+        @source.sync_advisories
+      end
+      assert_equal advisory.updated_at, advisory.reload.updated_at
+
+      @brotli[:node][:vulnerableVersionRange] = "< 1.0.9"
+      stub_pages([@brotli])
+      @source.sync_advisories
+      assert_equal ["< 1.0.9"], ranges_for(advisory.reload, "brotli")
+    end
+  end
+
   test "sync retains packages and ranges across nonadjacent pages" do
     unrelated = vulnerability("another-package", "NPM", "< 2.0.0", "2.0.0")
     unrelated[:node][:advisory][:id] = "another-advisory"
@@ -85,6 +104,55 @@ class SourcesGithubTest < ActiveSupport::TestCase
       assert_equal affected.sort, package.fetch('affected_versions').sort
       assert_equal unaffected.sort, package.fetch('unaffected_versions').sort
       assert_requested :post, 'https://api.github.com/graphql'
+    end
+  end
+
+  test "related package jobs compare the complete set across pages and recover on daily sync" do
+    @brotli[:node][:advisory][:references] = [{ url: "https://github.com/google/brotli/issues/1" }]
+    @cargo[:node][:advisory] = @brotli[:node][:advisory]
+    Sidekiq::Testing.fake! do
+      stub_pages([@brotli], [@cargo])
+      assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+        @source.sync_advisories
+      end
+      @brotli[:node][:advisory][:epss][:percentage] = 0.1
+      stub_pages([@brotli], [@cargo])
+      assert_no_difference "RelatedPackagesSyncWorker.jobs.size" do
+        @source.sync_advisories
+      end
+
+      stub_pages([@brotli])
+      assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+        @source.sync_advisories
+      end
+      advisory = @source.advisories.find_by!(uuid: @uuid)
+      assert_difference "RelatedPackagesSyncWorker.jobs.size", 1 do
+        advisory.sync_packages
+      end
+    end
+  end
+
+  test "removing the repository clears only repository evidence without another lookup" do
+    Sidekiq::Testing.fake! do
+      @brotli[:node][:advisory][:references] = [{ url: "https://github.com/google/brotli/issues/1" }]
+      stub_pages([@brotli])
+      @source.sync_advisories
+      advisory = @source.advisories.find_by!(uuid: @uuid)
+      assert_predicate advisory.repository_url, :present?
+      create(:related_package, advisory: advisory, match_kind: "repackage")
+      cpe = create(:related_package, advisory: advisory, match_kind: "cpe",
+        name_match: true, repo_fork: true, repo_package_count: 2)
+
+      @brotli[:node][:advisory][:references] = []
+      stub_pages([@brotli])
+      assert_no_difference "RelatedPackagesSyncWorker.jobs.size" do
+        @source.sync_advisories
+        advisory.reload.sync_packages
+      end
+
+      assert_nil advisory.repository_url
+      assert_equal cpe, advisory.related_packages.sole
+      assert_equal ["cpe", false, nil, nil], cpe.reload.values_at(:match_kind, :name_match, :repo_fork, :repo_package_count)
     end
   end
 

@@ -17,7 +17,7 @@ module Sources
       cursor = 'null'
       total_synced = 0
       packages_to_sync = Set.new
-      changed_advisory_uuids = Set.new
+      previous_inputs = {}
       seen_advisory_uuids = Set.new
 
       loop do
@@ -45,7 +45,12 @@ module Sources
               packages_to_sync.add([pkg[:ecosystem], pkg[:package_name]])
             end
 
-            changed_advisory_uuids << advisory[:uuid]
+            uuid = advisory[:uuid]
+            # The final package list can span several GitHub pages.
+            previous_inputs[uuid] = existing&.related_package_inputs unless previous_inputs.key?(uuid)
+            if existing.nil? || existing.references != advisory[:references]
+              advisory[:repository_url] = Advisory.new(references: advisory[:references]).repository_urls.first
+            end
 
             # Prepare record for upsert
             records_to_upsert << advisory.merge(
@@ -68,10 +73,13 @@ module Sources
           end
 
           # Update existing advisories
+          previous_cves = Set.new
           existing_records.each do |record|
             existing = existing_advisories[record[:uuid]]
-            existing.update_columns(record.except(:source_id, :created_at, :uuid))
+            previous_cves.merge(existing.identifiers.grep(/\ACVE-/))
+            existing.update_from_import(record.except(:source_id, :created_at, :uuid))
           end
+          refresh_related(records_to_upsert.pluck(:uuid), previous_cves)
         end
 
         total_synced += mapped_advisories.count
@@ -88,17 +96,12 @@ module Sources
       end
 
       # Cache affected versions and related advisories for changed advisories
-      if changed_advisory_uuids.any?
-        Advisory.where(uuid: changed_advisory_uuids.to_a).find_each do |advisory|
+      if previous_inputs.any?
+        source.advisories.where(uuid: previous_inputs.keys).find_each do |advisory|
+          if advisory.repository_url.present? && previous_inputs.fetch(advisory.uuid) != advisory.related_package_inputs
+            RelatedPackagesSyncWorker.perform_async(advisory.id)
+          end
           advisory.cache_affected_versions!
-          advisory.cache_related_advisories!
-        end
-      end
-
-      # Enqueue related packages sync for changed advisories
-      if changed_advisory_uuids.any?
-        Advisory.where(uuid: changed_advisory_uuids.to_a).where.not(repository_url: [nil, '']).pluck(:id).each do |advisory_id|
-          RelatedPackagesSyncWorker.perform_async(advisory_id)
         end
       end
 
@@ -117,16 +120,11 @@ module Sources
     end
 
     def advisory_changed?(existing, new_attrs)
-      # Assign new attributes temporarily to leverage ActiveRecord's dirty tracking
-      # This avoids manually listing every field and handles type conversions properly
-      existing.assign_attributes(new_attrs.except(:source_id, :created_at, :uuid))
+      stored = existing.packages.map { |pkg| pkg.except('affected_versions', 'unaffected_versions', 'statistics') }
+      return true if stored != new_attrs[:packages].as_json
 
-      # Check if any attributes changed, excluding updated_at (timestamp that always changes)
-      # Note: repository_url and blast_radius are now set conditionally in their callbacks,
-      # so they won't show as changed unless they actually differ
-      changed = existing.changed? && (existing.changed - ['updated_at']).any?
-
-      # Restore original state without saving
+      existing.assign_attributes(new_attrs.except(:source_id, :created_at, :uuid, :updated_at, :packages))
+      changed = existing.changed?
       existing.restore_attributes
 
       changed

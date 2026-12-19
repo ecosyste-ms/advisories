@@ -33,6 +33,7 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
     end
 
     should "only reconcile links after receiving the last package page" do
+      Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
       Sidekiq::Testing.fake! do
         advisory = create(:advisory, references: ['https://github.com/babel/babel'])
         second = create(:package, ecosystem: 'npm', name: '@babel/code-frame')
@@ -46,12 +47,24 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
         stub_request(:get, endpoint).with(query: query.merge(page: '2')).to_return(
           { status: 503 }, { body: [{ name: second.name, ecosystem: 'npm' }].to_json, headers: headers })
 
-        RelatedPackagesSyncWorker.new.perform(advisory.id)
+        assert_raises(IOError) { RelatedPackagesSyncWorker.new.perform(advisory.id) }
         assert_equal 1, link.reload.repo_package_count
         assert_nil Package.find_by(name: '@babel/core')
         RelatedPackagesSyncWorker.new.perform(advisory.id)
         assert_equal 2, link.reload.repo_package_count
         assert_equal %w[@babel/code-frame @babel/core], advisory.related_package_records.order(:name).pluck(:name)
+
+        other = create(:advisory, references: advisory.references,
+          packages: [{ "ecosystem" => "npm", "package_name" => "@babel/core", "versions" => [] }])
+        travel 5.hours do
+          RelatedPackagesSyncWorker.new.perform(other.id)
+        end
+        assert_equal [second.name], other.related_package_records.pluck(:name)
+        assert_requested :get, endpoint, query: query.merge(page: '1'), times: 2
+        travel 6.hours + 1.minute do
+          RelatedPackagesSyncWorker.new.perform(other.id)
+        end
+        assert_requested :get, endpoint, query: query.merge(page: '1'), times: 3
       end
     end
 
@@ -62,6 +75,22 @@ class RelatedPackagesSyncWorkerTest < ActiveSupport::TestCase
       Advisory.stubs(:find_by).with(id: advisory.id).returns(advisory)
 
       RelatedPackagesSyncWorker.new.perform(advisory.id)
+    end
+
+    should "discard a lookup that finishes after the repository was removed" do
+      Sidekiq::Testing.fake! do
+        advisory = create(:advisory, references: ["https://github.com/google/brotli/issues/1"])
+        link = create(:related_package, advisory: advisory)
+        stub_request(:get, %r{https://packages\.ecosyste\.ms/api/v1/packages/lookup}).to_return do
+          advisory.update!(references: [])
+          { body: [{ ecosystem: "conda", name: "brotli" }].to_json, headers: { "Content-Type" => "application/json" } }
+        end
+
+        RelatedPackagesSyncWorker.new.perform(advisory.id)
+
+        refute RelatedPackage.exists?(link.id)
+        assert_empty advisory.related_packages.reload
+      end
     end
 
     should "handle missing advisory gracefully" do

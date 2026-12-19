@@ -1,5 +1,8 @@
 module PatchIndex
   class Document
+    # A full Git object ID: 40 hex digits for SHA-1 repositories, 64 for SHA-256.
+    GIT_OBJECT_ID = /[0-9a-f]{40}(?:[0-9a-f]{24})?/
+    COMMIT_LINE = /\A(?:From|commit) (#{GIT_OBJECT_ID})(?: |$)/
     ADVISORY = /\b(?:CVE-\d{4}-\d{4,}|GHSA-[23456789cfghjmpqrvwx]{4}(?:-[23456789cfghjmpqrvwx]{4}){2}|(?:OSV|PYSEC|RUSTSEC)-\d{4}-\d+)\b/i
     attr_reader :bytes, :headers, :sha256
 
@@ -20,7 +23,7 @@ module PatchIndex
           field = nil
         end
       end
-      commit = preamble.first.to_s[/\A(?:From|commit) ([0-9a-f]{40})(?: |$)/, 1]
+      commit = preamble.first.to_s[COMMIT_LINE, 1]
       return unless commit
       @headers['commit'] = commit
       subject = preamble.find { |line| line.start_with?('    ') } if preamble.first.start_with?('commit ')

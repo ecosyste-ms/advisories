@@ -36,6 +36,33 @@ class PatchIndex::DocumentTest < ActiveSupport::TestCase
     assert_equal "[PATCH] Fix � thing", document.headers['Subject']
   end
 
+  test 'a SHA-256 git format-patch keeps its commit and its subject counts as advisory evidence' do
+    id = 'b' * 64
+    document = PatchIndex::Document.new("From #{id} Mon Sep 17 00:00:00 2001\nFrom: A <a@example.org>\n" \
+      "Subject: [PATCH] Fix CVE-2024-0001 overflow\n\n---\n f | 1 +\n")
+    assert_equal id, document.headers['commit']
+    assert_equal '[PATCH] Fix CVE-2024-0001 overflow', document.headers['Subject']
+    entry = document.entry(name: 'fix.patch', position: 1, source_url: 'https://example.org/a')
+    assert_equal({ 'CVE-2024-0001' => ['header.Subject'] }, entry.dig(:declaration, 'advisory_evidence'))
+  end
+
+  test 'git show output from SHA-1 and SHA-256 repositories keeps the full commit and subject' do
+    ['c' * 40, 'c' * 64].each do |id|
+      document = PatchIndex::Document.new("commit #{id}\nAuthor: A <a@example.org>\nDate:   Mon Jan 1 00:00:00 2024 +0000\n\n" \
+        "    Fix CVE-2024-0001 overflow\n\ndiff --git a/f b/f\n")
+      assert_equal id, document.headers['commit']
+      assert_equal 'Fix CVE-2024-0001 overflow', document.headers['Subject']
+    end
+  end
+
+  test 'an abbreviated or overlong commit ID is not taken as the commit' do
+    [7, 39, 41, 63, 65].each do |length|
+      document = PatchIndex::Document.new("commit #{'d' * length}\nAuthor: A <a@example.org>\n\n    Fix thing\n\ndiff --git a/f b/f\n")
+      assert_nil document.headers['commit'], "#{length} digits"
+      assert_nil document.headers['Subject'], "#{length} digits"
+    end
+  end
+
   test 'changelog bullets count only for the newest entry and when they name one patch' do
     text = "example (1-2) unstable; urgency=medium\n\n  * Add a.patch to fix CVE-2024-0001.\n  * Refresh a.patch and b.patch.\n" \
       "  * Drop ba.patch\n\n -- M <m@example.org>  Mon, 01 Jan 2024 00:00:00 +0000\n\nexample (1-1) unstable; urgency=medium\n\n  * Add b.patch\n"

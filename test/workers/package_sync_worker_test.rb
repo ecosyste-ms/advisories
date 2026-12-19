@@ -37,6 +37,31 @@ class PackageSyncWorkerTest < ActiveSupport::TestCase
     end
   end
 
+  test "refreshes advisory statistics when no new versions were published" do
+    Sidekiq::Testing.fake! do
+      create(:registry, name: 'npmjs.org', ecosystem: 'npm')
+      package = create(:package, ecosystem: 'npm', name: 'widget', last_synced_at: 2.days.ago,
+        downloads: 10, version_numbers: ['1.0.0'])
+      advisory = create(:advisory, packages: [{
+        'ecosystem' => 'npm', 'package_name' => 'widget', 'versions' => [],
+        'statistics' => { 'downloads' => 10 }
+      }])
+      stub_request(:get, package.packages_api_url).to_return(body: { downloads: 20 }.to_json,
+        headers: { 'Content-Type' => 'application/json' })
+      stub_request(:get, "#{package.packages_api_url}/version_numbers").to_return(status: 304)
+
+      PackageSyncWorker.new.perform('npm', 'widget')
+
+      assert_equal ['1.0.0'], package.reload.version_numbers
+      assert_equal 20, advisory.reload.packages.sole.dig('statistics', 'downloads')
+
+      advisory.update_column(:packages, [advisory.packages.sole.merge('statistics' => { 'downloads' => 10 })])
+      PackageSyncWorker.new.perform('npm', 'widget')
+      assert_equal 20, advisory.reload.packages.sole.dig('statistics', 'downloads')
+      assert_requested :get, package.packages_api_url, times: 1
+    end
+  end
+
   test "case variants in sync jobs create one package" do
     Sidekiq::Testing.fake! do
       assert_difference 'Package.count', 1 do

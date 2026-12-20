@@ -396,7 +396,7 @@ class Advisory < ApplicationRecord
 
   def fetch_repository_packages
     conn = EcosystemsFaradayClient.build
-    query = { repository_url: repository_url, sort: 'created_at', order: 'asc', page: 1 }
+    query = { repository_url: repository_url, sort: 'created_at', order: 'asc', compact: true, page: 1 }
     listing = []
     loop do
       response = conn.get('/api/v1/packages/lookup', query)

@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/andrew/purl.git
-  revision: 77df6f81a56e9ffed0a890e237fbeffdde515f3e
+  revision: 2428e84d7489b748f05ffef884d51e8cbb20c660
   branch: main
   specs:
     purl (2.0.0)

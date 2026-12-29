@@ -121,6 +121,22 @@ class Osv::VulnsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "4.17.21", fixed_event["fixed"]
   end
 
+  test "returns inclusive upper bounds as last affected releases" do
+    @advisory.update!(packages: [{
+      ecosystem: "julia", package_name: "GCCBootstrap_jll",
+      versions: [
+        { vulnerable_version_range: ">= 9.4.0+0, <= 9.4.0+0" },
+        { vulnerable_version_range: "<= 8.0.0", first_patched_version: "8.0.1" }
+      ]
+    }])
+
+    get osv_vuln_url(@advisory.uuid), as: :json
+    assert_response :success
+    ranges = response.parsed_body.dig("affected", 0, "ranges")
+    assert_equal [{ "introduced" => "9.4.0+0" }, { "last_affected" => "9.4.0+0" }], ranges[0]["events"]
+    assert_equal [{ "introduced" => "0" }, { "last_affected" => "8.0.0" }], ranges[1]["events"]
+  end
+
   test "returns CVE in aliases" do
     get osv_vuln_url("GHSA-xxxx-yyyy-zzzz"), as: :json
     assert_response :success

@@ -17,10 +17,11 @@ module Sources
       'Maven' => { 'Maven' => 'maven' },
       'Go' => { 'Go' => 'go' },
       'crates.io' => { 'crates.io' => 'cargo' },
+      'PyPI' => { 'PyPI' => 'pypi' },
       'GIT' => {}
     }.freeze
     # Some exports also contain advisories issued by other databases.
-    ID_PREFIXES = { 'Go' => 'GO-', 'Maven' => 'GRADLE-', 'crates.io' => 'RUSTSEC-' }.freeze
+    ID_PREFIXES = { 'Go' => 'GO-', 'Maven' => 'GRADLE-', 'crates.io' => 'RUSTSEC-', 'PyPI' => 'PYSEC-' }.freeze
     PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze
     ARCHIVE_LIMIT = 4.gigabytes
     RECORD_LIMIT = 64.megabytes
@@ -245,11 +246,15 @@ module Sources
     # Inserts new advisories in one statement and updates changed ones.
     # Returns the UUID, package keys and whether to enqueue a related-package sync.
     def save_batch(batch, known, missing_versions)
+      # The GIT export may already have stored this revision without its PyPI package.
+      pysec = batch.pluck(:uuid).select { |uuid| uuid.start_with?(ID_PREFIXES['PyPI']) && known.key?(uuid) }
+      missing_packages = source.advisories.where(uuid: pysec).where("packages = '[]'::jsonb").pluck(:uuid).to_set
       batch = batch.reject do |advisory|
         next unless (stored = known[advisory[:uuid]])
         _, stored_at, has_repos = stored
         modified = advisory[:updated_at].floor(6)
         next true if stored_at > modified
+        next false if missing_packages.include?(advisory[:uuid]) && advisory[:packages].any?
         next false if missing_versions.include?(advisory[:uuid]) && advisory[:packages].any? { |pkg| pkg[:osv_versions] }
         stored_at == modified && (has_repos || advisory[:affected_repository_urls].nil?)
       end
@@ -389,9 +394,12 @@ module Sources
         name = entry.dig(:package, :name)
         next unless ecosystem && name.present? && accepted_id?(package_ecosystem, id)
 
-        versions = (entry[:ranges] || []).flat_map { |range| version_ranges(range) }
         listed = Array(entry[:versions]).select { |version| version.is_a?(String) && version.present? }
-        next if versions.empty? && listed.empty?
+        versions = Array(entry[:ranges]).flat_map do |range|
+          version_ranges(range) { |version| listed << version if ecosystem == 'pypi' }
+        end
+        next if versions.empty? && listed.empty? && ecosystem != 'pypi'
+        name = Package.fold_name(ecosystem, name) if ecosystem == 'pypi'
 
         uuid = ecosystem == 'julia' ? PurlParser.parse(entry.dig(:package, :purl))&.dig(:uuid) : nil
         package = packages[[ecosystem, name, uuid]] ||= { ecosystem: ecosystem, package_name: name, versions: [] }
@@ -416,6 +424,9 @@ module Sources
         elsif introduced && (event[:fixed] || event[:last_affected])
           ranges << { vulnerable_version_range: range_string(introduced, event), first_patched_version: event[:fixed] }
           introduced = nil
+        elsif event[:last_affected] && block_given?
+          # PyPA sometimes lists more affected releases without a new lower bound.
+          yield event[:last_affected]
         end
       end
       ranges << { vulnerable_version_range: range_string(introduced, {}), first_patched_version: nil } if introduced

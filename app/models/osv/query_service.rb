@@ -69,6 +69,7 @@ module Osv
 
       candidates = matches.where("jsonb_path_exists(packages, '$[*].osv_versions')")
       candidates = candidates.or(matches.where("uuid LIKE 'RUSTSEC-%'")) if ecosystem == 'cargo'
+      candidates = candidates.or(matches.where("uuid LIKE 'PYSEC-%'")) if ecosystem == 'pypi'
       excluded = []
       candidates.select(:id, :packages).find_each do |advisory|
         excluded << advisory.id unless advisory.affects_version?(ecosystem, name, version, package_uuid: uuid)

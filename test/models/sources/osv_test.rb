@@ -97,6 +97,72 @@ class OsvSourceTest < ActiveSupport::TestCase
     end
   end
 
+  test 'PyPI fills in an unchanged GIT record and either export can refresh it' do
+    repo = 'https://github.com/ijl/orjson'
+    git = { type: 'GIT', repo: repo, events: [{ introduced: '0' }] }
+    release = affected('PyPI', 'orjson', [{ introduced: '3.8.4' }, { last_affected: '3.8.9' },
+      { introduced: '3.10.6' }, { last_affected: '3.13.0' }])
+    release[:ranges] << git
+    entry = record('PYSEC-2026-4406', '2026-12-14T22:30:03.312195049Z', affected: [release])
+    Sidekiq::Testing.fake! do
+      @osv.import_records([entry.merge(affected: [{ ranges: [git] }])])
+      advisory = @source.advisories.find_by!(uuid: entry[:id])
+      assert_empty advisory.packages
+      publish('PyPI', [entry])
+      publish('GIT', [entry])
+      @source.sync_advisories
+      assert_equal [repo], advisory.reload.affected_repository_urls
+      assert advisory.affects_version?('pypi', 'orjson', '3.8.9')
+      assert_not advisory.affects_version?('pypi', 'orjson', '3.10.5')
+      assert advisory.affects_version?('pypi', 'orjson', '3.10.6')
+      assert_equal 0, @osv.reprocess('PyPI')
+
+      %w[GIT PyPI].each_with_index do |export, i|
+        entry = entry.merge(modified: "2026-12-1#{5 + i}T00:00:00Z", summary: "Updated by #{export}")
+        publish(export, [entry])
+        stub_request(:get, "#{BASE}/#{export}/#{entry[:id]}.json").to_return(body: entry.to_json)
+        assert_equal 1, @source.sync_advisories
+        assert_equal entry[:summary], advisory.reload.title
+        assert_equal [repo], advisory.affected_repository_urls
+        assert_equal 2, advisory.packages.sole['versions'].size
+      end
+      assert_equal 0, @source.sync_advisories
+    end
+  end
+
+  test 'additional PyPA last affected releases do not extend the preceding range' do
+    entry = record('PYSEC-2009-14', '2026-11-19T10:30:06Z', affected: [
+      affected('PyPI', 'gstreamer-plugins', [{ introduced: '0' }, { last_affected: '0.10.9' },
+        { last_affected: '0.10.10' }, { last_affected: '0.10.11' }])
+    ])
+    publish('PyPI', [entry])
+    @source.sync_advisories
+    advisory = @source.advisories.find_by!(uuid: entry[:id])
+    assert_equal %w[0.10.10 0.10.11], advisory.packages.sole['osv_versions']
+    assert_not advisory.affects_version?('pypi', 'gstreamer-plugins', '0.10.12')
+  end
+
+  test 'PyPI normalizes names, merges listed releases and skips mirrored records' do
+    entry = record('PYSEC-2026-3486', '2026-11-19T10:30:06Z', affected: [
+      affected('PyPI', 'mistral', [{ introduced: '20.0.0' }, { fixed: '20.1.1' }]),
+      { package: { ecosystem: 'PyPI', name: 'Mistral' }, versions: %w[21.0.0 22.0.0] }
+    ])
+    range = record('PYSEC-2017-153', entry[:modified], affected: [
+      affected('PyPI', 'Limited_Shell', [{ introduced: '0' }, { last_affected: '0.9.16' }])
+    ])
+    unknown = record('PYSEC-2010-33', entry[:modified], affected: [{ package: { ecosystem: 'PyPI', name: 'zope' } }])
+    publish('PyPI', [entry, range, unknown, entry.merge(id: 'GHSA-example'), entry.merge(id: 'MAL-example')])
+    @source.sync_advisories
+    assert_equal 3, @source.advisories.ecosystem('pypi').count
+    assert_equal %w[21.0.0 22.0.0], Advisory.for_package('pypi', 'mistral').sole.packages.sole['osv_versions']
+    assert_equal [entry[:id]], Advisory.affecting_version('pypi', 'mistral', '21.0.0').pluck(:uuid)
+    assert_empty Advisory.affecting_version('pypi', 'mistral', '20.1.1')
+    assert_equal [unknown[:id]], Advisory.for_package('pypi', 'zope').pluck(:uuid)
+    assert_empty Osv::QueryService.new(package: unknown[:affected].first[:package], version: '1.0').find_vulnerabilities[:advisories]
+    assert_equal [range[:id]], Osv::QueryService.new(purl: 'pkg:pypi/limited.shell@0.9.16').build_scope.pluck(:uuid)
+    assert_empty Osv::QueryService.new(purl: 'pkg:pypi/limited-shell@0.9.17').build_scope
+  end
+
   test 'the crates.io sync keeps RustSec notices and skips other advisory sources' do
     crate = { package: { ecosystem: 'crates.io', name: 'libusb' },
       ranges: [{ type: 'SEMVER', events: [{ introduced: '0.0.0-0' }, { fixed: '0.3.1-0' }] }],

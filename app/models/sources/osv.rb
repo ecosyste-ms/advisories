@@ -13,11 +13,13 @@ module Sources
       'Julia' => { 'Julia' => 'julia' },
       'opam' => { 'opam' => 'opam' },
       'Hackage' => { 'Hackage' => 'hackage' },
+      'GHC' => { 'GHC' => 'ghc' },
+      'Maven' => { 'Maven' => 'maven' },
       'Go' => { 'Go' => 'go' },
       'GIT' => {}
     }.freeze
     # Some exports also contain advisories issued by other databases.
-    ID_PREFIXES = { 'Go' => 'GO-' }.freeze
+    ID_PREFIXES = { 'Go' => 'GO-', 'Maven' => 'GRADLE-' }.freeze
     PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze
     ARCHIVE_LIMIT = 4.gigabytes
     RECORD_LIMIT = 64.megabytes

@@ -65,7 +65,7 @@ module Osv
       matches = scope.for_package(ecosystem, name)
       return matches if version.blank?
       raise ArgumentError, "version must be a string" unless version.is_a?(String)
-      return scope.affecting_version(ecosystem, name, version) if ecosystem == 'go'
+      return scope.affecting_version(ecosystem, name, version) if %w[go ghc].include?(ecosystem)
 
       excluded = []
       matches.where("jsonb_path_exists(packages, '$[*].osv_versions')").select(:id, :packages).find_each do |advisory|

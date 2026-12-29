@@ -97,6 +97,39 @@ class OsvSourceTest < ActiveSupport::TestCase
     end
   end
 
+  test 'the Maven export imports Gradle coordinates and skips GitHub mirrors' do
+    entry = record('GRADLE-2019-0002', '2026-11-19T10:30:06Z', affected: [
+      affected('Maven', 'org.gradle:gradle-core', [{ introduced: '0' }, { fixed: '5.6' }], versions: ['5.5.1'])
+    ])
+    publish('Maven', [entry, entry.merge(id: 'GHSA-4cwg-f7qc-6r95')])
+    @source.sync_advisories
+
+    assert_equal [entry[:id]], @source.advisories.ecosystem('maven').pluck(:uuid)
+    assert_equal [entry[:id]], Advisory.affecting_version('maven', 'org.gradle:gradle-core', '5.5.1').pluck(:uuid)
+    assert_empty Advisory.affecting_version('maven', 'org.gradle:gradle-core', '5.6')
+  end
+
+  test 'GHC compiler ranges exclude fixed releases and gaps without matching Hackage' do
+    entry = record('HSEC-2024-0007', '2026-11-19T10:30:06Z', affected: [
+      affected('GHC', 'ghc', [{ introduced: '9.2.4' }, { fixed: '9.2.5' }, { introduced: '9.4.2' }, { fixed: '9.4.3' }],
+        versions: %w[9.2.4 9.4.2])
+    ])
+    ranges_only = record('HSEC-2025-0001', '2026-11-19T10:30:06Z', affected: [
+      affected('GHC', 'ghc', [{ introduced: '9.12.1' }, { fixed: '9.12.2' }, { introduced: '9.12.3' }, { fixed: '9.12.4' }])
+    ])
+    publish('GHC', [entry, ranges_only])
+    @source.sync_advisories
+
+    assert_empty @source.advisories.ecosystem('hackage')
+    versions = %w[9.2.4 9.2.5 9.4.1 9.4.2 9.4.3 9.12.1 9.12.2 9.12.3 9.12.4]
+    matches = versions.to_h do |version|
+      query = Osv::QueryService.new(package: { ecosystem: 'GHC', name: 'ghc' }, version: version)
+      [version, query.find_vulnerabilities[:advisories].pluck(:uuid)]
+    end
+    assert_equal({ '9.2.4' => [entry[:id]], '9.4.2' => [entry[:id]],
+      '9.12.1' => [ranges_only[:id]], '9.12.3' => [ranges_only[:id]] }, matches.reject { |_, ids| ids.empty? })
+  end
+
   test 'the Go export only imports native IDs on first sync, incremental sync and replay' do
     entry = record('GO-2021-0068', '2026-11-19T10:30:06Z', affected: [
       affected('Go', 'toolchain', [{ introduced: '0' }, { fixed: '1.14.14' }, { introduced: '1.15.0-0' }, { fixed: '1.15.7' }])

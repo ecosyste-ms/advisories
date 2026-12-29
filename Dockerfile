@@ -8,7 +8,10 @@ WORKDIR $APP_ROOT
 # Install build dependencies
 RUN apk add --no-cache \
   build-base \
+  cargo \
+  clang-dev \
   git \
+  linux-headers \
   nodejs \
   postgresql-dev \
   tzdata \

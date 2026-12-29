@@ -40,6 +40,25 @@ module Sources
       with_sync_lock { EXPORTS.keys.sum { |export| sync_export(export) } }
     end
 
+    def backfill_git_ranges
+      with_sync_lock(raise_if_busy: true) do
+        each_archive_record('GIT').each_slice(@batch_size).sum do |records|
+          missing = source.advisories.where(osv_git_ranges: nil, uuid: records.map { |record| advisory_uuid(record[:id]) })
+          revisions = missing.pluck(:uuid, :updated_at).to_h
+          updates = records.each_with_object({}) do |record, rows|
+            uuid = advisory_uuid(record[:id])
+            next unless revisions[uuid] == Time.iso8601(record[:modified]).floor(6)
+
+            ranges = commit_ranges(git_ranges_for(record[:affected] || []))
+            rows[uuid] = ranges if ranges
+          end
+          next 0 if updates.empty?
+
+          missing.where(uuid: updates.keys).update_all(['osv_git_ranges = ?::jsonb -> uuid', updates.to_json])
+        end
+      end
+    end
+
     def reprocess(export)
       EXPORTS.fetch(export)
       with_sync_lock(raise_if_busy: true) do
@@ -308,14 +327,29 @@ module Sources
 
     def withdraw(advisory, withdrawn_at, modified)
       advisory.update_from_import(withdrawn_at: withdrawn_at, updated_at: modified,
-        repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil)
+        repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil, osv_git_ranges: nil)
+    end
+
+    def git_ranges_for(affected)
+      affected.flat_map do |entry|
+        Array(entry[:ranges]).filter_map do |range|
+          next unless range[:type] == 'GIT' && range[:repo].present?
+
+          entry[:package] ? range.merge(package: entry[:package]) : range
+        end
+      end
+    end
+
+    def commit_ranges(ranges)
+      ranges.filter_map do |range|
+        range.slice(:type, :repo, :events, :package) if range[:events].present?
+      end.presence
     end
 
     def map_advisory(osv)
       affected = osv[:affected] || []
       packages = extract_packages(affected, osv[:id])
-      git_ranges = affected.flat_map { |entry| entry[:ranges] || [] }
-        .select { |range| range[:type] == 'GIT' && range[:repo].present? }
+      git_ranges = git_ranges_for(affected)
       git_urls = git_ranges.pluck(:repo).uniq
       return if packages.empty? && git_urls.empty?
 
@@ -339,6 +373,7 @@ module Sources
         repository_url: git_repository(git_urls),
         affected_repository_urls: git_urls.map { |url| Advisory.git_repository_key(url) }.uniq.presence,
         osv_cpe_repositories: cpe_repositories(git_ranges),
+        osv_git_ranges: commit_ranges(git_ranges),
         packages: packages
       }
     end

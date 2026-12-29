@@ -390,6 +390,9 @@ components:
     Range:
       type: object
       properties:
+        repo:
+          type: string
+          description: "Repository URL for a Git range."
         type:
           type: string
           description: "Range type"

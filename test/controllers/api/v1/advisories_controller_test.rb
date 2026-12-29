@@ -133,6 +133,30 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.parsed_body.sole.fetch('identifiers'), 'CVE-2018-21246'
   end
 
+  test "Git ranges keep repository boundaries, ordered events and optional package context" do
+    source = create(:source, kind: 'osv')
+    repo = 'https://github.com/ijl/orjson'
+    first = { type: 'GIT', repo: repo, events: [{ introduced: '0' }, { last_affected: 'a' }] }
+    second = { type: 'GIT', repo: repo, events: [{ introduced: 'b' }, { limit: 'c' }] }
+    third = { type: 'GIT', repo: 'https://example.org/other.git', events: [{ introduced: 'd' }, { fixed: 'e' }] }
+    package = { ecosystem: 'PyPI', name: 'orjson' }
+    record = { id: 'PYSEC-2026-4406', modified: '2026-12-14T22:30:03.312195049Z', affected: [
+      { package: package, ranges: [first, second, { type: 'ECOSYSTEM', events: [{ introduced: '3.8.4' }] }] },
+      { ranges: [third] }
+    ] }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([record]) }
+    get lookup_api_v1_advisories_url, params: { repository_url: repo }, as: :json
+    assert_response :success
+    assert_equal [first.merge(package: package), second.merge(package: package), third].as_json,
+      response.parsed_body.sole['git_ranges']
+    get osv_vuln_url(record[:id]), as: :json
+    assert_response :success
+    named, unnamed = response.parsed_body.fetch('affected')
+    assert_equal package.as_json, named['package']
+    assert_equal [first, second].as_json, named['ranges'].select { |range| range['type'] == 'GIT' }
+    assert_equal({ 'ranges' => [third.as_json] }, unnamed)
+  end
+
   test "lookup finds each affected Git repository after an OSV sync" do
     source = create(:source, kind: 'osv', metadata: { 'osv_synced' => { 'GIT' => '2026-10-01T00:00:00Z' } })
     id = 'CVE-2021-23017'

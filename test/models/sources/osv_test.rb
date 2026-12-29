@@ -371,6 +371,33 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_equal 0, @osv.sync_advisories
   end
 
+  test 'Git range backfill fills only matching revisions without changing package data or sync state' do
+    repo = 'https://github.com/ijl/orjson'
+    events = [{ introduced: '728c464fa594dd868ac3449df601292fb1d7ca89' },
+      { fixed: '506b3fa44aee9c6e2eb09255270a7d40a5fd5e45' }, { introduced: 'c369ea44820e2e0798f17f99a0dff65bec2186a9' }]
+    release = affected('PyPI', 'orjson', [{ introduced: '3.8.4' }, { last_affected: '3.8.9' }])
+    release[:ranges] << { type: 'GIT', repo: repo, events: events }
+    record = record('PYSEC-2026-4406', '2026-12-14T22:30:03.312195049Z', affected: [release])
+    newer = record.merge(id: 'GIT-newer')
+    publish('GIT', [record, newer])
+    Sidekiq::Testing.fake! do
+      @source.sync_advisories
+      row = @source.advisories.find_by!(uuid: record[:id])
+      @source.advisories.where(uuid: newer[:id]).update_all(updated_at: row.updated_at + 1.second)
+      @source.advisories.update_all(osv_git_ranges: nil)
+      before = row.reload.attributes.except('osv_git_ranges')
+      checkpoint = @source.reload.metadata
+      assert_no_difference ['PackageSyncWorker.jobs.size', 'RelatedPackagesSyncWorker.jobs.size'] do
+        assert_equal 1, @osv.backfill_git_ranges
+        assert_equal 0, @osv.backfill_git_ranges
+      end
+      assert_equal before, row.reload.attributes.except('osv_git_ranges')
+      assert_equal events.as_json, row.osv_git_ranges.sole['events']
+      assert_nil @source.advisories.find_by!(uuid: newer[:id]).osv_git_ranges
+      assert_equal checkpoint, @source.reload.metadata
+    end
+  end
+
   test 'updated and removed Git ranges stop matching their old repositories' do
     first = 'https://git.example.org/Project/server.git'
     second = 'https://github.com/example/second'
@@ -384,13 +411,14 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_equal [advisory], Advisory.repository_url(first)
     assert_empty Advisory.repository_url(first.downcase)
 
-    changed = git.merge(modified: '2026-11-20T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: third }] }])
+    changed = git.merge(modified: '2026-11-20T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: third, events: [{ introduced: '0' }] }] }])
     publish('GIT', [changed])
     stub_request(:get, "#{BASE}/GIT/#{git[:id]}.json").to_return(body: changed.to_json)
     @osv.sync_advisories
     assert_empty Advisory.repository_url(first)
     assert_empty Advisory.repository_url(second)
     assert_equal [advisory], Advisory.repository_url(third)
+    assert_equal third, advisory.reload.osv_git_ranges.sole['repo']
 
     remaining = changed.merge(id: 'GIT-other', modified: '2026-11-21T00:00:00Z', affected: [{ ranges: [{ type: 'GIT', repo: second }] }])
     publish('GIT', [remaining])
@@ -416,6 +444,7 @@ class OsvSourceTest < ActiveSupport::TestCase
     @osv.sync_advisories
     assert_empty Advisory.repository_url(third)
     assert_predicate advisory.reload, :withdrawn?
+    assert_nil advisory.osv_git_ranges
     refute RelatedPackage.exists?(link.id)
     assert_equal Time.iso8601(removal[:modified]), advisory.updated_at
 

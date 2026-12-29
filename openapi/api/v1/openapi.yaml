@@ -436,6 +436,29 @@ components:
           description: Repository URLs from OSV Git ranges and Repology and SCANOSS mappings for products listed as vulnerable by NVD or an Anchore correction.
           items:
             type: string
+        git_ranges:
+          type: array
+          description: "OSV Git ranges in source order. A repository can have several ranges."
+          items:
+            type: object
+            properties:
+              type: { type: string, enum: [GIT] }
+              repo: { type: string }
+              package:
+                type: object
+                properties:
+                  ecosystem: { type: string }
+                  name: { type: string }
+                  purl: { type: string }
+              events:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    introduced: { type: string }
+                    fixed: { type: string }
+                    last_affected: { type: string }
+                    limit: { type: string }
         blast_radius:
           type: number
         packages:

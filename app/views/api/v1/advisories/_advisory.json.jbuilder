@@ -3,6 +3,7 @@ json.merge! advisory.cve_fields
 json.api_url api_v1_advisory_url(advisory)
 json.html_url advisory_url(advisory)
 json.affected_repository_urls advisory.all_affected_repository_urls
+json.git_ranges advisory.osv_git_ranges if advisory.osv_git_ranges.present?
 
 json.packages advisory.packages do |package|
   json.partial! 'package', package: package

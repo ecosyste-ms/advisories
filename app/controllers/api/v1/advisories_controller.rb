@@ -52,7 +52,9 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     @advisory = Advisory.find_by_uuid!(params[:id])
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
     urls = @advisory.all_affected_repository_urls
-    if @advisory.cve_data.any?
+    if @advisory.osv_git_ranges.present?
+      fresh_when etag: [@advisory, urls, @advisory.cve_data, @advisory.osv_git_ranges]
+    elsif @advisory.cve_data.any?
       fresh_when etag: [@advisory, urls, @advisory.cve_data]
     elsif urls == Array(@advisory.affected_repository_urls)
       fresh_when @advisory

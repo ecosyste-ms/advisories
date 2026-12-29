@@ -241,6 +241,8 @@ class Advisory < ApplicationRecord
       next false unless package['ecosystem'].to_s.casecmp?(ecosystem)
       next false unless Package.fold_name(ecosystem, package['package_name']) == Package.fold_name(ecosystem, package_name)
 
+      next true if package['osv_versions']&.include?(version)
+
       Array(package['versions']).any? do |entry|
         range = entry['vulnerable_version_range']
         range.present? && version_satisfies_range?(version.sub(/\Av/, ''), range, ecosystem)
@@ -279,7 +281,7 @@ class Advisory < ApplicationRecord
   end
 
   def affected_range_for(package)
-    package['versions'].map{|v| v['vulnerable_version_range']}.join(' || ')
+    Array(package['versions']).filter_map { |v| v['vulnerable_version_range'] }.join(' || ')
   end
 
   def affected_versions_for_package(package)
@@ -638,9 +640,8 @@ class Advisory < ApplicationRecord
       cached = {}
 
       if pkg&.version_numbers.present?
-        vulnerable_range = (package['versions'] || []).map { |v| v['vulnerable_version_range'] }.compact.join(' || ')
-        cached['affected_versions'] = pkg.affected_versions(vulnerable_range)
-        cached['unaffected_versions'] = pkg.fixed_versions(vulnerable_range)
+        cached['affected_versions'], cached['unaffected_versions'] =
+          pkg.partition_versions(affected_range_for(package), package['osv_versions'])
       else
         cached['affected_versions'] = []
         cached['unaffected_versions'] = []

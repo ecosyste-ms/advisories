@@ -24,6 +24,12 @@ namespace :advisories do
     end
   end
 
+  desc 'Replay one OSV archive without moving its sync checkpoint'
+  task :reprocess_osv, [:export] => :environment do |_, args|
+    importer = Source.find_by!(kind: 'osv').source_instance
+    puts "Reprocessed #{importer.reprocess(args.fetch(:export))} advisories"
+  end
+
   desc 'Update Debian and Ubuntu advisories from OSV'
   task :sync_osv => :environment do
     source = Source.find_by(kind: 'osv')

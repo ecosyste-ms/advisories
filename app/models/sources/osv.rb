@@ -30,11 +30,30 @@ module Sources
     end
 
     def sync_advisories
+      with_sync_lock { EXPORTS.keys.sum { |export| sync_export(export) } }
+    end
+
+    def reprocess(export)
+      EXPORTS.fetch(export)
+      with_sync_lock(raise_if_busy: true) do
+        enqueued = Set.new
+        count = each_archive_record(export).each_slice(@batch_size).sum do |records|
+          scope = source.advisories.where(uuid: records.map { |record| advisory_uuid(record[:id]) })
+          missing = scope.where("NOT jsonb_path_exists(packages, '$[*].osv_versions')").pluck(:uuid).to_set
+          import_records(records, scope: scope, missing_versions: missing, enqueued: enqueued)
+        end
+        source.update_column(:advisories_count, source.advisories.count)
+        count
+      end
+    end
+
+    def with_sync_lock(raise_if_busy: false)
       Advisory.connection_pool.with_connection do |db|
         locked = db.uncached { db.select_value("SELECT pg_try_advisory_lock(hashtext('advisories:sync:osv'))") }
+        raise 'OSV sync already running' if !locked && raise_if_busy
         return 0 unless locked
         begin
-          EXPORTS.keys.sum { |export| sync_export(export) }
+          yield
         ensure
           db.uncached { db.select_value("SELECT pg_advisory_unlock(hashtext('advisories:sync:osv'))") }
         end
@@ -86,14 +105,13 @@ module Sources
       0
     end
 
-    def import_records(records, scope: source.advisories)
+    def import_records(records, scope: source.advisories, missing_versions: Set.new, enqueued: Set.new)
       known = scope.pluck(:uuid, :id, :updated_at, Arel.sql('affected_repository_urls IS NOT NULL AND osv_cpe_repositories IS NOT NULL'))
         .to_h { |uuid, id, updated_at, has_repos| [uuid, [id, updated_at, has_repos]] }
       count = 0
-      enqueued = Set.new
       mapped = records.lazy.filter_map { |osv| map_advisory(osv) || retire(osv, known) }
       mapped.each_slice(@batch_size) do |batch|
-        saved = save_batch(batch, known)
+        saved = save_batch(batch, known, missing_versions)
         next if saved.empty?
         # Follow-up work runs with its batch, so a later failure cannot strand it.
         enqueue_follow_up(saved, enqueued)
@@ -174,12 +192,14 @@ module Sources
 
     # Inserts new advisories in one statement and updates changed ones.
     # Returns the UUID, package keys and whether to enqueue a related-package sync.
-    def save_batch(batch, known)
+    def save_batch(batch, known, missing_versions)
       batch = batch.reject do |advisory|
         next unless (stored = known[advisory[:uuid]])
         _, stored_at, has_repos = stored
         modified = advisory[:updated_at].floor(6)
-        stored_at > modified || (stored_at == modified && (has_repos || advisory[:affected_repository_urls].nil?))
+        next true if stored_at > modified
+        next false if missing_versions.include?(advisory[:uuid]) && advisory[:packages].any? { |pkg| pkg[:osv_versions] }
+        stored_at == modified && (has_repos || advisory[:affected_repository_urls].nil?)
       end
       fresh, changed = batch.partition { |advisory| known[advisory[:uuid]].nil? }
       unchanged_inputs = Set.new
@@ -307,16 +327,17 @@ module Sources
         next unless ecosystem && name.present?
 
         versions = (entry[:ranges] || []).flat_map { |range| version_ranges(range) }
-        next if versions.empty?
+        listed = Array(entry[:versions]).select { |version| version.is_a?(String) && version.present? }
+        next if versions.empty? && listed.empty?
 
         uuid = ecosystem == 'julia' ? PurlParser.parse(entry.dig(:package, :purl))&.dig(:uuid) : nil
         package = packages[[ecosystem, name, uuid]] ||= { ecosystem: ecosystem, package_name: name, versions: [] }
         package[:uuid] = uuid if uuid
         package[:versions] |= versions
+        package[:osv_versions] = Array(package[:osv_versions]) | listed if listed.any?
       end.values
     end
 
-    # The per-version lists are ignored: the ranges say the same thing in a fraction of the size.
     def version_ranges(range)
       return [] unless %w[ECOSYSTEM SEMVER].include?(range[:type])
 

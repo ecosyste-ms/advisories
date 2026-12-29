@@ -125,6 +125,33 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_nil @source.advisories.find_by!(uuid: 'DEBIAN-CVE-2023-26964').repository_url
   end
 
+  test 'archive replay restores skipped packages and explicit releases at the same revision' do
+    @osv.sync_advisories
+    checkpoint = @source.reload.metadata
+    existing = @source.advisories.find_by!(uuid: @debian[:id])
+    existing.update_column(:packages, existing.packages.map { |pkg| pkg.except('osv_versions') })
+    listed = { package: { ecosystem: 'Debian:13', name: 'rust-h2' }, versions: %w[0.4.0-1 0.4.0-1] }
+    standalone = @debian.merge(id: 'DEBIAN-listed', affected: [listed])
+    publish('Debian', [standalone, @debian.merge(affected: @debian[:affected] + [listed])])
+    assert_equal 0, @osv.sync_advisories
+    assert_equal 2, @osv.reprocess('Debian')
+    assert_equal 0, @osv.reprocess('Debian')
+    assert_equal checkpoint, @source.reload.metadata
+    assert_equal 3, @source.advisories_count
+
+    pkg = Package.find_by_identity('debian', 'rust-h2')
+    pkg.update!(version_numbers: %w[0.3.13-1 0.4.0-1 0.4.1-1], last_synced_at: Time.current)
+    pkg.advisories.each(&:cache_affected_versions!)
+    assert_equal %w[0.3.13-1 0.4.0-1], existing.reload.packages.sole['affected_versions']
+    assert_equal %w[0.4.1-1], existing.packages.sole['unaffected_versions']
+    single = @source.advisories.find_by!(uuid: standalone[:id])
+    assert_equal ['0.4.0-1'], single.packages.sole['osv_versions']
+    assert_equal ['0.4.0-1'], single.packages.sole['affected_versions']
+    assert_equal [existing.id, single.id].sort, Advisory.affecting_version('Debian', 'rust-h2', '0.4.0-1').ids.sort
+    assert_equal [existing.id], Advisory.affecting_version('debian', 'rust-h2', '0.3.13-1').ids
+    assert_empty Advisory.affecting_version('debian', 'rust-h2', '0.4.1-1')
+  end
+
   test 'later syncs fetch only the records modified since the last one' do
     @osv.sync_advisories
     assert_equal 0, @osv.sync_advisories

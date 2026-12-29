@@ -219,29 +219,24 @@ class Package < ApplicationRecord
     Advisory.for_package(ecosystem, name)
   end
 
-  def affected_versions(range)
-    version_map = build_version_map(version_numbers, ecosystem)
-
-    original_affected = version_map.select do |original, cleaned|
-      version_satisfies_range?(cleaned, range, ecosystem)
-    end.keys
-
-    sort_versions_with_originals(original_affected)
-  end
-
-  def fixed_versions(range)
-    version_map = build_version_map(version_numbers, ecosystem)
-
-    affected_originals = version_map.select do |original, cleaned|
-      version_satisfies_range?(cleaned, range, ecosystem)
-    end.keys
-
-    original_fixed = version_map.keys - affected_originals
+  def partition_versions(range, listed = nil)
+    explicit = Array(listed).to_set
+    affected, original_fixed = build_version_map(version_numbers, ecosystem).partition do |original, cleaned|
+      explicit.include?(original) || (range.present? && version_satisfies_range?(cleaned, range, ecosystem))
+    end.map { |entries| entries.map(&:first) }
     # A hyphen marks a pre-release in a registry version, and the revision in a distribution one.
     original_fixed = original_fixed.reject { |v| Vers.prerelease?(v, 'pub') } if ecosystem == 'julia'
     original_fixed = original_fixed.reject { |v| v.include?('-') } unless SCHEMES.key?(ecosystem)
 
-    sort_versions_with_originals original_fixed
+    [sort_versions_with_originals(affected), sort_versions_with_originals(original_fixed)]
+  end
+
+  def affected_versions(range)
+    partition_versions(range).first
+  end
+
+  def fixed_versions(range)
+    partition_versions(range).last
   end
 
   def sort_versions(versions)

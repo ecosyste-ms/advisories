@@ -37,8 +37,8 @@ module Osv
         raise ArgumentError, "version cannot be specified in both purl and package parameters"
       end
 
-      Advisory.for_package(parsed[:ecosystem], parsed[:package_name])
-              .order(updated_at: :desc)
+      package_matches(Advisory.all, parsed[:ecosystem], parsed[:package_name], parsed[:version] || params[:version], parsed[:uuid])
+        .order(updated_at: :desc)
     end
 
     def find_by_package(package_params, scope)
@@ -48,7 +48,7 @@ module Osv
       return scope if ecosystem.blank? && name.blank?
 
       if ecosystem.present? && name.present?
-        return scope.for_package(normalize_ecosystem(ecosystem), name)
+        return package_matches(scope, normalize_ecosystem(ecosystem), name, package_params[:version] || params[:version])
       end
 
       if ecosystem.present?
@@ -59,6 +59,18 @@ module Osv
       scope = scope.package_name(name) if name.present?
 
       scope
+    end
+
+    def package_matches(scope, ecosystem, name, version, uuid = nil)
+      matches = scope.for_package(ecosystem, name)
+      return matches if version.blank?
+      raise ArgumentError, "version must be a string" unless version.is_a?(String)
+
+      excluded = []
+      matches.where("jsonb_path_exists(packages, '$[*].osv_versions')").select(:id, :packages).find_each do |advisory|
+        excluded << advisory.id unless advisory.affects_version?(ecosystem, name, version, package_uuid: uuid)
+      end
+      matches.where.not(id: excluded)
     end
 
     def normalize_ecosystem(ecosystem)

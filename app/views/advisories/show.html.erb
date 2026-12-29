@@ -66,7 +66,7 @@
             <% end %>
           </td>
           <td>
-            <%= package['versions'].map{|v| v['vulnerable_version_range']}.join(', ') %>
+            <%= package['versions'].pluck('vulnerable_version_range').presence&.join(', ') || Array(package['osv_versions']).join(', ') %>
           </td>
           <td>
             <% if package['versions'].map{|v| v['first_patched_version']}.any? %>
@@ -119,10 +119,11 @@
             <% if package_record && package_record.last_synced_at %>
               <h3 class="h4 mt-4">Affected Version Ranges</h3> 
               <h4 class="small">All affected versions</h4>
-              <p><%= package_record.affected_versions( package['versions'].map{|v| v['vulnerable_version_range']}.join(' || ')).join(', ') %></p>
+              <% affected, unaffected = package_record.partition_versions(@advisory.affected_range_for(package), package['osv_versions']) %>
+              <p><%= affected.join(', ') %></p>
               <% if package['versions'].map{|v| v['first_patched_version']}.any? %>
                 <h4 class="small">All unaffected versions</h4>
-                <p><%= package_record.fixed_versions( package['versions'].map{|v| v['vulnerable_version_range']}.join(' || ')).join(', ') %></p>
+                <p><%= unaffected.join(', ') %></p>
               <% end %>
             <% end %>        
                 <p><button class="btn btn-link p-0" data-bs-toggle="collapse" data-bs-target="#details<%= index %>">Minimise</button></p>

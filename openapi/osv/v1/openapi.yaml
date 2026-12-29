@@ -341,6 +341,10 @@ components:
               type: string
               description: "Package ecosystem (OSV ecosystem name)"
               example: "npm"
+        versions:
+          type: array
+          items:
+            type: string
         ranges:
           type: array
           description: "Affected version ranges"

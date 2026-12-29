@@ -42,6 +42,34 @@ class Osv::QueryControllerTest < ActionDispatch::IntegrationTest
     assert_equal "GHSA-npm-0001", json["vulns"].first["id"]
   end
 
+  test "explicit OSV releases match alongside ranges in package, PURL and batch queries" do
+    source = create(:source, kind: "osv")
+    record = {
+      id: "DEBIAN-listed", modified: "2026-12-01T00:00:00Z",
+      affected: [{
+        package: { ecosystem: "Debian:13", name: "rust-h2" },
+        versions: ["0.4.0-1"],
+        ranges: [{ type: "ECOSYSTEM", events: [{ introduced: "0" }, { fixed: "0.3.13-2" }] }]
+      }]
+    }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([record]) }
+    package = { ecosystem: "Debian", name: "rust-h2" }
+    post osv_query_url, params: { package: package, version: "0.4.0-1" }, as: :json
+    assert_response :success
+    assert_equal ["0.4.0-1"], response.parsed_body.dig("vulns", 0, "affected", 0, "versions")
+
+    post osv_querybatch_url, params: { queries: [
+      { package: package.merge(version: "0.3.13-1") },
+      { purl: "pkg:deb/debian/rust-h2@0.4.1-1" }
+    ] }, as: :json
+    assert_response :success
+    assert_equal [["DEBIAN-listed"], []], response.parsed_body["results"].map { |r| r.fetch("vulns").pluck("id") }
+
+    get lookup_api_v1_advisories_url, params: { purl: "pkg:deb/debian/rust-h2@0.4.0-1" }, as: :json
+    assert_response :success
+    assert_equal ["DEBIAN-listed"], response.parsed_body.pluck("uuid")
+  end
+
   test "queries by PURL" do
     post osv_query_url, params: { purl: "pkg:npm/lodash@4.17.20" }, as: :json
     assert_response :success

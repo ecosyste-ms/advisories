@@ -1,4 +1,5 @@
 class Advisory < ApplicationRecord
+  include CveData
   include VersionNormalization
 
   class InvalidVersionFilter < ArgumentError; end

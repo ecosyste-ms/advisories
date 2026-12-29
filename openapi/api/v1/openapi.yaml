@@ -373,6 +373,27 @@ components:
         source_url: {type: string, format: uri}
         imported_at: {type: string, format: date-time}
         package_url: {type: string, format: uri}
+    CveData:
+      type: object
+      description: "Each CVE ID maps to its CISA KEV entry or FIRST EPSS score, or both."
+      additionalProperties:
+        type: object
+        properties:
+          kev:
+            type: object
+            properties:
+              date_added: { type: string, format: date }
+              vendor: { type: string }
+              product: { type: string }
+              required_action: { type: string }
+              due_date: { type: string, format: date }
+              known_ransomware_campaign_use: { type: string }
+          epss:
+            type: object
+            properties:
+              probability: { type: number, minimum: 0, maximum: 1 }
+              percentile: { type: number, minimum: 0, maximum: 1 }
+              score_date: { type: string, format: date }
     Advisory:
       type: object
       properties:
@@ -425,10 +446,14 @@ components:
           type: string
         updated_at:
           type: string
+        cve_data:
+          $ref: '#/components/schemas/CveData'
         epss_percentage:
           type: number
+          description: "Probability from 0 to 1. For a single CVE with a FIRST score, this is the daily probability. Otherwise the source value applies."
         epss_percentile:
           type: number
+          description: "Percentile from 0 to 1 for the same score as epss_percentage."
         api_url:
           type: string
           description: "API URL for this advisory"

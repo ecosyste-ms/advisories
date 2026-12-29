@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_135000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_201100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -58,6 +58,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_135000) do
     t.index ["uuid"], name: "index_advisories_on_uuid", unique: true
   end
 
+  create_table "cisa_kevs", primary_key: "cve", id: :string, force: :cascade do |t|
+    t.datetime "released_at", null: false
+    t.date "date_added", null: false
+    t.string "vendor", null: false
+    t.string "product", null: false
+    t.text "required_action", null: false
+    t.date "due_date", null: false
+    t.string "known_ransomware_campaign_use", null: false
+  end
+
   create_table "conda_pypi_mappings", id: false, force: :cascade do |t|
     t.string "channel", null: false
     t.string "name", null: false
@@ -70,6 +80,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_135000) do
 
   create_table "cpe_mappings", primary_key: "product_cpe", id: :text, force: :cascade do |t|
     t.text "purls", null: false, array: true
+  end
+
+  create_table "epss_scores", primary_key: "cve", id: :string, force: :cascade do |t|
+    t.float "probability", null: false
+    t.float "percentile", null: false
+    t.date "score_date", null: false
   end
 
   create_table "exports", force: :cascade do |t|

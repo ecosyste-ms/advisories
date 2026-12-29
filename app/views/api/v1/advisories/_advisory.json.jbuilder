@@ -1,4 +1,5 @@
-json.extract! advisory, :uuid, :url, :title, :description, :origin, :severity, :published_at, :withdrawn_at, :classification, :cvss_score, :cvss_vector, :references, :source_kind, :identifiers, :repository_url, :blast_radius, :created_at, :updated_at, :epss_percentage, :epss_percentile
+json.extract! advisory, :uuid, :url, :title, :description, :origin, :severity, :published_at, :withdrawn_at, :classification, :cvss_score, :cvss_vector, :references, :source_kind, :identifiers, :repository_url, :blast_radius, :created_at, :updated_at
+json.merge! advisory.cve_fields
 json.api_url api_v1_advisory_url(advisory)
 json.html_url advisory_url(advisory)
 json.affected_repository_urls advisory.all_affected_repository_urls

@@ -41,17 +41,20 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
       render json: { error: 'order must contain asc or desc, with at most one direction per sort field' }, status: :bad_request
       return
     end
-    scope = scope.order(columns.each_with_index.to_h { |column, index| [column, directions[index] || 'desc'] })
+    scope = scope.order_by_cve_scores(columns.each_with_index.to_h { |column, index| [column, directions[index] || 'desc'] })
 
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
     @pagy, @advisories = pagy(scope.includes(:source, :nvd_repository_urls))
+    Advisory.preload_cve_data(@advisories)
   end
 
   def show
     @advisory = Advisory.find_by_uuid!(params[:id])
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
     urls = @advisory.all_affected_repository_urls
-    if urls == Array(@advisory.affected_repository_urls)
+    if @advisory.cve_data.any?
+      fresh_when etag: [@advisory, urls, @advisory.cve_data]
+    elsif urls == Array(@advisory.affected_repository_urls)
       fresh_when @advisory
     else
       fresh_when etag: [@advisory, urls]
@@ -121,6 +124,7 @@ class Api::V1::AdvisoriesController < Api::V1::ApplicationController
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour unless response.cache_control[:no_store]
 
     @advisories = deduplicate_by_cve(scope)
+    Advisory.preload_cve_data(@advisories)
   end
 
   def deduplicate_by_cve(scope)

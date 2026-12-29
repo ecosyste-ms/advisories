@@ -1,6 +1,14 @@
 {
   "cron": [
     {
+      "command": "bundle exec rake cisa_kev:sync",
+      "schedule": "15 22 * * *"
+    },
+    {
+      "command": "bundle exec rake epss:sync",
+      "schedule": "15 16 * * *"
+    },
+    {
       "command": "bundle exec rake conda_pypi_mappings:sync",
       "schedule": "15 5 * * *"
     },

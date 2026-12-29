@@ -84,7 +84,7 @@ class AdvisoriesController < ApplicationController
     related = @advisory.related_packages.joins(:package).order(:id)
       .pluck(:package_id, :match_kind, 'packages.name', 'packages.ecosystem', 'packages.latest_release_number')
     expires_in 1.hour, public: true, stale_while_revalidate: 1.hour
-    fresh_when etag: [@advisory, related, @patch_occurrences.map { |occurrence| [occurrence.id, occurrence.patch_id, occurrence.advisory_ids, occurrence.declaration] },
+    fresh_when etag: [@advisory, @advisory.cve_data, related, @patch_occurrences.map { |occurrence| [occurrence.id, occurrence.patch_id, occurrence.advisory_ids, occurrence.declaration] },
       @downstream_releases.map { |release| [release.id, release.upstream_package_name, release.upstream_version] }]
   end
 end

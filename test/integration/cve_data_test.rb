@@ -45,6 +45,36 @@ class CveDataTest < ActionDispatch::IntegrationTest
     assert_equal detail['cve_data'], result.dig('database_specific', 'cve_data')
   end
 
+  test 'the website groups KEV and daily scores by CVE and refreshes the page when a score changes' do
+    @advisory.update!(identifiers: [@cve, @other], epss_percentage: nil, epss_percentile: nil)
+    EpssScore.create!(cve: @other, probability: 0.0006, percentile: 0.00009, score_date: '2026-12-29')
+    get advisory_url(@advisory)
+    assert_response :success
+    assert_select '.badge', text: /CISA KEV/
+    assert_select '.sidebar section', count: 2
+    assert_select '.sidebar section', text: /CVE-2020-0601.*89.08%.*Microsoft Windows.*Unknown.*2022-05-03/m
+    assert_select '.sidebar section', text: /CVE-2023-20914.*0.06%.*0.009%/m
+    assert_select '.sidebar section', text: /CISA KEV/, count: 1
+    etag = response.headers.fetch('ETag')
+    @score.update!(probability: 0.25)
+    get advisory_url(@advisory), headers: { 'If-None-Match' => etag }
+    assert_response :success
+    assert_select '.sidebar strong', text: 'EPSS 25%'
+  end
+
+  test 'website EPSS sorting and the header use daily probabilities before source scores' do
+    create(:advisory, uuid: 'other', title: 'Second', epss_percentage: 0.6)
+    create(:advisory, uuid: 'unknown', title: 'Third')
+    get advisories_url, params: { sort: 'epss_percentage', order: 'desc' }
+    assert_response :success
+    assert_equal [@advisory.uuid, 'other', 'unknown'], css_select('.listing__meta').map { |el| el.text.strip }
+    get advisory_url(@advisory)
+    assert_select '.advisory-header__meta__text', text: /EPSS 89.08%/, count: 1
+    @score.destroy!
+    get advisory_url(@advisory)
+    assert_select '.advisory-header__meta__text', text: /EPSS 10%/, count: 1
+  end
+
   test 'EPSS ordering uses the scores returned by the index' do
     other = create(:advisory, uuid: 'other', identifiers: [@other], epss_percentage: 0.6)
     get api_v1_advisories_url, params: { sort: 'epss_percentage,published_at', order: 'desc,asc' }, as: :json

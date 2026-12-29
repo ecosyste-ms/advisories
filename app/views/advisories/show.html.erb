@@ -21,11 +21,11 @@
         <% if @advisory.cvss_score && @advisory.cvss_score > 0 %>
         <span class="me-4 mb-2 advisory-header__meta__text">CVSS: <%= @advisory.cvss_score %></span>
         <% end %>
-        <% if @advisory.epss_percentage %>
-          <span class="me-4 advisory-header__meta__text">EPSS: <%= @advisory.epss_percentage %>% (<%= @advisory.epss_percentile %> Percentile)</span>
+        <% if @advisory.cve_data.values.any? { |entry| entry[:kev] } %>
+          <span class="me-4 mb-2 badge bg-danger">Known exploited (CISA KEV)</span>
         <% end %>
-        <% if @advisory.epss_percentile %>
-          <span class="me-4 advisory-header__meta__text">EPSS: </span>
+        <% if (probability = @advisory.cve_fields[:epss_percentage]) %>
+          <span class="me-4 advisory-header__meta__text">EPSS <%= epss_percent(probability) %></span>
         <% end %>
         <!-- <span class="advisory-header__meta__text">Blast Radius: <%= @advisory.blast_radius.round(1) %></span> -->
       </div>
@@ -317,10 +317,29 @@
           <p>CVSS Score: <%= @advisory.cvss_score %> </p>
           <p>CVSS vector: <code><%= @advisory.cvss_vector %></code></p>
         <% end %>
-        <% if @advisory.epss_percentage %>
-          <h3>EPSS</h3>
-          <p>EPSS Percentage: <%= @advisory.epss_percentage %></p>
-          <p>EPSS Percentile: <%= @advisory.epss_percentile %></p>
+        <% @advisory.cve_data.each do |cve, data| %>
+          <section class="border-top pt-3 mb-3 text-break">
+            <h3><%= cve %></h3>
+            <% if (score = data[:epss]) %>
+              <p class="mb-1"><strong>EPSS <%= epss_percent(score['probability']) %></strong> probability of exploitation within 30 days</p>
+              <p class="small text-muted">Percentile <%= epss_percent(score['percentile']) %> · FIRST, <%= score['score_date'] %></p>
+            <% end %>
+            <% if (kev = data[:kev]) %>
+              <p class="mb-1"><strong>CISA KEV</strong> · Added <%= kev['date_added'] %></p>
+              <p><%= kev['vendor'] %> <%= kev['product'] %><br>
+                Ransomware campaign use: <%= kev['known_ransomware_campaign_use'] %></p>
+              <p class="mb-1"><strong>CISA action due <%= kev['due_date'] %></strong></p>
+              <p><%= kev['required_action'] %></p>
+            <% end %>
+          </section>
+        <% end %>
+        <% if @advisory.epss_percentage && !@advisory.cve_data.values.any? { |entry| entry[:epss] } %>
+          <h3>EPSS from <%= @advisory.source.name %></h3>
+          <p>Probability <%= epss_percent(@advisory.epss_percentage) %>
+            <% if @advisory.epss_percentile %>
+              · Percentile <%= epss_percent(@advisory.epss_percentile) %>
+            <% end %>
+          </p>
         <% end %>
         <% if @advisory.classification.present? %>
         <h2>Classification</h2>

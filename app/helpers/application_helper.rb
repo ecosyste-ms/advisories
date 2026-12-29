@@ -17,6 +17,10 @@ module ApplicationHelper
     ["Security advisories", @ecosystem, @package_name].compact.join(" / ")
   end
 
+  def epss_percent(fraction)
+    number_to_percentage(fraction * 100, precision: fraction < 0.0001 ? 3 : 2, strip_insignificant_zeros: true)
+  end
+
   def severity_class(severity)
     case severity&.downcase
     when 'low'

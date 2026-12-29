@@ -111,10 +111,9 @@ class Advisory < ApplicationRecord
     orders = columns.split(',').map(&:strip).zip(directions).filter_map do |column, dir|
       next unless column_names.include?(column)
 
-      ordering = dir.to_s.downcase == 'asc' ? arel_table[column].asc : arel_table[column].desc
-      column == 'published_at' ? ordering.nulls_last : ordering
+      [column, dir.to_s.downcase]
     end
-    order(orders.presence || arel_table[:published_at].desc.nulls_last)
+    order_by_cve_scores(orders.to_h.presence || { 'published_at' => 'desc' }, listing: true)
   end
 
   def self.packages

@@ -6,11 +6,10 @@ module CveData
   end
 
   class_methods do
-    def order_by_cve_scores(orders)
+    def order_by_cve_scores(orders, listing: false)
       score_columns = { 'epss_percentage' => 'probability', 'epss_percentile' => 'percentile' }
-      return order(orders) unless orders.keys.intersect?(score_columns.keys)
-
-      scope = joins(<<~SQL)
+      scope = all
+      scope = joins(<<~SQL) if orders.keys.intersect?(score_columns.keys)
         LEFT JOIN epss_scores ON epss_scores.cve = (
           SELECT min(upper(identifier))
           FROM unnest(array_prepend(advisories.uuid, advisories.identifiers)) AS identifier
@@ -21,7 +20,9 @@ module CveData
       orders.each do |column, direction|
         score = score_columns[column]
         field = score ? Arel.sql("COALESCE(epss_scores.#{score}, advisories.#{column})") : arel_table[column]
-        scope = scope.order(direction == 'asc' ? field.asc : field.desc)
+        ordering = direction == 'asc' ? field.asc : field.desc
+        ordering = ordering.nulls_last if listing && (score || column == 'published_at')
+        scope = scope.order(ordering)
       end
       scope
     end

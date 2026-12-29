@@ -247,6 +247,14 @@ components:
           items:
             type: string
           example: ["CVE-2023-12345"]
+        upstream:
+          type: array
+          items:
+            type: string
+        related:
+          type: array
+          items:
+            type: string
         modified:
           type: string
           format: date-time

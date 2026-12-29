@@ -152,6 +152,24 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_empty Advisory.affecting_version('debian', 'rust-h2', '0.4.1-1')
   end
 
+  test 'replay restores missing relationships only at the matching revision without package jobs' do
+    @osv.sync_advisories
+    advisory = @source.advisories.find_by!(uuid: @debian[:id])
+    advisory.update_column(:osv_relationships, nil)
+    publish('Debian', [@debian.merge(modified: '2025-01-01T00:00:00Z')])
+    assert_equal 0, @osv.reprocess('Debian')
+    assert_nil advisory.reload.osv_relationships
+
+    publish('Debian', [@debian])
+    Sidekiq::Testing.fake! do
+      assert_no_difference 'PackageSyncWorker.jobs.size' do
+        assert_equal 1, @osv.reprocess('Debian')
+        assert_equal 0, @osv.reprocess('Debian')
+      end
+    end
+    assert_equal({ 'aliases' => [], 'upstream' => @debian[:upstream] }, advisory.reload.osv_relationships)
+  end
+
   test 'later syncs fetch only the records modified since the last one' do
     @osv.sync_advisories
     assert_equal 0, @osv.sync_advisories

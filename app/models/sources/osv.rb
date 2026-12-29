@@ -40,11 +40,27 @@ module Sources
         count = each_archive_record(export).each_slice(@batch_size).sum do |records|
           scope = source.advisories.where(uuid: records.map { |record| advisory_uuid(record[:id]) })
           missing = scope.where("NOT jsonb_path_exists(packages, '$[*].osv_versions')").pluck(:uuid).to_set
-          import_records(records, scope: scope, missing_versions: missing, enqueued: enqueued)
+          imported = import_records(records, scope: scope, missing_versions: missing, enqueued: enqueued)
+          imported + backfill_relationships(scope, records)
         end
         source.update_column(:advisories_count, source.advisories.count)
         count
       end
+    end
+
+    # Same-revision relationship updates need no package jobs or cache rebuilds.
+    def backfill_relationships(scope, records)
+      missing = scope.where(osv_relationships: nil)
+      revisions = missing.pluck(:uuid, :updated_at).to_h
+      updates = records.each_with_object({}) do |record, rows|
+        uuid = advisory_uuid(record[:id])
+        next unless revisions[uuid] == Time.iso8601(record[:modified]).floor(6)
+
+        rows[uuid] = relationships(record)
+      end
+      return 0 if updates.empty?
+
+      missing.where(uuid: updates.keys).update_all(['osv_relationships = ?::jsonb -> uuid', updates.to_json])
     end
 
     def with_sync_lock(raise_if_busy: false)
@@ -274,11 +290,17 @@ module Sources
         references: (osv[:references] || []).filter_map { |reference| reference[:url] },
         source_kind: 'osv',
         identifiers: [osv[:id], *osv[:aliases], *osv[:upstream]].compact.uniq,
+        osv_relationships: relationships(osv),
         repository_url: git_repository(git_urls),
         affected_repository_urls: git_urls.map { |url| Advisory.git_repository_key(url) }.uniq.presence,
         osv_cpe_repositories: cpe_repositories(git_ranges),
         packages: packages
       }
+    end
+
+    def relationships(osv)
+      aliases = [osv[:id], *osv[:aliases]].compact.uniq - [advisory_uuid(osv[:id])]
+      { aliases: aliases, upstream: osv[:upstream].presence, related: osv[:related].presence }.compact
     end
 
     def cpe_repositories(ranges)

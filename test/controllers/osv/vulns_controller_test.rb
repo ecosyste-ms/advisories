@@ -137,6 +137,32 @@ class Osv::VulnsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [{ "introduced" => "0" }, { "last_affected" => "8.0.0" }], ranges[1]["events"]
   end
 
+  test "the OSV endpoint distinguishes relationships while api v1 retains its identifiers" do
+    source = create(:source, kind: "osv")
+    record = {
+      id: "DEBIAN-example", modified: "2026-12-01T00:00:00Z",
+      aliases: ["DSA-example"], upstream: %w[CVE-2023-12345 CVE-2023-54321], related: ["DLA-example"],
+      affected: [{ package: { ecosystem: "Debian:13", name: "rust-h2" }, versions: ["0.4.0-1"] }]
+    }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([record]) }
+    get osv_vuln_url(record[:id]), as: :json
+    assert_response :success
+    assert_equal ["DSA-example"], response.parsed_body["aliases"]
+    assert_equal record[:upstream], response.parsed_body["upstream"]
+    assert_equal ["DLA-example"], response.parsed_body["related"]
+
+    get api_v1_advisory_url(record[:id]), as: :json
+    assert_response :success
+    assert_equal [record[:id], "DSA-example", *record[:upstream]], response.parsed_body["identifiers"]
+
+    updated = record.except(:aliases, :related).merge(modified: "2026-12-02T00:00:00Z")
+    Sidekiq::Testing.fake! { source.source_instance.import_records([updated]) }
+    get osv_vuln_url(record[:id]), as: :json
+    assert_response :success
+    assert_equal [], response.parsed_body["aliases"]
+    refute response.parsed_body.key?("related")
+  end
+
   test "returns CVE in aliases" do
     get osv_vuln_url("GHSA-xxxx-yyyy-zzzz"), as: :json
     assert_response :success

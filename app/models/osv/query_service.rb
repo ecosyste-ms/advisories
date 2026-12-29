@@ -15,6 +15,8 @@ module Osv
     end
 
     def build_scope
+      raise ArgumentError, "commit queries are not supported" if params.key?(:commit)
+
       scope = Advisory.all
 
       if params[:purl].present?
@@ -62,19 +64,10 @@ module Osv
     end
 
     def package_matches(scope, ecosystem, name, version, uuid = nil)
-      matches = scope.for_package(ecosystem, name)
-      return matches if version.blank?
+      return scope.for_package(ecosystem, name) if version.blank?
       raise ArgumentError, "version must be a string" unless version.is_a?(String)
-      return scope.affecting_version(ecosystem, name, version) if %w[go ghc].include?(ecosystem)
 
-      candidates = matches.where("jsonb_path_exists(packages, '$[*].osv_versions')")
-      candidates = candidates.or(matches.where("uuid LIKE 'RUSTSEC-%'")) if ecosystem == 'cargo'
-      candidates = candidates.or(matches.where("uuid LIKE 'PYSEC-%'")) if ecosystem == 'pypi'
-      excluded = []
-      candidates.select(:id, :packages).find_each do |advisory|
-        excluded << advisory.id unless advisory.affects_version?(ecosystem, name, version, package_uuid: uuid)
-      end
-      matches.where.not(id: excluded)
+      scope.affecting_version(ecosystem, name, version, package_uuid: uuid)
     end
 
     def normalize_ecosystem(ecosystem)

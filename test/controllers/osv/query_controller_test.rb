@@ -42,6 +42,36 @@ class Osv::QueryControllerTest < ActionDispatch::IntegrationTest
     assert_equal "GHSA-npm-0001", json["vulns"].first["id"]
   end
 
+  test "range-only advisories exclude the fixed release in single and batch queries" do
+    package = { ecosystem: "npm", name: "lodash" }
+    post osv_query_url, params: { purl: "pkg:npm/lodash@4.17.21" }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body.fetch("vulns")
+
+    post osv_querybatch_url, params: { queries: [
+      { package: package, version: "4.17.20" },
+      { package: package.merge(version: "4.17.21") }
+    ] }, as: :json
+    assert_response :success
+    affected, fixed = response.parsed_body.fetch("results")
+    assert_equal ["GHSA-npm-0001"], affected.fetch("vulns").pluck("id")
+    assert_equal({ "vulns" => [] }, fixed)
+  end
+
+  test "unsupported commit queries return errors without affecting other batch results" do
+    query = { commit: "728c464fa594dd868ac3449df601292fb1d7ca89" }
+    post osv_query_url, params: query, as: :json
+    assert_response :bad_request
+    assert_includes response.parsed_body.fetch("error"), "commit"
+
+    post osv_querybatch_url, params: { queries: [query, { purl: "pkg:npm/lodash" }] }, as: :json
+    assert_response :success
+    unsupported, valid = response.parsed_body.fetch("results")
+    assert_empty unsupported.fetch("vulns")
+    assert_includes unsupported.fetch("error"), "commit"
+    assert_equal ["GHSA-npm-0001"], valid.fetch("vulns").pluck("id")
+  end
+
   test "explicit OSV releases match alongside ranges in package, PURL and batch queries" do
     source = create(:source, kind: "osv")
     record = {

@@ -58,12 +58,11 @@ class Osv::QueryServiceTest < ActiveSupport::TestCase
     assert_equal 1, result[:advisories].length
   end
 
-  test "finds advisory by PURL" do
+  test "a versioned PURL requires evidence that the release is affected" do
     service = Osv::QueryService.new(purl: "pkg:npm/lodash@4.17.21")
     result = service.find_vulnerabilities
 
-    assert_equal 1, result[:advisories].length
-    assert_equal "GHSA-npm-0001", result[:advisories].first.uuid
+    assert_empty result[:advisories]
   end
 
   test "finds advisory by PURL without version" do

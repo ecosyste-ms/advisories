@@ -133,6 +133,40 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.parsed_body.sole.fetch('identifiers'), 'CVE-2018-21246'
   end
 
+  test "Go symbols and platforms stay with their own ranges when a module appears twice" do
+    source = create(:source, kind: 'osv')
+    package = { name: 'stdlib', ecosystem: 'Go' }
+    first = { ranges: [{ type: 'SEMVER', events: [{ introduced: '0' }, { fixed: '1.20.11' }] }],
+      ecosystem_specific: { imports: [{ path: 'path/filepath', symbols: %w[Abs join], goos: ['windows'] }] } }
+    second = { ranges: [{ type: 'SEMVER', events: [{ introduced: '1.20.11' }, { fixed: '1.20.12' }] }],
+      ecosystem_specific: { imports: [{ path: 'path/filepath', symbols: ['Abs'], goos: ['windows'] }] } }
+    entries = [first, second].map { |entry| entry.merge(package: package) }
+    record = { id: 'GO-2023-2185', modified: '2026-11-01T00:00:00Z', affected: entries }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([record]) }
+
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:golang/stdlib@1.20.11' }, as: :json
+    assert_response :success
+    stored = response.parsed_body.sole.fetch('packages').sole
+    assert_equal 2, stored.fetch('versions').size
+    assert_equal [first, second].as_json, stored.fetch('osv_affected')
+    post osv_query_url, params: { package: package, version: '1.20.11' }, as: :json
+    assert_response :success
+    assert_equal entries.as_json, response.parsed_body.fetch('vulns').sole.fetch('affected')
+  end
+
+  test "OSV keeps PyPA attributes alongside the release and Git ranges exactly once" do
+    source = create(:source, kind: 'osv')
+    entry = { package: { ecosystem: 'PyPI', name: 'orjson' },
+      ecosystem_specific: { imports: [{ modules: ['orjson'], attribute: 'loads' }] },
+      ranges: [{ type: 'GIT', repo: 'https://github.com/ijl/orjson', events: [{ introduced: '0' }] },
+        { type: 'ECOSYSTEM', events: [{ introduced: '2.0.10' }, { last_affected: '3.13.0' }] }] }
+    record = { id: 'PYSEC-2026-4403', modified: '2026-12-14T22:30:03Z', affected: [entry] }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([record]) }
+    get osv_vuln_url(record[:id]), as: :json
+    assert_response :success
+    assert_equal [entry.as_json], response.parsed_body.fetch('affected')
+  end
+
   test "Git ranges keep repository boundaries, ordered events and optional package context" do
     source = create(:source, kind: 'osv')
     repo = 'https://github.com/ijl/orjson'

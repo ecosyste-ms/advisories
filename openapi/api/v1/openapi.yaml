@@ -524,6 +524,31 @@ components:
     PackageWithDetails:
       type: object
       properties:
+        osv_affected:
+          type: array
+          description: "OSV entries for this package, grouped by the ranges that share function or platform details. Missing symbols leave reachability unknown."
+          items:
+            type: object
+            properties:
+              ranges:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type: { type: string }
+                    repo: { type: string }
+                    events:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: { type: string }
+              versions:
+                type: array
+                items: { type: string }
+              ecosystem_specific:
+                type: object
+                additionalProperties: true
+                description: "Go imports and symbols, RustSec affects, or PyPA module and attribute pairs, including platform restrictions where supplied."
         informational:
           type: string
           description: "RustSec labels informational advisories as unmaintained, unsound or notice."

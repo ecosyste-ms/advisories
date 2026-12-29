@@ -1,6 +1,7 @@
 json.ecosystem package['ecosystem']
 json.package_name package['package_name']
 json.informational package['informational'] if package['informational']
+json.osv_affected package['osv_affected'] if package['osv_affected']
 json.versions package['versions']
 json.purl PurlParser.generate_purl(
   ecosystem: package['ecosystem'],

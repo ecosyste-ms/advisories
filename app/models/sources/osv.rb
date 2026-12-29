@@ -22,6 +22,7 @@ module Sources
     }.freeze
     # Some exports also contain advisories issued by other databases.
     ID_PREFIXES = { 'Go' => 'GO-', 'Maven' => 'GRADLE-', 'crates.io' => 'RUSTSEC-', 'PyPI' => 'PYSEC-' }.freeze
+    FUNCTION_EXPORTS = %w[Go crates.io PyPI].freeze
     PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze
     ARCHIVE_LIMIT = 4.gigabytes
     RECORD_LIMIT = 64.megabytes
@@ -38,6 +39,39 @@ module Sources
 
     def sync_advisories
       with_sync_lock { EXPORTS.keys.sum { |export| sync_export(export) } }
+    end
+
+    def backfill_affected_details
+      with_sync_lock(raise_if_busy: true) do
+        FUNCTION_EXPORTS.sum do |export|
+          each_archive_record(export).each_slice(@batch_size).sum do |records|
+            backfill_affected_batch(records)
+          end
+        end
+      end
+    end
+
+    def backfill_affected_batch(records)
+      details = records.each_with_object({}) do |record, rows|
+        packages = affected_details(record[:affected] || [], record[:id])
+        rows[record[:id]] = [Time.iso8601(record[:modified]).floor(6), packages] if packages.any?
+      end
+      return 0 if details.empty?
+
+      # Package workers also update this JSON, so read and merge under a row lock.
+      Advisory.transaction do
+        rows = source.advisories.where(uuid: details.keys).select(:id, :uuid, :updated_at, :packages).order(:id).lock
+        rows.count do |row|
+          revision, packages = details.fetch(row.uuid)
+          next unless row.updated_at == revision
+
+          row.packages.each do |package|
+            key = Package.identity_key(package['ecosystem'], package['package_name'])
+            package['osv_affected'] ||= packages[key] if packages.key?(key)
+          end
+          row.packages_changed? && row.update_columns(packages: row.packages)
+        end
+      end
     end
 
     def backfill_git_ranges
@@ -422,7 +456,32 @@ module Sources
       nil
     end
 
+    def affected_details(affected, id)
+      entries = affected.select do |entry|
+        ecosystem = entry.dig(:package, :ecosystem)
+        FUNCTION_EXPORTS.include?(ecosystem) && accepted_id?(ecosystem, id) && entry.dig(:package, :name).present?
+      end
+      groups = entries.group_by do |entry|
+        package = entry[:package]
+        Package.identity_key(PACKAGE_ECOSYSTEMS.fetch(package[:ecosystem]), package[:name])
+      end
+      groups.filter_map do |key, group|
+        next unless group.any? { |entry| function_or_platform_data?(entry[:ecosystem_specific]) }
+
+        # The same package can have different symbols on different release branches.
+        [key, group.map { |entry| entry.slice(:ranges, :versions, :ecosystem_specific) }]
+      end.to_h
+    end
+
+    def function_or_platform_data?(data)
+      return false unless data.is_a?(Hash)
+
+      data.values_at(:imports, :symbols, :goos, :goarch, :affected_functions).any?(&:present?) ||
+        (data[:affects].is_a?(Hash) && data[:affects].values_at(:functions, :os, :arch).any?(&:present?))
+    end
+
     def extract_packages(affected, id)
+      details = affected_details(affected, id)
       affected.each_with_object({}) do |entry, packages|
         package_ecosystem = entry.dig(:package, :ecosystem)
         ecosystem = PACKAGE_ECOSYSTEMS[package_ecosystem]
@@ -438,6 +497,7 @@ module Sources
 
         uuid = ecosystem == 'julia' ? PurlParser.parse(entry.dig(:package, :purl))&.dig(:uuid) : nil
         package = packages[[ecosystem, name, uuid]] ||= { ecosystem: ecosystem, package_name: name, versions: [] }
+        package[:osv_affected] = details[[ecosystem, name]] if details.key?([ecosystem, name])
         package[:uuid] = uuid if uuid
         if ecosystem == 'cargo'
           informational = entry.dig(:database_specific, :informational)

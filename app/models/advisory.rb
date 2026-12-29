@@ -529,6 +529,10 @@ class Advisory < ApplicationRecord
     update_column(:blast_radius, calculate_blast_radius)
   end
 
+  def osv_affected_details?
+    Array(packages).any? { |package| package.key?('osv_affected') }
+  end
+
   def cve
     identifiers.find{|id| id.start_with?('CVE-') }
   end

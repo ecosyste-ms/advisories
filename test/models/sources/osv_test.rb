@@ -371,6 +371,55 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_equal 0, @osv.sync_advisories
   end
 
+  test 'affected details backfill preserves cached packages and skips newer revisions' do
+    entry = affected('crates.io', 'arrayfire', [{ introduced: '0.0.0-0' }, { fixed: '3.6.0' }])
+    original = record('RUSTSEC-2018-0011', '2026-11-19T10:30:06.123456789Z', affected: [entry])
+    newer = original.merge(id: 'RUSTSEC-newer')
+    publish('crates.io', [original, newer])
+    @source.sync_advisories
+    row = @source.advisories.find_by!(uuid: original[:id])
+    @source.advisories.where(uuid: newer[:id]).update_all(updated_at: row.updated_at + 1.second)
+    cached = row.packages.sole.merge('affected_versions' => ['3.5.0'], 'statistics' => { 'downloads' => 125 })
+    row.update_column(:packages, [cached])
+    entry[:ecosystem_specific] = { affects: { os: ['windows'], arch: ['x86_64'], functions: [] } }
+    publish('crates.io', [original, newer])
+    checkpoint = @source.reload.metadata
+    before = row.updated_at
+    Sidekiq::Testing.fake! do
+      assert_no_difference ['PackageSyncWorker.jobs.size', 'RelatedPackagesSyncWorker.jobs.size'] do
+        assert_equal 1, @osv.backfill_affected_details
+        assert_equal 0, @osv.backfill_affected_details
+      end
+    end
+    package = row.reload.packages.sole
+    assert_equal cached, package.except('osv_affected')
+    assert_equal entry[:ecosystem_specific].as_json, package.dig('osv_affected', 0, 'ecosystem_specific')
+    assert_equal before, row.updated_at
+    assert_equal checkpoint, @source.reload.metadata
+    assert_not @source.advisories.find_by!(uuid: newer[:id]).osv_affected_details?
+  end
+
+  test 'a later GIT sync replaces PyPA imports and clears removed details' do
+    entry = affected('PyPI', 'orjson', [{ introduced: '2.0.10' }, { last_affected: '3.13.0' }])
+    entry[:ranges] << { type: 'GIT', repo: 'https://github.com/ijl/orjson', events: [{ introduced: '0' }] }
+    entry[:ecosystem_specific] = { imports: [{ attribute: 'loads', modules: ['orjson'] }] }
+    advisory = record('PYSEC-2026-4403', '2026-12-14T22:30:03Z', affected: [entry])
+    publish('PyPI', [advisory])
+    publish('GIT', [advisory])
+    Sidekiq::Testing.fake! do
+      @source.sync_advisories
+      row = @source.advisories.find_by!(uuid: advisory[:id])
+      assert_equal 'loads', row.packages.sole.dig('osv_affected', 0, 'ecosystem_specific', 'imports', 0, 'attribute')
+      entry.delete(:ecosystem_specific)
+      changed = advisory.merge(modified: '2026-12-15T00:00:00Z')
+      publish('GIT', [changed])
+      stub_request(:get, "#{BASE}/GIT/#{advisory[:id]}.json").to_return(body: changed.to_json)
+      @source.sync_advisories
+      assert_not row.reload.osv_affected_details?
+      assert row.affects_version?('pypi', 'orjson', '3.13.0')
+    end
+  end
+
   test 'Git range backfill fills only matching revisions without changing package data or sync state' do
     repo = 'https://github.com/ijl/orjson'
     events = [{ introduced: '728c464fa594dd868ac3449df601292fb1d7ca89' },

@@ -361,6 +361,10 @@ components:
     Affected:
       type: object
       properties:
+        ecosystem_specific:
+          type: object
+          additionalProperties: true
+          description: "Source fields for this entry, including affected functions and platform restrictions. Missing symbols leave reachability unknown."
         database_specific:
           type: object
           properties:

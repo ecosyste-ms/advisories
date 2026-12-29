@@ -63,6 +63,36 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test "Go lookups retain the original module path and deduplicate overlapping GitHub advisories by CVE" do
+    source = create(:source, kind: 'osv')
+    old_path = 'github.com/mholt/caddy'
+    new_path = 'github.com/caddyserver/caddy'
+    github = create(:advisory, source: @source, identifiers: %w[GHSA-gr7w-x2jp-3xgw CVE-2018-21246],
+      packages: [{ ecosystem: 'go', package_name: new_path, versions: [{ vulnerable_version_range: '< 0.10.13' }] }])
+    record = { id: 'GO-2020-0043', aliases: %w[CVE-2018-21246 GHSA-gr7w-x2jp-3xgw], modified: '2026-11-01T00:00:00Z',
+      affected: [{ package: { ecosystem: 'Go', name: old_path },
+        ranges: [{ type: 'SEMVER', events: [{ introduced: '0' }, { fixed: '0.10.13' }] }] }] }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([record]) }
+
+    [old_path, new_path].zip([record[:id], github.uuid]).each do |path, uuid|
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:golang/#{path}@v0.10.12" }, as: :json
+      assert_response :success
+      assert_equal [uuid], response.parsed_body.pluck('uuid')
+      get lookup_api_v1_advisories_url, params: { purl: "pkg:golang/#{path}@v0.10.13" }, as: :json
+      assert_response :success
+      assert_empty response.parsed_body
+    end
+
+    post osv_query_url, params: { package: { ecosystem: 'Go', name: old_path }, version: '0.10.13' }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body.fetch('vulns')
+
+    github.update!(packages: github.packages + [github.packages.first.merge('package_name' => old_path)])
+    get lookup_api_v1_advisories_url, params: { purl: "pkg:golang/#{old_path}" }, as: :json
+    assert_response :success
+    assert_includes response.parsed_body.sole.fetch('identifiers'), 'CVE-2018-21246'
+  end
+
   test "lookup finds each affected Git repository after an OSV sync" do
     source = create(:source, kind: 'osv', metadata: { 'osv_synced' => { 'GIT' => '2026-10-01T00:00:00Z' } })
     id = 'CVE-2021-23017'

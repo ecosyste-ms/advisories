@@ -20,6 +20,8 @@ module VersionNormalization
   def version_satisfies_range?(version, range, ecosystem)
     scheme = version_scheme(ecosystem)
     return false unless scheme
+    # OSV's zero includes Go pseudo-versions that sort before v0.0.0.
+    return Vers.valid?(version, scheme) if scheme == 'go' && range == '>= 0'
     if ecosystem.casecmp?('julia')
       # Julia orders binary rebuilds (+0, +1) the same way as the Pub comparator.
       return false unless Vers.valid?(version, scheme)

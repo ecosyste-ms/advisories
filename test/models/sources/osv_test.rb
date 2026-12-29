@@ -97,6 +97,58 @@ class OsvSourceTest < ActiveSupport::TestCase
     end
   end
 
+  test 'the Go export only imports native IDs on first sync, incremental sync and replay' do
+    entry = record('GO-2021-0068', '2026-11-19T10:30:06Z', affected: [
+      affected('Go', 'toolchain', [{ introduced: '0' }, { fixed: '1.14.14' }, { introduced: '1.15.0-0' }, { fixed: '1.15.7' }])
+    ])
+    mirror = entry.merge(id: 'GHSA-example', modified: '2026-11-20T00:00:00Z')
+    malware = entry.merge(id: 'MAL-example', modified: '2026-11-21T00:00:00Z')
+    publish('Go', [entry, mirror, malware])
+    @source.sync_advisories
+    assert_equal [entry[:id]], @source.advisories.ecosystem('go').pluck(:uuid)
+    toolchain = @source.advisories.find_by!(uuid: entry[:id])
+    assert toolchain.affects_version?('go', 'toolchain', '1.15.6')
+    assert_not toolchain.affects_version?('go', 'toolchain', '1.14.14')
+    assert_not toolchain.affects_version?('go', 'stdlib', '1.15.6')
+
+    library = record('GO-stdlib', '2026-11-19T12:00:00Z', affected: [
+      affected('Go', 'stdlib', [{ introduced: '0' }, { fixed: '1.15.7' }])
+    ])
+    publish('Go', [entry, library, mirror, malware])
+    download = stub_request(:get, "#{BASE}/Go/#{library[:id]}.json").to_return(body: library.to_json)
+    assert_equal 1, @source.sync_advisories
+    assert_requested download, times: 1
+    assert_equal 0, @osv.reprocess('Go')
+    assert_equal %w[stdlib toolchain], @source.advisories.ecosystem('go').flat_map(&:package_names).sort
+    assert_not @source.advisories.exists?(uuid: [mirror[:id], malware[:id]])
+  end
+
+  test 'a Go range starting at the beginning of history includes zero-based pseudo-versions' do
+    name = 'github.com/shiyanhui/dht'
+    version = 'v0.0.0-20201219151056-5a20f3199263'
+    create(:package, ecosystem: 'go', name: name, version_numbers: [version], last_synced_at: Time.current)
+    entry = record('GO-2020-0040', '2026-11-19T10:30:06Z', affected: [
+      { package: { ecosystem: 'Go', name: name }, ranges: [{ type: 'SEMVER', events: [{ introduced: '0' }] }] }
+    ])
+    publish('Go', [entry])
+    @source.sync_advisories
+    advisory = Advisory.affecting_version('go', name, version).sole
+    assert_equal entry[:id], advisory.uuid
+    assert_equal [version], advisory.packages.sole['affected_versions']
+  end
+
+  test 'the GIT export keeps repository links without importing Go packages from other sources' do
+    mirror = record('GHSA-example', '2026-11-19T10:30:06Z', affected: [
+      affected('Go', 'example.org/module', [{ introduced: '0' }]),
+      { ranges: [{ type: 'GIT', repo: 'https://github.com/example/module' }] }
+    ])
+    publish('GIT', [mirror])
+    @source.sync_advisories
+    advisory = @source.advisories.find_by!(uuid: mirror[:id])
+    assert_empty advisory.packages
+    assert_equal 'https://github.com/example/module', advisory.repository_url
+  end
+
   test 'an opam advisory keeps its repository and compares versions the way opam orders them' do
     opam = record('OSEC-2026-04', '2026-11-19T10:30:06Z', summary: 'Buffer overflow in the parser', aliases: ['CVE-2026-0002'], affected: [
       affected('opam', 'ocaml', [{ introduced: '0' }, { fixed: '4.03.0' }, { introduced: '5.0.0~alpha1' }, { fixed: '5.0.1' }]),

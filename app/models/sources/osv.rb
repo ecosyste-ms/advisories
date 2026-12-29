@@ -13,8 +13,11 @@ module Sources
       'Julia' => { 'Julia' => 'julia' },
       'opam' => { 'opam' => 'opam' },
       'Hackage' => { 'Hackage' => 'hackage' },
+      'Go' => { 'Go' => 'go' },
       'GIT' => {}
     }.freeze
+    # Some exports also contain advisories issued by other databases.
+    ID_PREFIXES = { 'Go' => 'GO-' }.freeze
     PACKAGE_ECOSYSTEMS = EXPORTS.values.reduce({}, :merge).freeze
     ARCHIVE_LIMIT = 4.gigabytes
     RECORD_LIMIT = 64.megabytes
@@ -139,17 +142,25 @@ module Sources
       count
     end
 
+    def accepted_id?(export, id)
+      raise IOError, "Missing ID in OSV #{export} export" unless id.is_a?(String) && id.present?
+      prefix = ID_PREFIXES[export]
+      prefix.nil? || id.start_with?(prefix)
+    end
+
     # Newest first, as published.
     def modified_index(export)
-      @http.get("#{BASE_URL}/#{export}/modified_id.csv").each_line(chomp: true).reject(&:blank?).map do |line|
+      @http.get("#{BASE_URL}/#{export}/modified_id.csv").each_line(chomp: true).filter_map do |line|
+        next if line.blank?
         modified, id = line.split(',', 2)
-        raise IOError, "Missing ID in OSV #{export} index" if id.blank?
-        [Time.iso8601(modified), id]
+        [Time.iso8601(modified), id] if accepted_id?(export, id)
       end
     end
 
     def fetch_record(export, id)
-      JSON.parse(@http.get("#{BASE_URL}/#{export}/#{URI.encode_uri_component(id)}.json", limit: RECORD_LIMIT), symbolize_names: true)
+      record = JSON.parse(@http.get("#{BASE_URL}/#{export}/#{URI.encode_uri_component(id)}.json", limit: RECORD_LIMIT), symbolize_names: true)
+      raise IOError, "Unexpected OSV record for #{id}" unless record[:id] == id
+      record
     end
 
     def reconcile_missing_records(export, index, linked)
@@ -206,7 +217,9 @@ module Sources
         file.flush
         PatchIndex::ArchiveReader.open(file.path) do |archive|
           archive.each do |entry|
-            yield JSON.parse(entry.read(RECORD_LIMIT), symbolize_names: true) if entry.regular? && entry.name.end_with?('.json')
+            next unless entry.regular? && entry.name.end_with?('.json')
+            record = JSON.parse(entry.read(RECORD_LIMIT), symbolize_names: true)
+            yield record if accepted_id?(export, record[:id])
           end
         end
       end
@@ -292,7 +305,7 @@ module Sources
 
     def map_advisory(osv)
       affected = osv[:affected] || []
-      packages = extract_packages(affected, PACKAGE_ECOSYSTEMS)
+      packages = extract_packages(affected, osv[:id])
       git_ranges = affected.flat_map { |entry| entry[:ranges] || [] }
         .select { |range| range[:type] == 'GIT' && range[:repo].present? }
       git_urls = git_ranges.pluck(:repo).uniq
@@ -366,11 +379,12 @@ module Sources
       nil
     end
 
-    def extract_packages(affected, ecosystems)
+    def extract_packages(affected, id)
       affected.each_with_object({}) do |entry, packages|
-        ecosystem = ecosystems[entry.dig(:package, :ecosystem)]
+        package_ecosystem = entry.dig(:package, :ecosystem)
+        ecosystem = PACKAGE_ECOSYSTEMS[package_ecosystem]
         name = entry.dig(:package, :name)
-        next unless ecosystem && name.present?
+        next unless ecosystem && name.present? && accepted_id?(package_ecosystem, id)
 
         versions = (entry[:ranges] || []).flat_map { |range| version_ranges(range) }
         listed = Array(entry[:versions]).select { |version| version.is_a?(String) && version.present? }

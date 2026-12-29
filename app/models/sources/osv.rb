@@ -79,17 +79,15 @@ module Sources
     def sync_export(export)
       index = modified_index(export)
       if index.empty?
-        Rails.logger.warn 'Skipping empty OSV GIT index' if export == 'GIT'
+        Rails.logger.warn "Skipping empty OSV #{export} index"
         return 0
       end
       since = source.metadata.dig('osv_synced', export)&.then { |time| Time.iso8601(time) }
-      reconciled = 0
-      complete = true
       if export == 'GIT'
         linked = source.advisories.where.not(affected_repository_urls: nil)
           .pluck(:uuid, :updated_at, Arel.sql('osv_cpe_repositories IS NULL'))
           .to_h { |uuid, updated_at, needs_backfill| [uuid, [updated_at, needs_backfill]] }
-        reconciled, complete = reconcile_missing_git_records(index, linked.keys)
+        reconciled, complete = reconcile_missing_records(export, index, linked.keys)
         # An entry can return to the index with a revision older than the checkpoint.
         pending = index.select do |modified, id|
           stored, needs_backfill = linked[advisory_uuid(id)]
@@ -97,6 +95,11 @@ module Sources
           stored.nil? || stored < revision || (needs_backfill && stored == revision)
         end
       else
+        ecosystem = EXPORTS.fetch(export).values.sole
+        active = source.advisories.not_withdrawn.ecosystem(ecosystem).pluck(:uuid)
+        reconciled, complete = reconcile_missing_records(export, index, active)
+        return 0 unless complete
+
         pending = since ? index.take_while { |modified, _| modified > since } : index
       end
       count = reconciled
@@ -140,6 +143,7 @@ module Sources
     def modified_index(export)
       @http.get("#{BASE_URL}/#{export}/modified_id.csv").each_line(chomp: true).reject(&:blank?).map do |line|
         modified, id = line.split(',', 2)
+        raise IOError, "Missing ID in OSV #{export} index" if id.blank?
         [Time.iso8601(modified), id]
       end
     end
@@ -148,20 +152,36 @@ module Sources
       JSON.parse(@http.get("#{BASE_URL}/#{export}/#{URI.encode_uri_component(id)}.json", limit: RECORD_LIMIT), symbolize_names: true)
     end
 
-    # Removing the last GIT range also removes the ID from this export's change index.
-    def reconcile_missing_git_records(index, linked)
+    def reconcile_missing_records(export, index, linked)
       present = index.map { |_, id| advisory_uuid(id) }
       missing = linked - present
       return [0, true] if missing.empty?
       if missing.size > [1, linked.size * 0.05].max
-        Rails.logger.warn "Skipping OSV GIT removals: #{missing.size} of #{linked.size} linked advisories missing from index"
+        Rails.logger.warn "Skipping OSV #{export} removals: #{missing.size} of #{linked.size} linked advisories missing from index"
         return [0, false]
       end
 
-      records = missing.lazy.filter_map { |uuid| fetch_missing_record(uuid) }
       candidates = source.advisories.where(uuid: missing)
-      # Unconfirmed IDs keep their links and are retried on the next index comparison.
-      [import_records(records, scope: candidates), true]
+      if export == 'GIT'
+        records = missing.lazy.filter_map { |uuid| fetch_missing_record(uuid) }
+        [import_records(records, scope: candidates), true]
+      else
+        [candidates.find_each.count { |advisory| confirm_withdrawal(advisory) }, true]
+      end
+    end
+
+    def confirm_withdrawal(advisory)
+      record = fetch_missing_record(advisory.uuid)
+      return unless record && record[:withdrawn].is_a?(String)
+
+      modified = Time.iso8601(record[:modified])
+      return unless modified.floor(6) > advisory.updated_at
+
+      withdraw(advisory, Time.iso8601(record[:withdrawn]), modified)
+      true
+    rescue ArgumentError => e
+      Rails.logger.warn "Invalid OSV withdrawal for #{advisory.uuid}: #{e.message}"
+      false
     end
 
     def fetch_missing_record(uuid)
@@ -174,7 +194,7 @@ module Sources
       end
       record
     rescue IOError, JSON::ParserError => e
-      Rails.logger.warn "Could not confirm OSV GIT change for #{id}: #{e.message}"
+      Rails.logger.warn "Could not confirm OSV change for #{id}: #{e.message}"
       nil
     end
 
@@ -261,9 +281,13 @@ module Sources
       modified = Time.iso8601(osv[:modified])
       return unless id && stored_at < modified.floor(6)
 
-      Advisory.find(id).update_from_import(withdrawn_at: osv[:withdrawn] || modified, updated_at: modified,
-        repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil)
+      withdraw(Advisory.find(id), osv[:withdrawn] || modified, modified)
       nil
+    end
+
+    def withdraw(advisory, withdrawn_at, modified)
+      advisory.update_from_import(withdrawn_at: withdrawn_at, updated_at: modified,
+        repository_url: nil, affected_repository_urls: nil, osv_cpe_repositories: nil)
     end
 
     def map_advisory(osv)

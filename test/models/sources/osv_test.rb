@@ -261,6 +261,54 @@ class OsvSourceTest < ActiveSupport::TestCase
     assert_not advisory.reload.withdrawn?
   end
 
+  test 'an unchanged package index retries missing IDs until OSV confirms withdrawal' do
+    entry = record('JLSEC-2026-1885', '2026-12-02T14:45:10Z', affected: [
+      affected('Julia', 'Example', [{ introduced: '0' }])
+    ])
+    other = entry.merge(id: 'JLSEC-other', modified: '2026-12-12T00:00:00Z')
+    publish('Julia', [entry, other])
+    @source.sync_advisories
+    advisory = @source.advisories.find_by!(uuid: entry[:id])
+    checkpoint = @source.reload.metadata
+    publish('Julia', [other])
+    withdrawn = { id: entry[:id], modified: '2026-12-11T19:15:02.287105302Z', withdrawn: '2026-12-05T21:12:00Z' }
+    canonical = stub_request(:get, "https://api.osv.dev/v1/vulns/#{entry[:id]}").to_return(
+      { status: 404 },
+      { body: withdrawn.except(:withdrawn).merge(affected: []).to_json },
+      { body: withdrawn.merge(id: other[:id]).to_json },
+      { body: withdrawn.merge(withdrawn: 'invalid').to_json },
+      { body: withdrawn.merge(modified: '2026-11-30T00:00:00Z').to_json },
+      { body: withdrawn.to_json }
+    )
+
+    5.times do
+      assert_equal 0, @source.sync_advisories
+      assert_nil advisory.reload.withdrawn_at
+    end
+    assert_equal 1, @source.sync_advisories
+    assert_equal Time.iso8601(withdrawn[:withdrawn]), advisory.reload.withdrawn_at
+    assert_equal Time.iso8601(withdrawn[:modified]).floor(6), advisory.updated_at
+    assert_equal 0, @source.sync_advisories
+    assert_requested canonical, times: 6
+    assert_equal checkpoint, @source.reload.metadata
+    assert_requested :get, "#{BASE}/Julia/all.zip", times: 1
+  end
+
+  test 'an empty or truncated package index cannot trigger withdrawals or advance the checkpoint' do
+    entries = 3.times.map { |i| @debian.merge(id: "DEBIAN-#{i}") }
+    publish('Debian', entries)
+    @osv.sync_advisories
+    checkpoint = @source.reload.metadata
+    publish('Debian', [])
+    @osv.sync_advisories
+    publish('Debian', [entries.first.merge(modified: '2026-12-10T00:00:00Z')])
+    @osv.sync_advisories
+
+    assert_equal 3, @source.advisories.not_withdrawn.ecosystem('debian').count
+    assert_equal checkpoint, @source.reload.metadata
+    assert_not_requested :get, %r{https://api\.osv\.dev/}
+  end
+
   test 'a large gap in the Git index leaves linked advisories intact' do
     records = 3.times.map do |i|
       record("GIT-#{i}", '2026-11-19T10:30:06Z', affected: [{ ranges: [{ type: 'GIT', repo: "https://gitlab.com/group/repo#{i}" }] }])

@@ -338,6 +338,12 @@ components:
     Affected:
       type: object
       properties:
+        database_specific:
+          type: object
+          properties:
+            informational:
+              type: string
+              description: "RustSec labels informational advisories as unmaintained, unsound or notice."
         package:
           type: object
           properties:

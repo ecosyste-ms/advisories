@@ -63,6 +63,46 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test "RustSec notices retain their label alongside GitHub aliases without a CVE" do
+    source = create(:source, kind: 'osv')
+    github = create(:advisory, source: @source, identifiers: ['GHSA-vfv3-9w6v-23jp'],
+      packages: [{ ecosystem: 'cargo', package_name: 'typemap', versions: [{ vulnerable_version_range: '>= 0' }] }])
+    entry = { id: 'RUSTSEC-2019-0039', aliases: github.identifiers, modified: '2026-11-01T00:00:00Z',
+      affected: [{ package: { ecosystem: 'crates.io', name: 'typemap' }, database_specific: { informational: 'unmaintained' },
+        ranges: [{ type: 'SEMVER', events: [{ introduced: '0.0.0-0' }] }] }] }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([entry]) }
+
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:cargo/typemap@0.3.3' }, as: :json
+    assert_response :success
+    results = response.parsed_body.index_by { |row| row.fetch('uuid') }
+    assert_equal 'unmaintained', results.fetch(entry[:id]).dig('packages', 0, 'informational')
+    assert_not results.fetch(github.uuid).fetch('packages').sole.key?('informational')
+  end
+
+  test "RustSec ranges filter OSV queries and shared CVEs deduplicate in package lookups" do
+    source = create(:source, kind: 'osv')
+    aliases = %w[CVE-2018-25023 GHSA-55m5-whcv-c49c GHSA-66p5-j55p-32r9]
+    create(:advisory, source: @source, identifiers: aliases.first(2),
+      packages: [{ ecosystem: 'cargo', package_name: 'smallvec', versions: [{ vulnerable_version_range: '< 0.6.13' }] }])
+    crate = { ecosystem: 'crates.io', name: 'smallvec' }
+    entry = { id: 'RUSTSEC-2018-0018', aliases: aliases, modified: '2026-11-01T00:00:00Z',
+      affected: [{ package: crate, database_specific: { informational: 'unsound' },
+        ranges: [{ type: 'SEMVER', events: [{ introduced: '0.0.0-0' }, { fixed: '0.6.13' }] }] }] }
+    Sidekiq::Testing.fake! { source.source_instance.import_records([entry]) }
+
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:cargo/smallvec@0.6.12' }, as: :json
+    assert_response :success
+    assert_includes response.parsed_body.sole.fetch('identifiers'), aliases.first
+
+    post osv_query_url, params: { package: crate, version: '0.6.12' }, as: :json
+    assert_response :success
+    rustsec = response.parsed_body.fetch('vulns').find { |row| row['id'] == entry[:id] }
+    assert_equal 'unsound', rustsec.dig('affected', 0, 'database_specific', 'informational')
+    post osv_query_url, params: { package: crate, version: '0.6.13' }, as: :json
+    assert_response :success
+    assert_not_includes response.parsed_body.fetch('vulns').pluck('id'), entry[:id]
+  end
+
   test "Go lookups retain the original module path and deduplicate overlapping GitHub advisories by CVE" do
     source = create(:source, kind: 'osv')
     old_path = 'github.com/mholt/caddy'

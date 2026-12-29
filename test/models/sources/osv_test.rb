@@ -97,6 +97,21 @@ class OsvSourceTest < ActiveSupport::TestCase
     end
   end
 
+  test 'the crates.io sync keeps RustSec notices and skips other advisory sources' do
+    crate = { package: { ecosystem: 'crates.io', name: 'libusb' },
+      ranges: [{ type: 'SEMVER', events: [{ introduced: '0.0.0-0' }, { fixed: '0.3.1-0' }] }],
+      database_specific: { informational: 'unmaintained' } }
+    entry = record('RUSTSEC-2016-0004', '2026-11-19T10:30:06Z', affected: [crate])
+    publish('crates.io', [entry, entry.merge(id: 'GHSA-example'), entry.merge(id: 'MAL-example')])
+    @source.sync_advisories
+
+    advisory = @source.advisories.ecosystem('cargo').sole
+    assert_equal entry[:id], advisory.uuid
+    assert_equal 'unmaintained', advisory.packages.sole['informational']
+    assert advisory.affects_version?('cargo', 'libusb', '0.3.0')
+    assert_not advisory.affects_version?('cargo', 'libusb', '0.3.1-rc.1')
+  end
+
   test 'the Maven export imports Gradle coordinates and skips GitHub mirrors' do
     entry = record('GRADLE-2019-0002', '2026-11-19T10:30:06Z', affected: [
       affected('Maven', 'org.gradle:gradle-core', [{ introduced: '0' }, { fixed: '5.6' }], versions: ['5.5.1'])

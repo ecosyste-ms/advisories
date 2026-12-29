@@ -476,6 +476,9 @@ components:
     PackageWithDetails:
       type: object
       properties:
+        informational:
+          type: string
+          description: "RustSec labels informational advisories as unmaintained, unsound or notice."
         ecosystem:
           type: string
         package_name:

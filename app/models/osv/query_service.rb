@@ -67,8 +67,10 @@ module Osv
       raise ArgumentError, "version must be a string" unless version.is_a?(String)
       return scope.affecting_version(ecosystem, name, version) if %w[go ghc].include?(ecosystem)
 
+      candidates = matches.where("jsonb_path_exists(packages, '$[*].osv_versions')")
+      candidates = candidates.or(matches.where("uuid LIKE 'RUSTSEC-%'")) if ecosystem == 'cargo'
       excluded = []
-      matches.where("jsonb_path_exists(packages, '$[*].osv_versions')").select(:id, :packages).find_each do |advisory|
+      candidates.select(:id, :packages).find_each do |advisory|
         excluded << advisory.id unless advisory.affects_version?(ecosystem, name, version, package_uuid: uuid)
       end
       matches.where.not(id: excluded)

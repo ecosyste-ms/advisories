@@ -6,7 +6,7 @@ namespace :packages do
 
   desc 'sync packages'
   task sync_packages: :environment do
-    Advisory.all.find_each(&:sync_packages)
+    Advisory.sync_all_packages
   end
 
   desc 'sync related packages for all advisories with a repository_url'

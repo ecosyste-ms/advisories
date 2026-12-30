@@ -154,7 +154,7 @@ class Package < ApplicationRecord
     Rails.logger.warn "Failed to ping #{ping_url}: #{e.message}"
   end
 
-  def sync
+  def sync(update_count: true)
     if registry.nil?
       Rails.logger.warn "[PackageSync] No registry for #{ecosystem}/#{name}"
       return
@@ -207,8 +207,7 @@ class Package < ApplicationRecord
       save
     end
 
-    # update advisory count
-    update_advisories_count
+    update_advisories_count if update_count
   end
 
   def advisory_statistics
@@ -281,9 +280,40 @@ class Package < ApplicationRecord
     cleaned.keys.sort_by { |original| rank[cleaned[original]] }
   end
 
-  def update_advisories_count
-    count = advisories.count
+  def update_advisories_count(count = advisories.count)
     update_column(:advisories_count, count) if advisories_count != count
+  end
+
+  def refresh_advisories(versions_changed:)
+    statistics = advisory_statistics
+    return update_advisories_count unless versions_changed || statistics
+
+    ids = versions_changed ? Arel.sql('array_agg(id)') : stale_advisory_ids_sql(statistics)
+    count, refresh_ids = advisories.pick(Arel.sql('count(*)'), ids)
+    update_advisories_count(count)
+    Array(refresh_ids).each do |id|
+      Advisory.transaction do
+        Advisory.lock.find_by(id: id)&.cache_affected_versions!
+      end
+    end
+  end
+
+  def stale_advisory_ids_sql(statistics)
+    kind, key = Package.identity_key(ecosystem, name)
+    entry_name = "entry->>'package_name'"
+    if kind == 'pypi'
+      entry_name = Package.fold_name_sql(entry_name)
+    elsif CASE_INSENSITIVE_ECOSYSTEMS.include?(kind)
+      entry_name = "lower(#{entry_name})"
+    end
+
+    Arel.sql(<<~SQL, kind, key, statistics.to_json)
+      array_agg(id) FILTER (WHERE EXISTS (
+        SELECT 1 FROM jsonb_array_elements(advisories.packages) AS entry
+        WHERE lower(entry->>'ecosystem') = ? AND #{entry_name} = ?
+          AND entry->'statistics' IS DISTINCT FROM ?::jsonb
+      ))
+    SQL
   end
 
   def purl

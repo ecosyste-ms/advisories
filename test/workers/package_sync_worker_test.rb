@@ -50,15 +50,49 @@ class PackageSyncWorkerTest < ActiveSupport::TestCase
         headers: { 'Content-Type' => 'application/json' })
       stub_request(:get, "#{package.packages_api_url}/version_numbers").to_return(status: 304)
 
-      PackageSyncWorker.new.perform('npm', 'widget')
+      assert_queries_match(/SELECT count\(\*\).*FROM "advisories"/im, count: 1) do
+        PackageSyncWorker.new.perform('npm', 'widget')
+      end
 
       assert_equal ['1.0.0'], package.reload.version_numbers
+      assert_equal 1, package.advisories_count
       assert_equal 20, advisory.reload.packages.sole.dig('statistics', 'downloads')
 
       advisory.update_column(:packages, [advisory.packages.sole.merge('statistics' => { 'downloads' => 10 })])
       PackageSyncWorker.new.perform('npm', 'widget')
       assert_equal 20, advisory.reload.packages.sole.dig('statistics', 'downloads')
       assert_requested :get, package.packages_api_url, times: 1
+    end
+  end
+
+  test "only stale entries for the matching package trigger an advisory reload" do
+    Sidekiq::Testing.fake! do
+      package = create(:package, ecosystem: 'pypi', name: 'zope.interface', last_synced_at: Time.current, downloads: 42)
+      entry = { 'ecosystem' => 'pypi', 'package_name' => 'Zope_Interface', 'versions' => [] }
+      current = entry.merge('statistics' => package.advisory_statistics)
+      other = entry.merge('package_name' => 'another')
+      fresh = create(:advisory, packages: [current, other])
+      stale = create(:advisory, packages: [current, entry.merge('package_name' => 'zope-interface')])
+
+      assert_queries_match(/SELECT "advisories"\.\* FROM "advisories".*FOR UPDATE/i, count: 1) do
+        PackageSyncWorker.new.perform('pypi', 'zope-interface')
+      end
+      assert_equal 2, package.reload.advisories_count
+      assert_equal 42, stale.reload.packages.last.dig('statistics', 'downloads')
+      refute fresh.reload.packages.last.key?('affected_versions')
+
+      assert_queries_match(/SELECT "advisories"\./i, count: 0) do
+        PackageSyncWorker.new.perform('pypi', 'zope.interface')
+      end
+    end
+  end
+
+  test "a differently cased Go module does not trigger a statistics refresh" do
+    create(:package, ecosystem: 'go', name: 'github.com/Owner/Widget', last_synced_at: Time.current)
+    create(:advisory, packages: [{ 'ecosystem' => 'go', 'package_name' => 'github.com/owner/widget', 'versions' => [] }])
+
+    assert_queries_match(/SELECT "advisories"\./i, count: 0) do
+      PackageSyncWorker.new.perform('go', 'github.com/Owner/Widget')
     end
   end
 

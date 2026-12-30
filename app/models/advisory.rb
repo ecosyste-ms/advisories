@@ -490,10 +490,25 @@ class Advisory < ApplicationRecord
       .update_all(name_match: false, repo_fork: nil, repo_package_count: nil)
   end
 
-  def sync_packages
+  def self.sync_all_packages
+    seen = Set.new
+    # Leave version lists and cached statistics in PostgreSQL.
+    identities = <<~SQL
+      (SELECT jsonb_agg(jsonb_build_object('ecosystem', entry->>'ecosystem', 'package_name', entry->>'package_name'))
+       FROM jsonb_array_elements(advisories.packages) AS entry) AS packages
+    SQL
+    select(:id, :repository_url, Arel.sql(identities)).where("jsonb_array_length(packages) > 0").find_each do |advisory|
+      advisory.sync_packages(seen)
+    end
+  end
+
+  def sync_packages(seen = Set.new)
     RelatedPackagesSyncWorker.perform_async(id) if repository_url.present? && packages.any?
     packages.each do |package|
-      PackageSyncWorker.perform_async(package['ecosystem'], package['package_name'])
+      ecosystem, name = package.values_at('ecosystem', 'package_name')
+      next if ecosystem.blank? || name.blank?
+
+      PackageSyncWorker.perform_async(ecosystem, name) if seen.add?(Package.identity_key(ecosystem, name))
     end
   end
 

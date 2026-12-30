@@ -7,7 +7,7 @@ GIT
 
 GIT
   remote: https://github.com/andrew/vers.git
-  revision: c801bbd7c969f0c9d6ea38e5a2e04114a7c2e20e
+  revision: 54eb60a1253ba1ce5ccb25cfc4f90f67ba738918
   branch: main
   specs:
     vers (2.1.0)

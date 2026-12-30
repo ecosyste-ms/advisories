@@ -3,7 +3,7 @@ module VersionNormalization
 
   # Ubuntu versions follow Debian ordering, and opam orders versions with the same algorithm.
   SCHEMES = { 'debian' => 'deb', 'ubuntu' => 'deb', 'opam' => 'deb', 'julia' => 'pub', 'hackage' => 'deb',
-              'cran' => 'intdot', 'alpine' => 'apk', 'gentoo' => 'gentoo' }.freeze
+              'cran' => 'intdot', 'alpine' => 'apk', 'gentoo' => 'gentoo', 'freebsd' => 'freebsd' }.freeze
 
   def version_scheme(ecosystem)
     SCHEMES[ecosystem&.downcase] || ecosystem&.downcase
@@ -11,7 +11,6 @@ module VersionNormalization
 
   def build_version_map(versions, ecosystem = nil)
     scheme = version_scheme(ecosystem)
-    return {} if scheme == 'freebsd'
     versions.filter_map do |original|
       number = ecosystem.to_s.casecmp?('cran') ? original.to_s.tr('-', '.') : original
       cleaned = scheme ? Vers.clean(number, scheme) : Vers.clean(number)
@@ -21,7 +20,7 @@ module VersionNormalization
 
   def version_satisfies_range?(version, range, ecosystem)
     scheme = version_scheme(ecosystem)
-    return false if !scheme || scheme == 'freebsd'
+    return false unless scheme
     if scheme == 'gentoo'
       return false unless Vers.valid?(version, scheme)
       return range.split('||').any? do |interval|

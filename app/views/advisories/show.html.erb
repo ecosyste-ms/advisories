@@ -119,9 +119,7 @@
             <% end %>
             
 
-            <% if package['ecosystem'] == 'freebsd' %>
-              <p>FreeBSD versions have not been evaluated against these ranges.</p>
-            <% elsif package_record && package_record.last_synced_at %>
+            <% if package_record && package_record.last_synced_at %>
               <h3 class="h4 mt-4">Affected Version Ranges</h3> 
               <h4 class="small">All affected versions</h4>
               <% affected, unaffected = package_record.partition_versions(@advisory.affected_range_for(package), package['osv_versions']) %>

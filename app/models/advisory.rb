@@ -228,9 +228,7 @@ class Advisory < ApplicationRecord
     unless ecosystem.is_a?(String) && ecosystem.present? && package_name.is_a?(String) && package_name.present?
       raise InvalidVersionFilter, 'ecosystem and package_name are required when filtering by version'
     end
-    # Distribution versions can carry an epoch and a tilde.
-    pattern = SCHEMES.key?(ecosystem.downcase) ? /\A\d[0-9A-Za-z.+_!:~-]*\z/ : /\Av?\d[0-9A-Za-z.+_!-]*\z/
-    unless version.is_a?(String) && version.length <= Vers::Version::MAX_LENGTH && version.match?(pattern)
+    unless valid_version_filter?(ecosystem, version)
       raise InvalidVersionFilter, 'version must be a single version number'
     end
 
@@ -241,6 +239,16 @@ class Advisory < ApplicationRecord
     where(id: matching_ids)
   end
 
+  def self.valid_version_filter?(ecosystem, version)
+    return false unless version.is_a?(String) && version.length <= Vers::Version::MAX_LENGTH
+    if ecosystem.casecmp?('freebsd')
+      return version == version.strip && !version.include?('*') && Vers.valid?(version, 'freebsd')
+    end
+
+    pattern = SCHEMES.key?(ecosystem.downcase) ? /\A\d[0-9A-Za-z.+_!:~-]*\z/ : /\Av?\d[0-9A-Za-z.+_!-]*\z/
+    version.match?(pattern)
+  end
+
   def affects_version?(ecosystem, package_name, version, package_uuid: nil)
     packages.any? do |package|
       next false if package_uuid && package['uuid'] != package_uuid
@@ -249,9 +257,10 @@ class Advisory < ApplicationRecord
 
       next true if package['osv_versions']&.include?(version)
 
+      candidate = ecosystem.casecmp?('freebsd') ? version : version.delete_prefix('v')
       Array(package['versions']).any? do |entry|
         range = entry['vulnerable_version_range']
-        range.present? && version_satisfies_range?(version.sub(/\Av/, ''), range, ecosystem)
+        range.present? && version_satisfies_range?(candidate, range, ecosystem)
       end
     end
   end

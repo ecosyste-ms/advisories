@@ -5,7 +5,8 @@ require 'zlib'
 class DistributionAdvisoriesTest < ActionDispatch::IntegrationTest
   test 'VuXML package links preserve epochs, skip base system entries and handle cancellations' do
     create(:registry, name: 'freebsd-14-amd64', ecosystem: 'freebsd')
-    create(:package, ecosystem: 'freebsd', name: 'firefox', last_synced_at: Time.current, version_numbers: ['1.0_1,2'])
+    create(:package, ecosystem: 'freebsd', name: 'firefox', last_synced_at: Time.current,
+      version_numbers: %w[1.1,2 1.0_2,2 1.0_1,2 2.0,1])
     source = create(:source, kind: 'freebsd')
     xml = <<~XML
       <vuxml xmlns="http://www.vuxml.org/apps/vuxml-1">
@@ -36,12 +37,20 @@ class DistributionAdvisoriesTest < ActionDispatch::IntegrationTest
       get advisory_path(advisory)
       assert_response :success
       assert_select 'a[href="https://packages.ecosyste.ms/registries/freebsd-14-amd64/packages/firefox"]'
-      get api_v1_advisories_path, params: { ecosystem: 'freebsd', package_name: 'firefox' }, as: :json
+      assert_select 'h4', text: 'All affected versions'
+      assert_select 'p', text: '1.0_1,2, 1.1,2'
+      filters = { ecosystem: 'freebsd', package_name: 'firefox' }
+      get api_v1_advisories_path, params: filters.merge(version: '1.0_1,2'), as: :json
       assert_response :success
       package = response.parsed_body.sole.fetch('packages').first
       assert_equal '>= 1.0,2, < 1.0_2,2', package['versions'].first['vulnerable_version_range']
-      assert_empty package.fetch('affected_versions')
-      assert_empty package.fetch('unaffected_versions')
+      assert_equal %w[1.0_1,2 1.1,2], package.fetch('affected_versions')
+      assert_equal %w[2.0,1 1.0_2,2], package.fetch('unaffected_versions')
+      get api_v1_advisories_path, params: filters.merge(version: '1.0_2,2'), as: :json
+      assert_response :success
+      assert_empty response.parsed_body
+      get api_v1_advisories_path, params: filters.merge(version: '1.0_1,bad'), as: :json
+      assert_response :bad_request
       exported = Osv::VulnerabilityTransformer.new(advisory).transform[:affected].first
       assert_equal [{ introduced: '1.0,2' }, { fixed: '1.0_2,2' }], exported[:ranges].sole[:events]
       assert_equal ['1.1,2'], exported[:versions]

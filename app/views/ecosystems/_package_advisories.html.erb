@@ -1,3 +1,6 @@
+<% if @potential_tab %>
+  <p>These advisories cover related packages. Check the advisory and your dependencies to see whether they affect <strong><%= @package_name %></strong>.</p>
+<% end %>
 <div class="listing-controls p-3 mb-5 rounded">
   <div class="row">
     <div class="col-8">
@@ -15,7 +18,7 @@
         <% end %>
         in <strong><%= @ecosystem %></strong>
         <% if params.slice(:repository_url, :severity, :version).values.any?(&:present?) %>
-          <%= link_to 'Clear Filters', ecosystem_package_path(@ecosystem, @package_name), class: 'btn btn-link btn-clear p-0' %>
+          <%= link_to 'Clear Filters', ecosystem_package_path(@ecosystem, @package_name, tab: ('potential' if @potential_tab)), class: 'btn btn-link btn-clear p-0' %>
         <% end %>
       </p>
     </div>
@@ -25,14 +28,19 @@
     </div>
   </div>
 </div>
-<% if @pagy.count.zero? %>
-  <p><%= params[:version].present? ? 'No advisories with a matching affected version range were found.' : 'No advisories found.' %></p>
+<% if @advisories.empty? %>
+  <% if params[:version].present? %>
+    <p>No advisories with a matching affected version range were found.</p>
+  <% elsif @potential_tab %>
+    <p>No potential advisories found.</p>
+  <% else %>
+    <p>No direct advisories found. <%= link_to 'Check potential advisories', potential_path %></p>
+  <% end %>
 <% end %>
 <% @advisories.each do |advisory| %>
   <% related = @related_packages_by_advisory&.dig(advisory.id) %>
-  <% is_potential = related && !@direct_advisory_ids.include?(advisory.id) %>
   <div class="position-relative">
-    <%= render 'ecosystems/related_badge', related_packages: [related] if is_potential %>
+    <%= render 'ecosystems/related_badge', related_packages: [related] if related %>
     <%= render advisory %>
   </div>
 <% end %>

@@ -130,7 +130,7 @@ class PackageVersionFilterTest < ActionDispatch::IntegrationTest
   test "package page filters advisories and preserves filter controls" do
     get ecosystem_package_url('npm', 'widget'), params: { version: '1.5.0', severity: 'high', sort: 'published_at', page: 2, per_page: 1 }
     assert_response :success
-    assert_equal 1, assigns(:pagy).count
+    assert_equal [@affected.id], assigns(:advisories).map(&:id)
     assert_select 'form input[name=version][value="1.5.0"]'
     assert_select 'form input[name=severity][value=high]'
     assert_select 'form input[name=sort][value=published_at]'
@@ -158,7 +158,9 @@ class PackageVersionFilterTest < ActionDispatch::IntegrationTest
 
     get ecosystem_package_url('npm', 'widget')
     assert_response :success
-    assert_includes assigns(:advisories).map(&:id), related.id
+    refute_includes assigns(:advisories).map(&:id), related.id
+    get ecosystem_package_url('npm', 'widget', tab: 'potential')
+    assert_equal [related.id], assigns(:advisories).map(&:id)
   end
 
   test "package page explains empty matches and rejects invalid versions" do

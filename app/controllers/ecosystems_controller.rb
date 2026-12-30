@@ -157,43 +157,39 @@ class EcosystemsController < ApplicationController
   end
 
   def load_package_advisories
-    package_matches = Package.for_identities([[@ecosystem, @package_name]])
-
-    direct_scope = Advisory.not_withdrawn.for_package(@ecosystem, @package_name)
-
+    feed = request.format.atom?
+    @potential_tab = !feed && params[:tab] == 'potential' && params[:version].blank?
+    scope = Advisory.not_withdrawn
     if params[:version].present?
-      scope = direct_scope.affecting_version(@ecosystem, @package_name, params[:version])
-      @direct_advisory_ids = scope.pluck(:id).to_set
-    elsif @package
-      related_ids = RelatedPackage.where(package_id: package_matches.select(:id)).pluck(:advisory_id)
-      @direct_advisory_ids = direct_scope.pluck(:id).to_set
-      scope = Advisory.not_withdrawn.where(id: @direct_advisory_ids + related_ids)
+      scope = scope.affecting_version(@ecosystem, @package_name, params[:version])
+    elsif feed
+      scope = scope.affecting_package(@ecosystem, @package_name)
+    elsif @potential_tab
+      packages = Package.for_identities([[@ecosystem, @package_name]])
+      related = RelatedPackage.where(package_id: packages.select(:id))
+      scope = scope.where(id: related.select(:advisory_id))
+        .where.not(id: Advisory.for_package(@ecosystem, @package_name).select(:id))
     else
-      @direct_advisory_ids = Set.new
-      scope = direct_scope
+      scope = scope.for_package(@ecosystem, @package_name)
     end
 
-    feed = request.format.atom?
-    @severities = scope.where.not(severity: nil).group(:severity).count.to_a.sort_by{|a| a[1]}.reverse unless feed
-    scope = scope.severity(params[:severity]) if params[:severity].present?
-
-    unless feed
-      cache_key = scope_cache_key("ecosystem_#{@ecosystem}_package_#{@package_name}_repository_urls", scope)
-      @repository_urls = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-        scope.group(:repository_url).count.to_a.sort_by{|a| a[1]}.reverse
-      end
+    if params[:severity].present?
+      scope = feed ? scope.severity(params[:severity]) : scope.where('lower(severity) = ?', params[:severity].to_s.downcase)
     end
     scope = scope.repository_url(params[:repository_url]) if params[:repository_url].present?
-
     scope = scope.created_after(params[:created_after]) if params[:created_after].present?
     scope = scope.updated_after(params[:updated_after]) if params[:updated_after].present?
 
-    scope = scope.sorted_for_listing(params[:sort], params[:order])
+    if feed
+      @pagy, @advisories = pagy(scope.sorted_for_listing(params[:sort], params[:order]).includes(:source))
+      return
+    end
 
-    @pagy, @advisories = pagy(scope.includes(:source))
-
-    if @package && !feed
-      @related_packages_by_advisory = RelatedPackage.where(package_id: package_matches.select(:id)).order(:id).index_by(&:advisory_id)
+    @page = PackageAdvisoryPage.new(scope.preload(:source), ecosystem: @ecosystem, name: @package_name,
+      sort: params[:sort], order: params[:order], before: params[:before], after: params[:after])
+    @advisories = @page.records
+    if @potential_tab
+      @related_packages_by_advisory = related.where(advisory_id: @advisories.map(&:id)).order(:id).index_by(&:advisory_id)
     end
   end
 end

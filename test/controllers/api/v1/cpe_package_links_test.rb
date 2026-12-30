@@ -46,6 +46,9 @@ class Api::V1::CpePackageLinksTest < ActionDispatch::IntegrationTest
     assert_requested @metadata, times: 2
     get ecosystem_package_path('cargo', 'quiche')
     assert_response :success
+    assert_select "a[href=?]", advisory_path(advisory), count: 0
+    get css_select('a.nav-link[href*="tab=potential"]').sole["href"]
+    assert_response :success
     assert_select "a[href=?]", advisory_path(advisory)
     get lookup_api_v1_advisories_url, params: { purl: 'pkg:cargo/quiche' }, as: :json
     assert_equal [ID], response.parsed_body.pluck('uuid')

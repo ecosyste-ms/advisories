@@ -24,7 +24,9 @@ class PackageCasingTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_equal @package.id, assigns(:package).id
       assert_select 'p', text: 'Shared package metadata'
-      assert_includes assigns(:advisories).pluck(:id), related.id
+      assert_equal [@advisory.id], assigns(:advisories).pluck(:id)
+      get ecosystem_package_url('npm', name, tab: 'potential')
+      assert_equal [related.id], assigns(:advisories).pluck(:id)
     end
   end
 

@@ -10,7 +10,9 @@ module ApplicationHelper
   )
 
   def advisory_listing_url(format: nil)
-    url_for(request.path_parameters.merge(format: format, only_path: false, params: request.query_parameters.except('format', 'page')))
+    filters = request.query_parameters.except('format', 'page')
+    filters = filters.except('before', 'after', 'tab') if action_name == 'package'
+    url_for(request.path_parameters.merge(format: format, only_path: false, params: filters))
   end
 
   def advisory_feed_title

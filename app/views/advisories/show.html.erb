@@ -67,6 +67,9 @@
           </td>
           <td>
             <%= package['versions'].pluck('vulnerable_version_range').presence&.join(', ') || Array(package['osv_versions']).join(', ') %>
+            <% if package['versions'].any? { |entry| entry['arch'] } %>
+              <small>Architectures: <%= package['versions'].pluck('arch').compact.uniq.join(', ') %></small>
+            <% end %>
           </td>
           <td>
             <% if package['versions'].map{|v| v['first_patched_version']}.any? %>
@@ -116,7 +119,9 @@
             <% end %>
             
 
-            <% if package_record && package_record.last_synced_at %>
+            <% if package['ecosystem'] == 'freebsd' %>
+              <p>FreeBSD versions have not been evaluated against these ranges.</p>
+            <% elsif package_record && package_record.last_synced_at %>
               <h3 class="h4 mt-4">Affected Version Ranges</h3> 
               <h4 class="small">All affected versions</h4>
               <% affected, unaffected = package_record.partition_versions(@advisory.affected_range_for(package), package['osv_versions']) %>
@@ -347,6 +352,11 @@
         <% end %>
         <h2>Source</h2>
         <p><%= @advisory.source %></p>
+        <% if @advisory.source_kind == 'freebsd' %>
+          <p><%= link_to 'VuXML copyright and licence', '/vuxml-license.txt' %></p>
+        <% elsif @advisory.source_kind == 'gentoo' %>
+          <p>Adapted from Gentoo under <%= link_to 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/' %>.</p>
+        <% end %>
         <% if @advisory.related_advisories.any? %>
         <h3>Also available from</h3>
         <ul class="list-unstyled">

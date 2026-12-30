@@ -35,6 +35,25 @@ class PackageAdvisoryPagesTest < ActionDispatch::IntegrationTest
     assert_equal first, visible_ids
   end
 
+  test "a sparse week expands to a month and returning to the first page loads it once" do
+    insert_advisories([14.days.ago] * 100 + [2.days.ago] + [1.day.ago] * 100)
+    get @path
+    first = visible_ids
+    loads = /SELECT "advisories"\.\* FROM "advisories"/
+
+    assert_queries_match(loads, count: 2) do
+      get css_select('a[rel=next]').sole["href"]
+    end
+    assert_equal (1..100).to_a.reverse.map { |i| "kernel-#{i}" }, visible_ids
+    assert_select 'a[rel=next]', count: 1
+
+    assert_queries_match(loads, count: 1) do
+      get css_select('a[rel=prev]').sole["href"]
+    end
+    assert_equal first, visible_ids
+    assert_select 'a[rel=prev]', count: 0
+  end
+
   test "undated results and ascending scores have stable cursors" do
     insert_advisories([nil] * 101)
     get @path

@@ -40,16 +40,20 @@ class PackageAdvisoryPage
   end
 
   def windowed_rows(scope, anchor)
-    window = if anchor.nil?
-      (7.days.ago..)
-    elsif @backwards
-      anchor..(anchor + 30.days)
-    else
-      (anchor - 30.days)..anchor
+    now = Time.current
+    [7.days, 30.days].each do |span|
+      if @backwards
+        # Once we reach today, leave the upper bound open to include future dates.
+        return scope.where(published_at: anchor..).to_a if anchor + span >= now
+
+        window = anchor..(anchor + span)
+      else
+        window = ((anchor || now) - span)..anchor
+      end
+      rows = scope.where(published_at: window).to_a
+      return rows if rows.size > SIZE
     end
-    rows = scope.where(published_at: window).to_a
-    # A sparse window cannot establish whether another page exists.
-    rows.size > SIZE ? rows : scope.to_a
+    scope.to_a
   end
 
   def boundary(value, id)

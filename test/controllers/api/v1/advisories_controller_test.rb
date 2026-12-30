@@ -17,6 +17,23 @@ class Api::V1::AdvisoriesControllerTest < ActionDispatch::IntegrationTest
     )
   end
 
+  test "bulk results keep package URLs scoped to the distribution and ranges scoped to the advisory" do
+    package = { "ecosystem" => "ubuntu", "package_name" => "openssl", "versions" => [] }
+    first = create(:advisory, source: @source, packages: [package, package.merge("ecosystem" => "debian")])
+    ranges = [{ "vulnerable_version_range" => "< 1:3.0" }]
+    second = create(:advisory, source: @source, packages: [package.merge("versions" => ranges)])
+
+    get api_v1_advisories_url, params: { ecosystem: "ubuntu", per_page: 1000 }, as: :json
+    assert_response :success
+    results = response.parsed_body.index_by { |row| row.fetch("uuid") }
+    packages = results.fetch(first.uuid).fetch("packages")
+    assert_equal %w[pkg:deb/ubuntu/openssl pkg:deb/debian/openssl], packages.pluck("purl")
+    assert_empty packages.first.fetch("versions")
+    other = results.fetch(second.uuid).fetch("packages").first
+    assert_equal "pkg:deb/ubuntu/openssl", other.fetch("purl")
+    assert_equal ranges, other.fetch("versions")
+  end
+
   test "should filter a distribution package by a version with an epoch and a tilde, using Debian ordering" do
     ubuntu = create(:advisory, source: @source, packages: [{ "ecosystem" => "ubuntu", "package_name" => "openssl",
       "versions" => [{ "vulnerable_version_range" => "< 1:3.0" }] }])

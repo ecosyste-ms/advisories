@@ -19,4 +19,5 @@ test:
 production:
   <<: *default
   database: advisories_production
+  idle_timeout: 60
   url: <%= ENV['DATABASE_URL'] %>

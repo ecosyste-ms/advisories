@@ -6,6 +6,21 @@ class RelatedPackage < ApplicationRecord
 
   MATCH_KINDS = %w[repo_fork likely_fork repackage cpe unknown].freeze
 
+  def self.upsert_repository_links(rows)
+    return if rows.empty?
+
+    update = Arel.sql(<<~SQL)
+      name_match = EXCLUDED.name_match, repo_fork = EXCLUDED.repo_fork,
+      match_kind = EXCLUDED.match_kind, repo_package_count = EXCLUDED.repo_package_count,
+      updated_at = EXCLUDED.updated_at
+      WHERE (related_packages.name_match, related_packages.repo_fork,
+             related_packages.match_kind, related_packages.repo_package_count)
+        IS DISTINCT FROM
+            (EXCLUDED.name_match, EXCLUDED.repo_fork, EXCLUDED.match_kind, EXCLUDED.repo_package_count)
+    SQL
+    upsert_all(rows, unique_by: [:advisory_id, :package_id], on_duplicate: update, returning: false)
+  end
+
   scope :name_matched, -> { where(name_match: true) }
   scope :forked, -> { where(repo_fork: true) }
   scope :not_monorepo, -> { where("repo_package_count < ?", 20) }

@@ -421,10 +421,10 @@ class Advisory < ApplicationRecord
     end
   end
 
-  def sync_related_packages
+  def sync_related_packages(listing: nil, package_ids: {})
     return if repository_url.blank?
     lookup_url = repository_url
-    api_packages = repository_package_listing
+    api_packages = listing || repository_package_listing
 
     existing_pairs = packages.map { |p| [p['ecosystem'].downcase, p['package_name'].downcase.sub(%r{/v\d+\z}, '')] }.to_set
     advisory_package_names = packages.map { |p| p['package_name'] }
@@ -432,24 +432,27 @@ class Advisory < ApplicationRecord
     repo_package_count = api_packages.size
 
     # Filter to only new/related packages (not already in advisory)
-    filtered_api_packages = api_packages.filter_map do |api_pkg|
+    filtered_api_packages = {}
+    api_packages.each do |api_pkg|
       ecosystem = api_pkg['ecosystem']&.downcase
       name = api_pkg['name']
       next if ecosystem.blank? || name.blank?
       next if existing_pairs.include?([ecosystem, name.downcase.sub(%r{/v\d+\z}, '')])
-      api_pkg
-    end.uniq { |p| Package.identity_key(p['ecosystem'], p['name']) }
+      filtered_api_packages[Package.identity_key(ecosystem, name)] ||= api_pkg
+    end
 
-    package_keys = filtered_api_packages.map { |p| [p['ecosystem'].downcase, p['name']] }
-    existing_packages = Package.find_or_create_all_by_identity(package_keys)
+    missing = filtered_api_packages.keys.reject { |key| package_ids.key?(key) }
+    if missing.any?
+      package_ids.merge!(Package.find_or_create_all_by_identity(missing).transform_values(&:id))
+    end
 
     # Build related package records in bulk
     now = Time.current
-    related_records = filtered_api_packages.filter_map do |api_pkg|
+    related_records = filtered_api_packages.filter_map do |key, api_pkg|
       ecosystem = api_pkg['ecosystem'].downcase
       name = api_pkg['name']
-      pkg = existing_packages[Package.identity_key(ecosystem, name)]
-      next unless pkg
+      package_id = package_ids[key]
+      next unless package_id
 
       name_match = RelatedPackage.compute_name_match(name, advisory_package_names, package_ecosystem: ecosystem)
       is_fork = api_pkg['fork'] == true
@@ -460,7 +463,7 @@ class Advisory < ApplicationRecord
 
       {
         advisory_id: id,
-        package_id: pkg.id,
+        package_id: package_id,
         name_match: name_match,
         repo_fork: is_fork,
         match_kind: match_kind,
@@ -475,10 +478,7 @@ class Advisory < ApplicationRecord
 
       cpe_ids = related_packages.where(match_kind: 'cpe').pluck(:package_id).to_set
       related_records.each { |row| row[:match_kind] = 'cpe' if cpe_ids.include?(row[:package_id]) }
-      if related_records.any?
-        RelatedPackage.upsert_all(related_records, unique_by: [:advisory_id, :package_id],
-          update_only: [:name_match, :repo_fork, :match_kind, :repo_package_count])
-      end
+      RelatedPackage.upsert_repository_links(related_records)
       remove_stale_repository_packages(related_records.pluck(:package_id))
     end
   end
@@ -490,20 +490,31 @@ class Advisory < ApplicationRecord
       .update_all(name_match: false, repo_fork: nil, repo_package_count: nil)
   end
 
-  def self.sync_all_packages
-    seen = Set.new
+  def self.with_package_identities
     # Leave version lists and cached statistics in PostgreSQL.
     identities = <<~SQL
       (SELECT jsonb_agg(jsonb_build_object('ecosystem', entry->>'ecosystem', 'package_name', entry->>'package_name'))
        FROM jsonb_array_elements(advisories.packages) AS entry) AS packages
     SQL
-    select(:id, :repository_url, Arel.sql(identities)).where("jsonb_array_length(packages) > 0").find_each do |advisory|
-      advisory.sync_packages(seen)
+    select(:id, :repository_url, Arel.sql(identities)).where("jsonb_array_length(packages) > 0")
+  end
+
+  def self.sync_all_packages
+    seen = Set.new
+    repositories = Set.new
+    with_package_identities.find_each do |advisory|
+      advisory.sync_packages(seen, repositories: repositories)
     end
   end
 
-  def sync_packages(seen = Set.new)
-    RelatedPackagesSyncWorker.perform_async(id) if repository_url.present? && packages.any?
+  def sync_packages(seen = Set.new, repositories: nil)
+    if repository_url.present? && packages.any?
+      if repositories
+        RepositoryPackagesSyncWorker.perform_async(repository_url) if repositories.add?(repository_url)
+      else
+        RelatedPackagesSyncWorker.perform_async(id)
+      end
+    end
     packages.each do |package|
       ecosystem, name = package.values_at('ecosystem', 'package_name')
       next if ecosystem.blank? || name.blank?

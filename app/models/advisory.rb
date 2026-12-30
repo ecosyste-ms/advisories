@@ -28,13 +28,19 @@ class Advisory < ApplicationRecord
   scope :for_package, ->(ecosystem, package_name) {
     ecosystem = ecosystem.downcase
     name = ecosystem == 'pypi' ? Package.fold_name_sql('%s') : 'lower(%s)'
-    ecosystem(ecosystem)
+    matches = ecosystem(ecosystem)
       .where("#{FOLDED_PACKAGE_NAMES} @> #{Package.fold_name_sql('jsonb_build_array(?::text)::text')}::jsonb", package_name)
       .where(
         "EXISTS (SELECT 1 FROM jsonb_array_elements(packages) AS p " \
         "WHERE p->>'ecosystem' = ? AND #{name % "p->>'package_name'"} = #{name % '?'})",
         ecosystem, package_name
       )
+
+    # Kernel advisories list many variants. Try containment before expanding the array.
+    next matches unless %w[ubuntu debian].include?(ecosystem) && package_name.to_s.match?(/\Alinux(?:-|\z)/i)
+
+    exact = [{ ecosystem: ecosystem, package_name: package_name.to_s.downcase }]
+    where("packages @> ?::jsonb", exact.to_json).or(matches)
   }
   # Advisories that list a package in the ecosystem, plus advisories linked to
   # one of the ecosystem's packages through a shared source repository.

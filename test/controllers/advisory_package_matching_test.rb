@@ -36,6 +36,26 @@ class AdvisoryPackageMatchingTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body
   end
 
+  test "Ubuntu lookups combine exact and mixed-case names without crossing package boundaries" do
+    package = { "ecosystem" => "ubuntu", "package_name" => "linux-oem-6.11", "versions" => [] }
+    exact = create(:advisory, packages: [package])
+    mixed = create(:advisory, packages: [package.merge("package_name" => "Linux-OEM-6.11")])
+    create(:advisory, packages: [
+      package.merge("package_name" => "linux-oem-6-11"),
+      package.merge("ecosystem" => "debian")
+    ])
+
+    get api_v1_advisories_url, params: { ecosystem: "Ubuntu", package_name: "LINUX-OEM-6.11" }, as: :json
+    assert_response :success
+    assert_equal "2", response.headers["total-count"]
+    assert_equal [exact.uuid, mixed.uuid].sort, response.parsed_body.pluck("uuid").sort
+
+    get ecosystem_package_url("ubuntu", "linux-oem-6.11")
+    assert_response :success
+    assert_select ".listing__title .listing__meta", count: 2
+    [exact, mixed].each { |record| assert_select ".listing__meta", text: record.uuid }
+  end
+
   test "PyPI names match across dots, hyphens, underscores and case" do
     Package.insert_all!([{ ecosystem: "pypi", name: "plone.restapi", created_at: Time.current, updated_at: Time.current }])
     record = Package.find_by!(name: "plone.restapi")

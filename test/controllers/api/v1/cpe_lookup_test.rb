@@ -62,6 +62,21 @@ class Api::V1::CpeLookupTest < ActionDispatch::IntegrationTest
     assert_nil CpeMapping.find_by(product_cpe: PRODUCT)
   end
 
+  test 'lookup coverage distinguishes a mapped product from an unknown product' do
+    product = 'cpe:2.3:a:example:mapped'
+    CpeMapping.create!(product_cpe: product, purls: ['pkg:npm/mapped'])
+
+    lookup("#{product}:1.0:*:*:*:*:node.js:*:*")
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'evaluated', response.headers['X-Lookup-Coverage']
+
+    lookup('cpe:2.3:a:example:unknown:1.0:*:*:*:*:node.js:*:*')
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'none', response.headers['X-Lookup-Coverage']
+  end
+
   test 'a repository mapping matches the canonical casing stored on the advisory' do
     product = 'cpe:2.3:a:openapi-generator:openapi_generator'
     cpe = "#{product}:*:*:*:*:*:*:*:*"

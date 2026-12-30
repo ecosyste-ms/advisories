@@ -45,6 +45,20 @@ class Api::V1::CondaPypiLookupTest < ActionDispatch::IntegrationTest
     assert_empty lookup(purl)
   end
 
+  test 'lookup coverage distinguishes a mapped Conda release from an unknown one' do
+    CondaPypiMapping.create!(channel: 'pytorch', name: 'pytorch', version: '1.10.0', pypi_name: 'torch', pypi_version: '2.1')
+
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:conda/pytorch@1.10.0?channel=pytorch' }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'evaluated', response.headers['X-Lookup-Coverage']
+
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:conda/unknown@1.0?channel=pytorch' }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'none', response.headers['X-Lookup-Coverage']
+  end
+
   test 'release mappings collapse repeated builds and retain build differences' do
     second = @row.merge(conda_filename: 'pytorch-1.10.0-cpu_2.conda')
     unrelated = @row.merge(conda_filename: 'pytorch-1.10.0-cpu_3.conda', pypi_name: 'other')

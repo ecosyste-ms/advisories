@@ -27,6 +27,12 @@ class JuliaOsvImportTest < ActionDispatch::IntegrationTest
     get lookup_api_v1_advisories_path, params: { purl: 'pkg:julia/Gettext_jll@0.20.1%2B1?uuid=78b55507-aeef-58d4-861c-77aaff3498b1' }
     assert_response :success
     assert_empty response.parsed_body
+    assert_equal 'evaluated', response.headers['X-Lookup-Coverage']
+
+    get lookup_api_v1_advisories_path, params: { purl: 'pkg:julia/gettext_jll@0.20.1%2B1?uuid=78b55507-aeef-58d4-861c-77aaff3498b1' }
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'evaluated', response.headers['X-Lookup-Coverage']
 
     get lookup_api_v1_advisories_path, params: { purl: 'pkg:julia/Gettext_jll@0.20.1%2B10?uuid=78b55507-aeef-58d4-861c-77aaff3498b1' }
     assert_response :success
@@ -35,9 +41,21 @@ class JuliaOsvImportTest < ActionDispatch::IntegrationTest
     get lookup_api_v1_advisories_path, params: { purl: package[:purl] }
     assert_response :success
     assert_equal [record[:id]], response.parsed_body.pluck('uuid')
+    assert_equal 'evaluated', response.headers['X-Lookup-Coverage']
+
+    get lookup_api_v1_advisories_path, params: { purl: 'pkg:julia/gettext_jll?uuid=78b55507-aeef-58d4-861c-77aaff3498b1' }
+    assert_response :success
+    assert_equal [record[:id]], response.parsed_body.pluck('uuid')
+    assert_equal 'evaluated', response.headers['X-Lookup-Coverage']
+
+    get lookup_api_v1_advisories_path, params: { purl: 'pkg:julia/Gettext_jll?uuid=00000000-0000-0000-0000-000000000000' }
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'none', response.headers['X-Lookup-Coverage']
 
     get lookup_api_v1_advisories_path, params: { purl: 'pkg:julia/Gettext_jll@0.20.1%2B0?uuid=00000000-0000-0000-0000-000000000000' }
     assert_response :success
     assert_empty response.parsed_body
+    assert_equal 'none', response.headers['X-Lookup-Coverage']
   end
 end

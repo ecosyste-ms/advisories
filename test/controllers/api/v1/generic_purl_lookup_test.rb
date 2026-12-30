@@ -90,6 +90,18 @@ class Api::V1::GenericPurlLookupTest < ActionDispatch::IntegrationTest
     assert_empty lookup('pkg:generic/pam@1.6.0')
   end
 
+  test 'lookup coverage distinguishes a mapped project from an unknown project' do
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:generic/curl@3.10' }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'evaluated', response.headers['X-Lookup-Coverage']
+
+    get lookup_api_v1_advisories_url, params: { purl: 'pkg:generic/not-a-known-project@1.0' }, as: :json
+    assert_response :success
+    assert_empty response.parsed_body
+    assert_equal 'none', response.headers['X-Lookup-Coverage']
+  end
+
   test 'registry ranges require the mapped package, matching published repository and release' do
     mapping = CpeMapping.find('cpe:2.3:a:haxx:curl')
     mapping.update!(purls: mapping.purls + %w[pkg:npm/curl pkg:deb/debian/curl])
